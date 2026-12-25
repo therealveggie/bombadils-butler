@@ -1,6 +1,6 @@
 # extension
 
-A small Chrome extension that runs in the Roll20 game tab. It listens to the local server in `bot/bridge.py`, puts `!` in front of each command it gets, and sends it in the game chat. It has no command list of its own.
+A small Chrome extension that runs in the Roll20 game tab. It listens to the bot on this PC (`bot/bridge.py`), puts `!` in front of each command it gets, and sends it in the game chat. It has no command list of its own.
 
 It only runs on Roll20's game page, asks for no extension permissions, and does nothing in games not called "Bombadil's Butler". Text you are typing in the chat box is put back after each command.
 
@@ -8,7 +8,7 @@ It only runs on Roll20's game page, asks for no extension permissions, and does 
 
 1. In Chrome, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick a Windows copy of this folder.
 2. On the game's **Mod (API) Scripts** page, add a new script, paste in `roll20/butler.js` and save.
-3. In Ubuntu, in the repo root, run `uv run python -m bot.bridge`.
+3. In Ubuntu, in the repo root, run `uv run python -m bot`.
 4. Open the game. When Chrome asks whether Roll20 may access this device, choose **Allow**.
 5. In another Ubuntu terminal, run `curl -d "mood combat" localhost:8765/send`.
 

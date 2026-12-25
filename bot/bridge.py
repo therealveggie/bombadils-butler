@@ -1,8 +1,8 @@
-"""Local server that passes commands to the Roll20 tab through the browser extension.
+"""Passes commands from the bot to the Roll20 tab, through the browser extension.
 
-Start it with `uv run python -m bot.bridge`, then send a command by hand:
+The bot's parts share one CommandStream and send commands with it:
 
-    curl -d "mood combat" localhost:8765/send
+    stream.send(Command(text="mood combat"))
 """
 
 import asyncio
@@ -38,7 +38,11 @@ class Command(BaseModel):
 
 
 class CommandStream:
-    """Hands each command to every connected Roll20 tab."""
+    """Hands each command to every connected Roll20 tab.
+
+    Use it only from the bot's event loop. From another thread, go through
+    `loop.call_soon_threadsafe(stream.send, command)`.
+    """
 
     def __init__(self) -> None:
         self._tabs: set[asyncio.Queue[Command]] = set()
@@ -81,27 +85,30 @@ async def read_command(request: Request) -> Command:
         raise HTTPException(422, "Send one short line, such as: mood combat") from error
 
 
-stream = CommandStream()
-app = FastAPI(title="Bombadil's Butler bridge", docs_url=None, redoc_url=None, openapi_url=None)
-app.add_middleware(CORSMiddleware, allow_origins=[ROLL20_ORIGIN])
-# Stops a website from reaching this server through a domain name of its own.
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+def create_app(stream: CommandStream) -> FastAPI:
+    app = FastAPI(title="Bombadil's Butler", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(CORSMiddleware, allow_origins=[ROLL20_ORIGIN])
+    # Stops a website from reaching this server through a domain name of its own.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
+    @app.get("/events", response_class=EventSourceResponse, dependencies=[Depends(require_roll20)])
+    async def events() -> AsyncIterator[ServerSentEvent]:
+        async for command in stream.listen():
+            yield ServerSentEvent(raw_data=command.text)
+
+    # For trying commands by hand. The bot itself calls stream.send().
+    @app.post("/send", response_class=PlainTextResponse, dependencies=[Depends(refuse_websites)])
+    async def send(command: Annotated[Command, Depends(read_command)]) -> str:
+        tabs = stream.send(command)
+        if tabs == 0:
+            raise HTTPException(503, "No Roll20 tab is connected")
+        return f"Sent '{command.text}' to {tabs} tab(s)\n"
+
+    return app
 
 
-@app.get("/events", response_class=EventSourceResponse, dependencies=[Depends(require_roll20)])
-async def events() -> AsyncIterator[ServerSentEvent]:
-    async for command in stream.listen():
-        yield ServerSentEvent(raw_data=command.text)
-
-
-@app.post("/send", response_class=PlainTextResponse, dependencies=[Depends(refuse_websites)])
-async def send(command: Annotated[Command, Depends(read_command)]) -> str:
-    tabs = stream.send(command)
-    if tabs == 0:
-        raise HTTPException(503, "No Roll20 tab is connected")
-    return f"Sent '{command.text}' to {tabs} tab(s)\n"
-
-
-if __name__ == "__main__":
+async def serve(stream: CommandStream, port: int = PORT) -> None:
+    """Serve the stream on this PC until the bot stops."""
     # The event streams never end by themselves, so don't wait long for them on Ctrl+C.
-    uvicorn.run(app, host=HOST, port=PORT, timeout_graceful_shutdown=1)
+    config = uvicorn.Config(create_app(stream), host=HOST, port=port, timeout_graceful_shutdown=1)
+    await uvicorn.Server(config).serve()

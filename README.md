@@ -2,7 +2,7 @@
 
 A D&D helper that listens to the game master in Discord and plays music in Roll20 to match the scene.
 
-Status: the Mod script switches the music. The bot is not finished yet.
+Status: early. The bot can send commands to Roll20 and the Mod script switches the music, but the bot does not listen or pick music yet.
 
 ## Planned flow
 
@@ -15,7 +15,7 @@ Mod scripts need a Roll20 Pro subscription.
 
 ## How commands reach Roll20
 
-The bot runs a small server on this PC. A Chrome extension in the game master's Roll20 tab listens to it over Server-Sent Events and sends each command in the game chat with a `!` in front, where the Mod script picks it up. This is a first test, see [extension/README.md](extension/README.md).
+The bot runs a small server on this PC. A Chrome extension in the game master's Roll20 tab listens to it over Server-Sent Events and sends each command in the game chat with a `!` in front, where the Mod script picks it up. See [extension/README.md](extension/README.md).
 
 ## Layout
 
