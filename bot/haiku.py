@@ -31,18 +31,28 @@ the game master asks for it. Leave out what was already sent for the same words,
 that still fits, and anything you are not sure about. Jokes, rules talk, memories, plans, and \
 places or fights that are only mentioned don't change the scene.
 
+While no music has been set yet, a hint of where the party is is enough to pick a mood, even if \
+the words are garbled: "a wind or a forest" is a forest.
+
+If the music was set by "mood stop", the game master wants silence. Keep it silent while the \
+party stays in the same place or the same fight, whatever is said about it. Only a move to \
+another place, a new fight or a request for music ends the silence.
+
 Leaving a place does change the scene, even if the game master doesn't say where the party goes. \
 After "so you head out of the shop", they are outside and on their way, so the music of the \
 place they left no longer fits. Pick the calm mood until you know more.
 
 Also say whether a fight is going on. It is on from the first attack or the call for initiative. \
-It is over as soon as the enemies are dead, fled or surrendered, the party got away, the game \
-master wraps it up, or the party is at another place or scene. The game master often ends it in a \
-few words and never described the enemies: "that was the last of them", "and that kills it", "as \
-you wrap up this combat" and "and we return to the plains" all end it. A break, a joke, a rules \
-question, or one dead enemy while others are still standing doesn't end it. Neither does a place \
-that is only part of it, such as someone who runs for the inn door, or enemies who come in from \
-the forest.
+It is over when all enemies are dead, fled or surrendered, the party got away, the game master \
+wraps it up, or the party is at another place or scene. The game master often ends it in a few \
+words and never described the enemies: "that was the last of them", "as you wrap up this combat" \
+and "and we return to the plains" all end it.
+
+A kill alone never ends a fight, even if you only heard about one enemy, because there may be \
+more. "That kills it" and "he goes down" only mean one enemy less, until the game master makes \
+clear that it was the last one. When in doubt, the fight goes on. A break, a joke or a rules \
+question doesn't end a fight either. Neither does a place that is only part of it, such as \
+someone who runs for the inn door, or enemies who come in from the forest.
 
 When a fight is over, change the music at once, without waiting for the game master to name any. \
 If the party is still where the fight started, go back to the music from before the fight. If \

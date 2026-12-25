@@ -24,6 +24,7 @@ from bot.phrases import PhraseBook, plain_words
 from bot.speech import Sentence
 
 MOOD = "mood"
+SILENCE = "mood stop"
 # Starts the combat music too.
 INITIATIVE = "initiative"
 FIGHT_MUSIC = frozenset({INITIATIVE, "mood combat"})
@@ -286,6 +287,10 @@ class Director:
             self._music = command
             self._music_changed_at = now
             self._mood_hinted_at = None
+        if command == SILENCE:
+            # Otherwise Haiku could bring the music back because of what was said before.
+            self._speech.clear()
+            self._unchecked_since = None
         self._wake.set()
         return tabs
 

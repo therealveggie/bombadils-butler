@@ -436,3 +436,16 @@ def test_misheard_initiative_counts() -> None:
     table = Table()
     table.say(0, "ruble initiative.")
     assert table.sent == ["initiative"]
+
+
+@pytest.mark.parametrize("words", ["Stop the music.", "Okay, kill the music please."])
+def test_music_stops_at_once_and_old_speech_does_not_bring_it_back(words: str) -> None:
+    table = Table(None)
+    table.director.force("mood tavern", at(0))
+    table.say(1, "The inn is packed.")
+    table.say(2, words)
+    assert table.sent == ["mood tavern", "mood stop"]
+    assert table.director.next_check() is None
+    table.say(40, "He pours you an ale.")
+    table.check()
+    assert [said.text for said in table.haiku.asked[0].speech] == ["He pours you an ale."]

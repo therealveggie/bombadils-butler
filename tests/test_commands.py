@@ -33,11 +33,12 @@ def test_mood_is_one_command_with_a_type() -> None:
     ]
 
 
-def test_only_roll_initiative_is_instant() -> None:
+def test_only_roll_initiative_and_stopping_the_music_are_instant() -> None:
     instant = {
         phrase: text
         for text, guidance in load_commands().complete()
         for phrase in guidance.instant_phrases
+        if text != "mood stop"
     }
     misheard = {"ruble initiative", "rule initiative", "role initiative", "rural initiative"}
     assert instant == dict.fromkeys(

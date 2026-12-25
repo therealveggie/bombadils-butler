@@ -375,6 +375,115 @@
       ]
     },
     {
+      "name": "GV's third test",
+      "scenes": [
+        {
+          "name": "A misheard first line",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 0,
+              "says": "a wind or a forest."
+            }
+          ]
+        },
+        {
+          "name": "Outside",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 7,
+              "says": "we go outside"
+            }
+          ]
+        },
+        {
+          "name": "A tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 11,
+              "says": "we enter a tavern."
+            }
+          ]
+        },
+        {
+          "name": "Leaving it",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 16,
+              "says": "We leave the tavern."
+            },
+            {
+              "at": 20,
+              "says": "We shouldn't be playing combat here."
+            }
+          ]
+        },
+        {
+          "name": "A fight",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 28,
+              "says": "Let's roll initiative."
+            }
+          ]
+        },
+        {
+          "name": "Its end",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 39,
+              "says": "And that's the end of combat."
+            }
+          ]
+        },
+        {
+          "name": "A tavern again",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 55,
+              "says": "We enter a tavern."
+            }
+          ]
+        },
+        {
+          "name": "A fight in it",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 71,
+              "says": "role initiative?"
+            }
+          ]
+        },
+        {
+          "name": "Its end",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 87,
+              "says": "Now we end combat."
+            }
+          ]
+        },
+        {
+          "name": "Leaving it again",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 98,
+              "says": "Now we leave the tavern."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "A fast game",
       "scenes": [
         {
@@ -462,12 +571,22 @@
           ]
         },
         {
+          "name": "One kill is not the end",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 60,
+              "says": "And that kills it. Nice one."
+            }
+          ]
+        },
+        {
           "name": "Won",
           "expect": "mood ambiance",
           "lines": [
             {
-              "at": 62,
-              "says": "And that kills it. Okay, everybody take a breath, what do you want to do?"
+              "at": 65,
+              "says": "Okay, that was the last one. Everybody take a breath, what do you want to do?"
             }
           ]
         },
@@ -1028,6 +1147,205 @@
             {
               "at": 26,
               "says": "Right, the feat gives you five more on initiative."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Several kills in one fight",
+      "scenes": [
+        {
+          "name": "On the road",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You've been walking along the old trade road all morning."
+            }
+          ]
+        },
+        {
+          "name": "A fight",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 20,
+              "says": "Everybody roll initiative!"
+            }
+          ]
+        },
+        {
+          "name": "The first kill",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 35,
+              "says": "That hits, and that kills it."
+            },
+            {
+              "at": 42,
+              "says": "Okay, who's next?"
+            }
+          ]
+        },
+        {
+          "name": "A second kill",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 55,
+              "says": "Natural twenty! He goes down, he's dead."
+            },
+            {
+              "at": 63,
+              "says": "You're up, what do you do?"
+            }
+          ]
+        },
+        {
+          "name": "The end",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 75,
+              "says": "And with that, they're all dead."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "A fight against one monster",
+      "scenes": [
+        {
+          "name": "In the tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You sit down in the common room of the Golden Griffin, and somebody brings you ale."
+            }
+          ]
+        },
+        {
+          "name": "A fight",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 20,
+              "says": "A single ogre kicks the door in. Roll initiative!"
+            }
+          ]
+        },
+        {
+          "name": "It dies, but there may be more",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 45,
+              "says": "Your axe hits the ogre in the neck, and that kills it."
+            },
+            {
+              "at": 52,
+              "says": "Okay, whose turn is it?"
+            }
+          ]
+        },
+        {
+          "name": "It was the only one",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 60,
+              "says": "Nobody else comes in. The fight is over, and everyone in the room starts cheering."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stopping the music",
+      "scenes": [
+        {
+          "name": "In the tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You sit down in the common room of the Golden Griffin, and somebody brings you ale."
+            }
+          ]
+        },
+        {
+          "name": "Stop",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 15,
+              "says": "Stop the music."
+            }
+          ]
+        },
+        {
+          "name": "Still silent in the tavern",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 20,
+              "says": "So the innkeeper leans over the bar and whispers."
+            },
+            {
+              "at": 26,
+              "says": "He says the tavern is haunted."
+            },
+            {
+              "at": 33,
+              "says": "What do you say to him?"
+            }
+          ]
+        },
+        {
+          "name": "A fight",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 45,
+              "says": "Roll initiative!"
+            }
+          ]
+        },
+        {
+          "name": "Stop during the fight",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 55,
+              "says": "Okay, kill the music please."
+            }
+          ]
+        },
+        {
+          "name": "The fight goes on in silence",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 60,
+              "says": "The ghost swings at you, does a fifteen hit?"
+            },
+            {
+              "at": 66,
+              "says": "Ouch, nine damage. You're up."
+            }
+          ]
+        },
+        {
+          "name": "On the road",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 80,
+              "says": "The ghost is gone for good. In the morning you leave town and follow the road north."
             }
           ]
         }
