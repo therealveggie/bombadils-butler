@@ -1,0 +1,39 @@
+{
+  "commands": [
+    {
+      "name": "mood",
+      "does": "Changes the background music.",
+      "use_when": "The scene changes to a different mood.",
+      "parameter": {
+        "name": "type",
+        "does": "The type of mood to set.",
+        "values": [
+          {
+            "value": "combat",
+            "does": "Plays the combat playlist.",
+            "use_when": "A fight starts.",
+            "instant_phrases": ["roll initiative", "rolling initiative"],
+            "trigger_words": ["attack", "ambush"],
+            "examples": ["The goblins leap out from behind the trees."]
+          },
+          {
+            "value": "tavern",
+            "does": "Plays the tavern playlist.",
+            "use_when": "The party is in an inn or tavern.",
+            "instant_phrases": [],
+            "trigger_words": ["tavern", "inn"],
+            "examples": ["You push open the door of the inn."]
+          },
+          {
+            "value": "ambiance",
+            "does": "Plays the ambiance playlist.",
+            "use_when": "The scene is calm, or the party is exploring.",
+            "instant_phrases": [],
+            "trigger_words": ["travel", "camp"],
+            "examples": ["You follow the river north as the sun sets."]
+          }
+        ]
+      }
+    }
+  ]
+}
