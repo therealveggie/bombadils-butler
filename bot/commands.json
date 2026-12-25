@@ -47,7 +47,7 @@
       "name": "initiative",
       "does": "Starts the combat music and rolls a new turn order for the tokens on the players' map.",
       "use_when": "The game master asks for initiative.",
-      "instant_phrases": ["roll initiative", "rolling initiative"],
+      "instant_phrases": ["roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"],
       "trigger_words": ["initiative"],
       "examples": ["Alright, that's a fight, let's get initiative from everyone."]
     }

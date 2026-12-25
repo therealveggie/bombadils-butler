@@ -27,21 +27,32 @@ a fight, keep the place in it, because the party is usually still there when the
 
 Then compare the old and the new setting, and answer with the commands in the order to send them. \
 Most of the time that is none. Pick one only when the scene at the table has really changed, or \
-the game master asks for it. If the party leaves a place and you don't know where they are going, \
-they are on their way, which is calm. Leave out what was already sent for the same words, music \
+the game master asks for it. Leave out what was already sent for the same words, music \
 that still fits, and anything you are not sure about. Jokes, rules talk, memories, plans, and \
 places or fights that are only mentioned don't change the scene.
 
-While combat music plays, check whether the fight is over. It is over when the enemies are dead, \
-fled or surrendered, when the party got away, when the game master wraps the fight up, or when \
-they move the party on to another place or scene, even if they never say how the fight ended. \
-"As you wrap up this combat" and "and we return to the plains" both end it. Then pick the mood \
-that fits where the party is now, without waiting for the game master to name any music. After a \
-fight in a tavern, that is the tavern again, unless they left it.
+While no music has been set yet, a hint of where the party is is enough to pick a mood, even if \
+the words are garbled: "a wind or a forest" is a forest.
 
-A pause, a joke, a rules question or one dead enemy doesn't end a fight. Neither does a place \
-that is only part of it, such as someone who runs for the inn door, or enemies who come in from \
-the forest.
+Leaving a place does change the scene, even if the game master doesn't say where the party goes. \
+After "so you head out of the shop", they are outside and on their way, so the music of the \
+place they left no longer fits. Pick the calm mood until you know more.
+
+Also say whether a fight is going on. It is on from the first attack or the call for initiative. \
+It is over when all enemies are dead, fled or surrendered, the party got away, the game master \
+wraps it up, or the party is at another place or scene. The game master often ends it in a few \
+words and never described the enemies: "that was the last of them", "as you wrap up this combat" \
+and "and we return to the plains" all end it.
+
+A kill alone never ends a fight, even if you only heard about one enemy, because there may be \
+more. "That kills it" and "he goes down" only mean one enemy less, until the game master makes \
+clear that it was the last one. When in doubt, the fight goes on. A break, a joke or a rules \
+question doesn't end a fight either. Neither does a place that is only part of it, such as \
+someone who runs for the inn door, or enemies who come in from the forest.
+
+When a fight is over, change the music at once, without waiting for the game master to name any. \
+If the party is still where the fight started, go back to the music from before the fight. If \
+they are somewhere else now, pick the mood that fits the new place.
 
 Write a command exactly as it is listed. Only replace a part in <angle brackets>, with the name \
 that the game master used.
@@ -67,12 +78,14 @@ class Situation(BaseModel):
     now: datetime
     setting: str | None = Field(description="Haiku's last note on where the party is")
     music: str | None = Field(description="The command that set the current music")
+    music_before_fight: str | None = Field(None, description="Known only while a fight is on")
     sent: tuple[SentCommand, ...] = Field((), description="What was sent lately, oldest first")
     speech: tuple[Sentence, ...]
 
 
 class Answer(BaseModel):
     setting: str = Field(description="Where the party is now and what is going on, in a few words")
+    fighting: bool = Field(description="Whether a fight is going on now")
     commands: list[str] = Field(description="Complete commands to send now, or an empty list")
 
 
@@ -140,12 +153,15 @@ def to_prompt(situation: Situation) -> str:
     def ago(moment: datetime) -> str:
         return f"[{(situation.now - moment).total_seconds():.0f} s ago]"
 
+    before = situation.music_before_fight
+    before_fight = [f"Music before the fight: {before}"] if before else []
     sent = [f"{ago(command.sent_at)} {command.text}" for command in situation.sent]
     speech = [f"{ago(sentence.spoken_at)} {sentence.text}" for sentence in situation.speech]
     return "\n".join(
         [
             f"Setting so far: {situation.setting or 'not known yet'}",
             f"Music set by: {situation.music or 'nothing yet'}",
+            *before_fight,
             "",
             "Already sent:",
             *(sent or ["nothing lately"]),

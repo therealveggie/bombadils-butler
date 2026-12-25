@@ -66,8 +66,8 @@ def test_silence_gives_no_clips() -> None:
 
 
 def test_long_speech_is_cut_between_words() -> None:
-    clips = cut(packets(7) + packets(0.2, NOISE, after=7) + packets(6, after=7.2))
-    assert [seconds(clip) for clip in clips] == pytest.approx([7.1, 6.1], abs=0.03)
+    clips = cut(packets(4) + packets(0.2, NOISE, after=4) + packets(3, after=4.2))
+    assert [seconds(clip) for clip in clips] == pytest.approx([4.1, 3.1], abs=0.03)
     assert clips[1].started_at == clips[0].started_at + timedelta(seconds=seconds(clips[0]))
 
 
