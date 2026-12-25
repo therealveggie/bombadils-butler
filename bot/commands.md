@@ -31,7 +31,7 @@ Plays the tavern playlist.
 Plays the ambiance playlist.
 
 - **Use when:** The scene is calm, or the party is exploring.
-- **Makes Haiku check:** "travel", "camp", "journey", "road", "forest", "leave the tavern", "leave the inn", "enter", "arrive", "return", "outside", "plains", "wrap up", "combat is over", "combat's over", "fight is over"
+- **Makes Haiku check:** "travel", "camp", "journey", "road", "forest", "leave", "enter", "arrive", "return", "outside", "plains", "wrap up", "combat is over", "combat's over", "fight is over"
 - **Examples for Haiku:** "You follow the river north as the sun sets.", "And we return to the plains."
 
 ### `mood stop`

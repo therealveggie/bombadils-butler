@@ -19,7 +19,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from bot.bridge import Command
 from bot.commands import CommandList, UnknownCommandError
-from bot.haiku import SentCommand, Situation
+from bot.haiku import Answer, SentCommand, Situation
 from bot.phrases import PhraseBook, plain_words
 from bot.speech import Sentence
 
@@ -48,7 +48,7 @@ class DirectorSettings(BaseSettings):
 
 
 class Chooser(Protocol):
-    async def choose(self, situation: Situation) -> list[str]: ...
+    async def choose(self, situation: Situation) -> Answer | None: ...
 
 
 class Director:
@@ -74,6 +74,7 @@ class Director:
 
         self._speech: list[Sentence] = []
         self._sent: list[SentCommand] = []
+        self._setting: str | None = None
         self._music: str | None = None
         self._music_changed_at: datetime | None = None
         # When the oldest speech was said that no music check has covered yet.
@@ -135,15 +136,21 @@ class Director:
             self._mood_hinted_at = None
         music_changed_at = self._music_changed_at
         self._sent = [sent for sent in self._sent if now - sent.sent_at <= self._memory]
-        commands = await self._chooser.choose(
+        answer = await self._chooser.choose(
             Situation(
                 now=now,
+                setting=self._setting,
                 music=self._music,
                 sent=tuple(self._sent),
                 speech=tuple(self._recent_speech(now)),
             )
         )
-        for command in commands:
+        if answer is None:
+            return
+        if answer.setting != self._setting:
+            log.info("Setting: %s", answer.setting)
+            self._setting = answer.setting
+        for command in answer.commands:
             # A pause, a clear phrase or a forced command during the check wins over its answer.
             if self._paused:
                 return

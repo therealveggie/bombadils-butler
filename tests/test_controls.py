@@ -7,11 +7,11 @@ from bot.bridge import ROLL20_ORIGIN, Command, CommandStream, create_app
 from bot.commands import load_commands
 from bot.controls import create_controls
 from bot.director import Director, DirectorSettings
-from bot.haiku import Situation
+from bot.haiku import Answer, Situation
 
 
 class NoHaiku:
-    async def choose(self, situation: Situation) -> list[str]:
+    async def choose(self, situation: Situation) -> Answer | None:
         raise AssertionError("Haiku must not be asked")
 
 

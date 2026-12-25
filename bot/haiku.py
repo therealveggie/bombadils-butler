@@ -20,17 +20,24 @@ whatever else the commands below do. You get what the game master said in the la
 transcribed from speech, so expect a few wrong words and sentences cut in two. Decide which of \
 the commands should be sent now.
 
-Answer with the commands in the order to send them. Most of the time that is none. Pick one only \
-when the scene at the table has really changed, or the game master asks for it. Leave out what \
-was already sent for the same words, music that still fits, and anything you are not sure about. \
-Jokes, rules talk, memories, plans, and places or fights that are only mentioned don't change \
-the scene.
+First write down the setting: where the party is now and what is going on, in a few words, such \
+as "common room of an inn, quiet evening" or "bandit ambush on the forest road". You get your \
+last answer back each time, because you only see recent speech. Copy it if nothing changed. During \
+a fight, keep the place in it, because the party is usually still there when the fight ends.
+
+Then compare the old and the new setting, and answer with the commands in the order to send them. \
+Most of the time that is none. Pick one only when the scene at the table has really changed, or \
+the game master asks for it. If the party leaves a place and you don't know where they are going, \
+they are on their way, which is calm. Leave out what was already sent for the same words, music \
+that still fits, and anything you are not sure about. Jokes, rules talk, memories, plans, and \
+places or fights that are only mentioned don't change the scene.
 
 While combat music plays, check whether the fight is over. It is over when the enemies are dead, \
 fled or surrendered, when the party got away, when the game master wraps the fight up, or when \
 they move the party on to another place or scene, even if they never say how the fight ended. \
 "As you wrap up this combat" and "and we return to the plains" both end it. Then pick the mood \
-that fits where the party is now, without waiting for the game master to name any music.
+that fits where the party is now, without waiting for the game master to name any music. After a \
+fight in a tavern, that is the tavern again, unless they left it.
 
 A pause, a joke, a rules question or one dead enemy doesn't end a fight. Neither does a place \
 that is only part of it, such as someone who runs for the inn door, or enemies who come in from \
@@ -58,12 +65,14 @@ class Situation(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     now: datetime
+    setting: str | None = Field(description="Haiku's last note on where the party is")
     music: str | None = Field(description="The command that set the current music")
     sent: tuple[SentCommand, ...] = Field((), description="What was sent lately, oldest first")
     speech: tuple[Sentence, ...]
 
 
 class Answer(BaseModel):
+    setting: str = Field(description="Where the party is now and what is going on, in a few words")
     commands: list[str] = Field(description="Complete commands to send now, or an empty list")
 
 
@@ -85,11 +94,11 @@ class Haiku:
         self._instructions = INSTRUCTIONS + describe(commands)
         self._client = client.with_options(timeout=10, max_retries=1)
 
-    async def choose(self, situation: Situation) -> list[str]:
-        """Return Haiku's commands, unchecked. Without a usable answer there are none."""
+    async def choose(self, situation: Situation) -> Answer | None:
+        """Return Haiku's answer, with its commands unchecked, or None without a usable one."""
         if not self._is_signed_in():
             log.warning("Not signed in to Claude, so nothing changes. Run: ant auth login")
-            return []
+            return None
         try:
             response = await self._client.messages.parse(
                 model=MODEL,
@@ -102,15 +111,15 @@ class Haiku:
             )
         except (anthropic.AnthropicError, ValidationError) as error:
             log.warning("No answer from Claude, so nothing changes: %s", error)
-            return []
+            return None
         self.usage.calls += 1
         self.usage.input_tokens += response.usage.input_tokens
         self.usage.output_tokens += response.usage.output_tokens
         answer = response.parsed_output
         if response.stop_reason != "end_turn" or answer is None:
             log.warning("No usable answer from Claude (%s)", response.stop_reason)
-            return []
-        return answer.commands
+            return None
+        return answer
 
     def _is_signed_in(self) -> bool:
         # Without this check, the client raises a bare TypeError on every request.
@@ -135,6 +144,7 @@ def to_prompt(situation: Situation) -> str:
     speech = [f"{ago(sentence.spoken_at)} {sentence.text}" for sentence in situation.speech]
     return "\n".join(
         [
+            f"Setting so far: {situation.setting or 'not known yet'}",
             f"Music set by: {situation.music or 'nothing yet'}",
             "",
             "Already sent:",

@@ -1,6 +1,6 @@
-"""Play a made-up session to the director and compare its commands with what we expect.
+"""Play made-up sessions to the director and compare its commands with what we expect.
 
-Needs neither Discord nor Roll20, but it asks the real Claude Haiku, so it costs a fraction of a
+Needs neither Discord nor Roll20, but it asks the real Claude Haiku, so it costs less than a
 cent. Run it from the repo root:
 
     uv run python -m bot.practice
@@ -20,10 +20,10 @@ from bot.director import Chooser, Director, DirectorSettings
 from bot.haiku import Haiku
 from bot.speech import Sentence
 
-SESSION_FILE = Path(__file__).with_name("practice_session.json")
+SESSIONS_FILE = Path(__file__).with_name("practice_sessions.json")
 START = datetime(2026, 1, 1, tzinfo=UTC)
 # How long to wait after the last line, so that a last fight check can still happen.
-CLOSING_SECONDS = 300
+CLOSING_SECONDS = 60
 
 
 class Model(BaseModel):
@@ -42,7 +42,18 @@ class Scene(Model):
 
 
 class Session(Model):
+    """Scenes that follow each other. Every session starts without any music."""
+
+    name: str
     scenes: tuple[Scene, ...] = Field(min_length=1)
+
+    @property
+    def seconds(self) -> float:
+        return self.scenes[-1].lines[-1].at
+
+
+class Sessions(Model):
+    sessions: tuple[Session, ...] = Field(min_length=1)
 
 
 class SceneResult(Model):
@@ -56,8 +67,8 @@ class SceneResult(Model):
         return self.got == self.expected
 
 
-def load_session(path: Path = SESSION_FILE) -> Session:
-    return Session.model_validate_json(path.read_bytes())
+def load_sessions(path: Path = SESSIONS_FILE) -> tuple[Session, ...]:
+    return Sessions.model_validate_json(path.read_bytes()).sessions
 
 
 async def play(
@@ -79,7 +90,7 @@ async def play(
 
     results = []
     next_starts = [scene.lines[0].at for scene in session.scenes[1:]]
-    next_starts.append(session.scenes[-1].lines[-1].at + CLOSING_SECONDS)
+    next_starts.append(session.seconds + CLOSING_SECONDS)
     for scene, next_start in zip(session.scenes, next_starts, strict=True):
         already_sent = len(sent)
         for line in scene.lines:
@@ -99,20 +110,27 @@ async def play(
 
 async def main() -> None:
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
-    session = load_session()
+    sessions = load_sessions()
     commands = load_commands()
+    settings = DirectorSettings()
     async with anthropic.AsyncAnthropic() as client:
         haiku = Haiku(commands, client)
-        results = await play(session, commands, haiku, DirectorSettings())
-    for result in results:
-        print(f"{'ok  ' if result.matches else 'MISS'} {result.scene}")
-        print(f"     sent: {', '.join(result.sent) or 'nothing'}")
-        if not result.matches:
-            print(f"     expected {result.expected}, got {result.got}")
+        played = await asyncio.gather(
+            *(play(session, commands, haiku, settings) for session in sessions)
+        )
+    for session, results in zip(sessions, played, strict=True):
+        print(session.name)
+        for result in results:
+            print(f"  {'ok  ' if result.matches else 'MISS'} {result.scene}")
+            print(f"       sent: {', '.join(result.sent) or 'nothing'}")
+            if not result.matches:
+                print(f"       expected {result.expected}, got {result.got}")
+    scenes = [result for results in played for result in results]
     usage = haiku.usage
-    minutes = session.scenes[-1].lines[-1].at / 60
+    minutes = sum(session.seconds for session in sessions) / 60
     print(
-        f"\n{usage.calls} calls to Haiku for {minutes:.0f} minutes of play: "
+        f"\n{sum(result.matches for result in scenes)} of {len(scenes)} scenes right. "
+        f"{usage.calls} calls to Haiku for {minutes:.0f} minutes of play: "
         f"{usage.input_tokens} tokens in, {usage.output_tokens} out, ${usage.dollars:.5f}"
     )
 

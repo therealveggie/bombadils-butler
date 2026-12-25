@@ -29,7 +29,7 @@
             "does": "Plays the ambiance playlist.",
             "use_when": "The scene is calm, or the party is exploring.",
             "instant_phrases": [],
-            "trigger_words": ["travel", "camp", "journey", "road", "forest", "leave the tavern", "leave the inn", "enter", "arrive", "return", "outside", "plains", "wrap up", "combat is over", "combat's over", "fight is over"],
+            "trigger_words": ["travel", "camp", "journey", "road", "forest", "leave", "enter", "arrive", "return", "outside", "plains", "wrap up", "combat is over", "combat's over", "fight is over"],
             "examples": ["You follow the river north as the sun sets.", "And we return to the plains."]
           },
           {

@@ -2,8 +2,8 @@ import asyncio
 
 from bot.commands import load_commands
 from bot.director import DirectorSettings
-from bot.haiku import Situation
-from bot.practice import load_session, play
+from bot.haiku import Answer, Situation
+from bot.practice import load_sessions, play
 
 
 class ScriptedHaiku:
@@ -26,23 +26,24 @@ class ScriptedHaiku:
     def __init__(self) -> None:
         self.answered: set[str] = set()
 
-    async def choose(self, situation: Situation) -> list[str]:
+    async def choose(self, situation: Situation) -> Answer | None:
         speech = " ".join(sentence.text for sentence in situation.speech)
         for words, command in self.ANSWERS:
             if words in speech and words not in self.answered:
                 self.answered.add(words)
-                return [command]
-        return []
+                return Answer(setting="", commands=[command])
+        return None
 
 
-def test_every_scene_can_be_played_right() -> None:
-    session = load_session()
+def test_the_long_session_can_be_played_right() -> None:
+    session = load_sessions()[0]
     commands = load_commands()
     results = asyncio.run(play(session, commands, ScriptedHaiku(), DirectorSettings()))
     assert [result.scene for result in results if not result.matches] == []
 
 
-def test_the_practice_session_only_expects_listed_commands() -> None:
+def test_the_practice_sessions_only_expect_listed_commands() -> None:
     commands = load_commands()
-    for scene in load_session().scenes:
-        commands.check(scene.expect)
+    for session in load_sessions():
+        for scene in session.scenes:
+            commands.check(scene.expect)

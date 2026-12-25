@@ -7,7 +7,7 @@ import pytest
 from bot.bridge import Command
 from bot.commands import CommandList, ListedCommand, Parameter, UnknownCommandError, load_commands
 from bot.director import FIGHT_MUSIC, Director, DirectorSettings
-from bot.haiku import Situation
+from bot.haiku import Answer, Situation
 from bot.speech import Sentence
 
 COMMANDS = load_commands()
@@ -31,7 +31,7 @@ MORE_COMMANDS = CommandList(
         ),
     )
 )
-Answer = str | tuple[str, ...] | None
+Picks = str | tuple[str, ...] | None
 SETTINGS = DirectorSettings(cooldown_seconds=30, check_seconds=15, memory_seconds=90)
 
 
@@ -42,22 +42,23 @@ def at(seconds: float) -> datetime:
 class FakeHaiku:
     """Stands in for Claude: gives the prepared answers and keeps what it was asked."""
 
-    def __init__(self, *answers: Answer) -> None:
+    def __init__(self, *answers: Picks) -> None:
         self.answers = list(answers)
         self.asked: list[Situation] = []
         self.meanwhile: Callable[[], object] = lambda: None
 
-    async def choose(self, situation: Situation) -> list[str]:
+    async def choose(self, situation: Situation) -> Answer | None:
         self.asked.append(situation)
         self.meanwhile()
-        answer = self.answers.pop(0)
-        return [answer] if isinstance(answer, str) else list(answer or ())
+        picks = self.answers.pop(0) or ()
+        commands = [picks] if isinstance(picks, str) else list(picks)
+        return Answer(setting=f"setting {len(self.asked)}", commands=commands)
 
 
 class Table:
     """A director with a stand-in for Haiku and for Roll20."""
 
-    def __init__(self, *answers: Answer, commands: CommandList = COMMANDS) -> None:
+    def __init__(self, *answers: Picks, commands: CommandList = COMMANDS) -> None:
         self.haiku = FakeHaiku(*answers)
         self.sent: list[str] = []
         self.tabs = 1
@@ -237,10 +238,10 @@ def test_run_follows_the_queue_while_haiku_is_thinking() -> None:
         table = Table()
         asked, never = asyncio.Event(), asyncio.Event()
 
-        async def think(situation: Situation) -> list[str]:
+        async def think(situation: Situation) -> Answer | None:
             asked.set()
             await never.wait()
-            return []
+            return None
 
         table.haiku.choose = think  # type: ignore[method-assign]
         sentences: asyncio.Queue[Sentence] = asyncio.Queue()
@@ -341,3 +342,12 @@ def test_unusable_name_is_dropped() -> None:
     table.say(0, "You arrive.")
     table.check()
     assert table.sent == []
+
+
+def test_haiku_gets_its_last_setting_back() -> None:
+    table = Table(None, None)
+    table.say(0, "You enter the cave.")
+    table.check()
+    table.say(300, "You enter the next room.")
+    table.check()
+    assert [situation.setting for situation in table.haiku.asked] == [None, "setting 1"]
