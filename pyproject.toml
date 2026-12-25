@@ -15,10 +15,12 @@ dependencies = [
     # CUDA 12 libraries that faster-whisper needs on the GPU (Linux only).
     "nvidia-cublas-cu12>=12.9,<13",
     "nvidia-cudnn-cu12>=9,<10",
+    "pydantic-settings>=2.12,<3",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18,<3",
     "mypy>=1.18",
     "pytest>=9,<10",
     "ruff>=0.14",

@@ -55,6 +55,13 @@ def test_check_refuses_anything_else(text: str) -> None:
         load_commands().check(text)
 
 
+def test_a_value_can_have_several_words() -> None:
+    commands = CommandList.model_validate({"commands": [command("mood", value("boss fight"))]})
+    commands.check("mood boss fight")
+    with pytest.raises(UnknownCommandError):
+        commands.check("mood boss")
+
+
 def test_a_command_can_have_no_parameter() -> None:
     commands = CommandList.model_validate({"commands": [command("rest")]})
     commands.check("rest")

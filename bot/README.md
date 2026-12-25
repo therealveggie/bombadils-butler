@@ -1,6 +1,6 @@
 # bot
 
-The Python bot will go here. So far there is only the environment and a check that it works.
+The Python bot. So far it only sends commands to Roll20. Listening in Discord and picking music come next.
 
 ## Set up
 
@@ -12,6 +12,18 @@ This runs in WSL Ubuntu 24.04 with an NVIDIA GPU. The Windows NVIDIA driver alre
 4. Run `uv run python -m bot.check_setup`. The first run downloads the speech model to `~/.cache/huggingface` (about 1.6 GB).
 
 The check tests FFmpeg, Opus and Pycord, then transcribes a short public-domain clip on the GPU. It does not connect to Discord.
+
+## Run
+
+`uv run python -m bot` starts the bot, and Ctrl+C stops it. The Chrome extension connects to it at `localhost:8765/events`, see [extension/README.md](../extension/README.md). To send a command by hand, run `curl -d "mood combat" localhost:8765/send`.
+
+Inside the bot, the parts that send commands get the `CommandStream` that `bot/__main__.py` creates:
+
+```python
+tabs = stream.send(Command(text="mood combat"))
+```
+
+`send` returns how many Roll20 tabs got the command. With no tab connected it returns 0, and the command is dropped, not sent later. Call it from the bot's event loop, not from another thread.
 
 ## Day to day
 
@@ -39,8 +51,18 @@ In code, `load_commands()` from `bot/commands.py` loads the list, and its `check
 
 If GPU memory gets tight, use `int8_float16`.
 
+## Recording from Discord
+
+`uv run python -m bot.voice_test` checks that the bot can hear you. Join a voice channel first, then run it and talk. It needs `DISCORD_BOT_TOKEN` in `.env`. It records the bot's owner only, drops everyone else's audio as it arrives, and saves `recordings/voice-test.wav`, which Git ignores. To transcribe the result, run `uv run python -m bot.check_setup --audio recordings/voice-test.wav`.
+
+Tested on 2026-12-24 in an end-to-end encrypted call with one person speaking:
+
+- The recording transcribed into sensible sentences.
+- 52 of the first 62 packets, about a second of sound, could not be decrypted right after the bot joined. The 494 packets after that all arrived.
+- Discord sends nothing while someone is silent, so pauses are cut out of the recording. The code that splits speech into sentences has to use packet times to find them.
+
 ## Why some versions are pinned
 
-- **Pycord** is pinned to a commit on its master branch. Discord encrypts voice calls end to end (DAVE), and no Pycord release up to 2.8.1 can receive that audio. The support was merged on 2026-12-07 in [PR 3159](https://github.com/Pycord-Development/pycord/pull/3159). Move to a normal release once one after 2.8.1 includes it. Receiving voice from a real call has not been tested here yet.
+- **Pycord** is pinned to a commit on its master branch. Discord encrypts voice calls end to end (DAVE), and no Pycord release up to 2.8.1 can receive that audio. The support was merged on 2026-12-07 in [PR 3159](https://github.com/Pycord-Development/pycord/pull/3159). Move to a normal release once one after 2.8.1 includes it. It works in a real call, see [Recording from Discord](#recording-from-discord).
 - **davey**, the DAVE library, must stay below 0.2.0. Pycord requires this, because [version 0.2.0 broke its voice connection](https://github.com/Pycord-Development/pycord/issues/3442).
 - **PyAV** (`av`) must stay below 17 for now. faster-whisper 1.2.1 fails to open audio files with 19.1.0, and 16.1.0 works.

@@ -7,7 +7,7 @@
 | `!mood <playlist>` | Fades from the current music to that jukebox playlist, shuffled, until the next command |
 | `!mood stop` | Fades out all jukebox music |
 
-- **Adding a mood:** make a jukebox playlist with a one-word, lowercase name other than `stop`, and add it to [`bot/commands.json`](../bot/commands.json) so the bot can pick it. The script needs no change.
+- **Adding a mood:** make a jukebox playlist with a lowercase name of one or more words, other than `stop`, and add it to [`bot/commands.json`](../bot/commands.json) so the bot can pick it. The script needs no change.
 - **Replies:** it only whispers to the GM when there is no such playlist. Everything else goes to the Mod script console.
 - **Roll20's playlist functions:** `playJukeboxPlaylist` and `stopJukeboxPlaylist` have no effect in the current jukebox, so the script plays the tracks one at a time.
 - **Volumes:** a fade starts after 1 second, takes 3 more, and changes the tracks' volume sliders, then puts them back.

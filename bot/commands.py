@@ -14,6 +14,8 @@ COMMANDS_PAGE = Path(__file__).with_name("commands.md")
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Word = Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]+$")]
+# One or more words, such as "boss fight".
+Words = Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]+( [a-z0-9-]+)*$")]
 # Lowercase words without punctuation, so that phrases can be compared directly.
 Phrase = Annotated[str, StringConstraints(pattern=r"^[a-z0-9']+( [a-z0-9']+)*$")]
 
@@ -37,13 +39,13 @@ class Guidance(Model):
 
 
 class ParameterValue(Guidance):
-    """One allowed value, such as "combat"."""
+    """One allowed value, such as "combat" or "boss fight"."""
 
-    value: Word
+    value: Words
 
 
 class Parameter(Model):
-    """The word that follows a command's name."""
+    """The text that follows a command's name."""
 
     name: Word
     does: Text

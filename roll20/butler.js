@@ -8,7 +8,8 @@
 (() => {
   "use strict";
 
-  const COMMAND = /^!(\S+) (\S+)$/;
+  // The command's name, then everything after it, such as "mood" and "boss fight".
+  const COMMAND = /^!(\S+)\s*(.*)$/;
   const FADE_STEPS = 10;
   const STEP_MS = 300;
   // Roll20 only starts and stops sounds once the jukebox has had no changes for half a second.
@@ -110,6 +111,7 @@
     log(`Butler: ${playlist.n} goes on with "${next.get("title")}"`);
   }
 
+  // Each command gets the text after its name and decides what to accept.
   // Every command here must also be in bot/commands.json.
   const COMMANDS = new Map([["mood", setMood]]);
 
@@ -118,8 +120,8 @@
     stepFades();
     on("chat:message", ({ type, playerid, content }) => {
       if (type !== "api" || !playerIsGM(playerid)) return;
-      const [, name, value] = COMMAND.exec(content.trim()) ?? [];
-      COMMANDS.get(name)?.(value);
+      const [, name, text] = COMMAND.exec(content.trim()) ?? [];
+      COMMANDS.get(name)?.(text);
     });
     on("change:jukeboxtrack:softstop", onTrackEnd);
     log(`Butler: ready for ${[...COMMANDS.keys()].join(", ")}`);
