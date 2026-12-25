@@ -44,7 +44,7 @@ Stops the music.
 
 ## `initiative`
 
-Starts the combat music and rolls a new turn order for the tokens on the players' map.
+Starts the combat music and a new turn order, and rolls for the non-player characters.
 
 - **Use when:** The game master asks for initiative.
 - **Sent at once on:** "roll initiative", "rolling initiative"

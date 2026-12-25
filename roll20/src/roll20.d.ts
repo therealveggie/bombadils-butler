@@ -24,6 +24,11 @@ interface TokenProperties {
 
 type Token = Roll20Object<TokenProperties>;
 
+interface CharacterProperties {
+  /** The ids of the players who control it, separated by commas, or "all". */
+  controlledby: string;
+}
+
 interface CampaignProperties {
   jukeboxfolder: string;
   /** The page that the players see. */
@@ -36,6 +41,7 @@ interface CampaignProperties {
 interface Roll20Types {
   jukeboxtrack: TrackProperties;
   graphic: TokenProperties;
+  character: CharacterProperties;
 }
 
 interface ChatMessage {
