@@ -31,6 +31,14 @@
             "instant_phrases": [],
             "trigger_words": ["travel", "camp"],
             "examples": ["You follow the river north as the sun sets."]
+          },
+          {
+            "value": "stop",
+            "does": "Stops the music.",
+            "use_when": "The game master wants silence.",
+            "instant_phrases": [],
+            "trigger_words": ["stop the music"],
+            "examples": ["Stop the music for a moment."]
           }
         ]
       }

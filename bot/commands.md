@@ -34,3 +34,11 @@ Plays the ambiance playlist.
 - **Use when:** The scene is calm, or the party is exploring.
 - **Makes Haiku check:** "travel", "camp"
 - **Examples for Haiku:** "You follow the river north as the sun sets."
+
+### `mood stop`
+
+Stops the music.
+
+- **Use when:** The game master wants silence.
+- **Makes Haiku check:** "stop the music"
+- **Examples for Haiku:** "Stop the music for a moment."

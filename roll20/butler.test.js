@@ -8,6 +8,8 @@ const vm = require("node:vm");
 
 const SCRIPT = readFileSync(join(__dirname, "butler.js"), "utf8");
 
+const COMMAND_LIST = JSON.parse(readFileSync(join(__dirname, "../bot/commands.json"), "utf8"));
+
 const PLAYLISTS = [
   { n: "ambiance", id: "pl-ambiance", i: ["rain"], s: "s" },
   "loose-track",
@@ -35,9 +37,10 @@ function startGame() {
   const handlers = {};
   const tracks = ["rain", "loose-track", "drums", "horns", "lute"].map((id) => new Track(id));
   const whispers = [];
+  const logs = [];
   vm.runInNewContext(SCRIPT, {
     state: {},
-    log: () => {},
+    log: (text) => logs.push(text),
     on: (event, handler) => (handlers[event] = handler),
     sendChat: (_from, text) => whispers.push(text),
     playerIsGM: (id) => id === "gm",
@@ -51,6 +54,7 @@ function startGame() {
   const track = (id) => tracks.find((candidate) => candidate.id === id);
   return {
     whispers,
+    logs,
     track,
     say: (content, { type = "api", playerid = "gm" } = {}) =>
       handlers["chat:message"]({ type, playerid, content }),
@@ -138,5 +142,18 @@ test("players and ordinary chat can't change the music", () => {
   game.say("!mood combat", { type: "general" });
   game.say("!moody combat");
   assert.deepEqual(game.playing(), []);
+  assert.deepEqual(game.whispers, []);
+});
+
+test("the script handles the same commands as the bot's command list", () => {
+  const listed = COMMAND_LIST.commands.map(({ name }) => name);
+  assert.equal(game.logs[0], `Butler: ready for ${listed.join(", ")}`);
+});
+
+test("the script knows every mood in the bot's command list, including stop", () => {
+  const { values } = COMMAND_LIST.commands.find(({ name }) => name === "mood").parameter;
+  const moods = values.map(({ value }) => value);
+  assert.ok(moods.includes("stop"));
+  for (const mood of moods) game.say(`!mood ${mood}`);
   assert.deepEqual(game.whispers, []);
 });

@@ -26,7 +26,12 @@ def value(name: str, **changes: Any) -> dict[str, Any]:
 def test_mood_is_one_command_with_a_type() -> None:
     [mood] = load_commands().commands
     assert mood.name == "mood"
-    assert [text for text, _ in mood.complete()] == ["mood combat", "mood tavern", "mood ambiance"]
+    assert [text for text, _ in mood.complete()] == [
+        "mood combat",
+        "mood tavern",
+        "mood ambiance",
+        "mood stop",
+    ]
 
 
 def test_only_roll_initiative_is_instant() -> None:
