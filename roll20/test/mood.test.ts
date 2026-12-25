@@ -128,6 +128,25 @@ test("a mood that is replaced before its music fades in doesn't keep playing", (
   assert.deepEqual(game.volumes("drums", "lute"), [30, 30]);
 });
 
+for (const ms of [0, 500, 1500, 3000, 4500]) {
+  test(`!mood stop ends all music ${ms} ms into a mood change, and it stays stopped`, () => {
+    changeMood("!mood combat");
+    game.track("loose-track").set({ playing: true });
+    game.say("!mood tavern");
+    wait(ms);
+    changeMood("!mood stop");
+    assert.deepEqual(game.playing(), []);
+    assert.deepEqual(game.volumes("drums", "lute", "loose-track"), [30, 30, 30]);
+  });
+}
+
+test("three moods at once, as after a slow start of the sandbox, leave only the last", () => {
+  game.say("!mood ambiance");
+  game.say("!mood tavern");
+  changeMood("!mood ambiance");
+  assert.deepEqual(game.playing(), ["rain"]);
+});
+
 test("a fade that was cut off by a sandbox restart is finished", () => {
   const music = {
     playlistId: "pl-tavern",
