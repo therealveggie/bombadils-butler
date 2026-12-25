@@ -21,6 +21,12 @@ The check tests FFmpeg, Opus and Pycord, then transcribes a short public-domain 
 
 Call `load_cuda_libraries()` from `bot/cuda.py` before creating a `WhisperModel`, or it won't find the CUDA libraries.
 
+## Commands
+
+[`commands.json`](commands.json) is the only list of commands the bot may send to Roll20, and [`commands.md`](commands.md) is a readable page generated from it. To add or change a command, edit the JSON file and run `uv run python -m bot.commands`. The tests fail if the page is out of date.
+
+In code, `load_commands()` from `bot/commands.py` loads the list, and its `check()` refuses any command that isn't on it.
+
 ## Speech model
 
 `large-v3-turbo` with `float16` is the default. Measured on the RTX 3080 (10 GB) on 2026-12-24, with an 11-second clip and about 2.6 GB already used by Windows and other apps:
