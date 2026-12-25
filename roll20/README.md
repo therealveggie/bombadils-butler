@@ -7,6 +7,7 @@ The Roll20 Mod script. It runs in the game's Mod script sandbox and only listens
 | `!mood <playlist>` | Fades from the current music to that jukebox playlist, shuffled, until the next command |
 | `!mood stop` | Fades out all jukebox music |
 | `!initiative` | Fades to the combat playlist, clears the turn order, and rolls for the non-player characters on the players' map |
+| `!end-combat` | Closes the turn order and fades from the combat playlist to the music from before the fight |
 | `!map <name>` | Moves all the players to the map with that name, whatever its capitals |
 | `!party` | Puts the token of every player's character on the players' map |
 
@@ -16,6 +17,7 @@ The Roll20 Mod script. It runs in the game's Mod script sandbox and only listens
 - **Volumes:** a fade starts after 1 second, takes 3 more, and changes the tracks' volume sliders, then puts them back.
 - **Playlists started by hand:** a command stops their music, but the jukebox keeps listing the playlist under "Now Playing", because scripts can't change that list.
 - **Initiative:** players add their own rolls. A non-player character is one that no player controls. Its token gets a d20 roll plus the `initiative_bonus` from its character sheet, or plus 0 without one. Tokens on the GM layer or without a character are left out.
+- **End of a fight:** closing the turn order by hand does the same as `!end-combat`. Music picked during the fight keeps playing.
 - **Party:** a player's character is one that a player is listed under "Can be edited & controlled by" for. It needs a default token, with a picture from your Roll20 library. The tokens land in a row in the middle, and characters that are already on the map stay where they are.
 
 ## Files
@@ -25,6 +27,7 @@ The script is written in TypeScript and bundled into one JavaScript file, becaus
 - `src/butler.ts`: the main file, which hands each chat command to its own file
 - `src/mood.ts`: the `!mood` command
 - `src/initiative.ts`: the `!initiative` command
+- `src/end-combat.ts`: the `!end-combat` command, and noticing that the turn order was closed
 - `src/map.ts`: the `!map` command
 - `src/party.ts`: the `!party` command
 - `src/characters.ts`: tells players' characters from the others

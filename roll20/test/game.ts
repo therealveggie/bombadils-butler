@@ -147,6 +147,12 @@ export class Game {
     this.emit("change:jukeboxtrack:softstop", this.track(id));
   }
 
+  /** Does what the GM does with the turn order window: false closes it. */
+  showTurnOrder(pageId: string | false): void {
+    this.campaign.set({ initiativepage: pageId });
+    this.emit("change:campaign:initiativepage", this.campaign);
+  }
+
   playing(): string[] {
     return this.tracks
       .filter((track) => track.get("playing") && !track.get("softstop"))

@@ -52,22 +52,29 @@
       "examples": ["Alright, that's a fight, let's get initiative from everyone."]
     },
     {
+      "name": "end-combat",
+      "does": "Closes the turn order and goes back to the music from before the fight.",
+      "use_when": "A fight is over, and the scene doesn't call for a different mood.",
+      "trigger_words": ["combat", "fight"],
+      "examples": ["The last goblin falls, and the forest is quiet again."]
+    },
+    {
       "name": "map",
       "does": "Moves all the players to another map.",
-      "use_when": "The game master says that the party goes to a place, or asks for a map.",
+      "use_when": "The game master clearly asks to change the map or move the players to it. A new place in the story alone is not enough.",
       "parameter": {
         "name": "name",
         "does": "The name of the map in Roll20. Capitals don't matter."
       },
-      "trigger_words": ["map", "arrive"],
-      "examples": ["After three days on the road, you arrive in Rivendell."]
+      "trigger_words": ["map", "move everyone", "bring everyone", "take everyone"],
+      "examples": ["Let's switch to the Rivendell map.", "Okay, moving everyone over to the old mine."]
     },
     {
       "name": "party",
       "does": "Puts every player's token on the map that the players see.",
-      "use_when": "The game master wants the party on the map.",
-      "trigger_words": ["party", "tokens"],
-      "examples": ["Let me put the party on the map."]
+      "use_when": "The game master clearly asks to put the party or their tokens on the map.",
+      "trigger_words": ["tokens", "party on the map", "everyone on the map", "bring in the party"],
+      "examples": ["Let me put the party on the map.", "Can we get everybody's tokens in here?"]
     }
   ]
 }

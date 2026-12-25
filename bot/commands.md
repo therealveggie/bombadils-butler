@@ -51,13 +51,21 @@ Starts the combat music and a new turn order, and rolls for the non-player chara
 - **Makes Haiku check:** "initiative"
 - **Examples for Haiku:** "Alright, that's a fight, let's get initiative from everyone."
 
+## `end-combat`
+
+Closes the turn order and goes back to the music from before the fight.
+
+- **Use when:** A fight is over, and the scene doesn't call for a different mood.
+- **Makes Haiku check:** "combat", "fight"
+- **Examples for Haiku:** "The last goblin falls, and the forest is quiet again."
+
 ## `map`
 
 Moves all the players to another map.
 
-- **Use when:** The game master says that the party goes to a place, or asks for a map.
-- **Makes Haiku check:** "map", "arrive"
-- **Examples for Haiku:** "After three days on the road, you arrive in Rivendell."
+- **Use when:** The game master clearly asks to change the map or move the players to it. A new place in the story alone is not enough.
+- **Makes Haiku check:** "map", "move everyone", "bring everyone", "take everyone"
+- **Examples for Haiku:** "Let's switch to the Rivendell map.", "Okay, moving everyone over to the old mine."
 
 Takes a **name**: The name of the map in Roll20. Capitals don't matter.
 
@@ -65,6 +73,6 @@ Takes a **name**: The name of the map in Roll20. Capitals don't matter.
 
 Puts every player's token on the map that the players see.
 
-- **Use when:** The game master wants the party on the map.
-- **Makes Haiku check:** "party", "tokens"
-- **Examples for Haiku:** "Let me put the party on the map."
+- **Use when:** The game master clearly asks to put the party or their tokens on the map.
+- **Makes Haiku check:** "tokens", "party on the map", "everyone on the map", "bring in the party"
+- **Examples for Haiku:** "Let me put the party on the map.", "Can we get everybody's tokens in here?"

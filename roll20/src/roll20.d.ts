@@ -98,6 +98,10 @@ declare function log(message: string): void;
 declare function on(event: "ready", handler: () => void): void;
 declare function on(event: "chat:message", handler: (message: ChatMessage) => void): void;
 declare function on(event: "change:jukeboxtrack:softstop", handler: (track: Track) => void): void;
+declare function on(
+  event: "change:campaign:initiativepage",
+  handler: (campaign: Roll20Object<CampaignProperties>) => void,
+): void;
 declare function playerIsGM(playerId: string): boolean;
 declare function randomInteger(max: number): number;
 declare function sendChat(
