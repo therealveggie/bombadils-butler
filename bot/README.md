@@ -1,6 +1,6 @@
 # bot
 
-The Python bot. It picks Roll20 commands from what the game master says and sends them. Listening in Discord comes next; until then, type the speech with `curl`.
+The Python bot. It listens to its owner in Discord, turns their words into text, picks Roll20 commands that fit and sends them.
 
 ## Set up
 
@@ -15,7 +15,7 @@ The check tests FFmpeg, Opus and Pycord, then transcribes a short public-domain 
 
 ## Run
 
-`uv run python -m bot` starts the bot, and Ctrl+C stops it. The Chrome extension connects to it at `localhost:8765/events`, see [extension/README.md](../extension/README.md). While it runs, steer it from another terminal:
+`uv run python -m bot` starts the bot, and Ctrl+C stops it. It needs `DISCORD_BOT_TOKEN` in `.env`. The Chrome extension connects to it at `localhost:8765/events`, see [extension/README.md](../extension/README.md). While it runs, steer it from another terminal:
 
 | Command | What it does |
 | --- | --- |
@@ -45,6 +45,25 @@ The bot uses the sign-in of the [`ant` command line tool](https://platform.claud
 ### Practice run
 
 `uv run python -m bot.practice` plays the made-up session in [`practice_session.json`](practice_session.json) to the director without waiting, compares each scene with the expected command, and prints the number of Haiku calls and their cost. It needs neither Discord nor Roll20, but it uses the real Claude.
+
+## Listening in Discord
+
+Join a voice channel, then type `/join` in the server. Only the bot's owner can use the commands. `/leave` stops it, and so does leaving the channel or moving to another one. The bot is in the voice channel only while it listens.
+
+`bot/listener.py` is the only part that knows about Discord. It drops everyone's audio except the owner's as it arrives, and passes the rest on to speech-to-text.
+
+## Speech-to-text
+
+`transcribe_packets` in `bot/speech_to_text.py` takes raw audio from any source and gives sentences, so a phone app could replace Discord later.
+
+- **In:** a queue of `Packet` from `bot/clips.py`, with the audio of one person. Each packet holds about 20 ms of 16-bit signed little-endian mono PCM at 48 kHz, and the time it arrived. A source may stop sending during silence, or keep sending.
+- **Out:** a queue of `Sentence` from `bot/speech.py`, with the text and the time it was said. `bot/__main__.py` creates this queue.
+
+`bot/clips.py` cuts the audio at pauses of 0.6 seconds. Speech without a pause is cut after 10 seconds at most, at the quietest moment. `bot/transcriber.py` then turns each clip into text on the GPU.
+
+Audio is only held in memory, and is dropped once it has become text. The director prints each sentence it hears.
+
+On the RTX 3080, a clip of 1 to 10 seconds takes 0.15 to 0.3 seconds, so text is ready about a second after a pause.
 
 ## Day to day
 

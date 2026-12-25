@@ -13,19 +13,24 @@ from bot.commands import COMMANDS_FILE, CommandList, load_commands
 from bot.controls import create_controls
 from bot.director import Director, DirectorSettings
 from bot.haiku import Haiku
+from bot.listener import listen
 from bot.speech import Sentence
 
 
 async def run(commands: CommandList) -> None:
     stream = CommandStream()
-    # The Discord listener will put what the game master says in here.
     sentences: asyncio.Queue[Sentence] = asyncio.Queue()
     haiku = Haiku(commands, anthropic.AsyncAnthropic())
     director = Director(commands, stream.send, haiku, DirectorSettings())
     async with asyncio.TaskGroup() as tasks:
-        directing = tasks.create_task(director.run(sentences))
+        others = [
+            tasks.create_task(listen(sentences)),
+            tasks.create_task(director.run(sentences)),
+        ]
         await serve(stream, create_controls(director))
-        directing.cancel()
+        # The server returns when the bot has to stop.
+        for task in others:
+            task.cancel()
 
 
 def main() -> None:
