@@ -1,6 +1,6 @@
 # roll20
 
-`butler.js` is the Roll20 Mod script that switches the music. It runs in the game's Mod script sandbox and only listens to the GM.
+The Roll20 Mod script. It runs in the game's Mod script sandbox and only listens to the GM.
 
 | Command | What it does |
 | --- | --- |
@@ -13,14 +13,33 @@
 - **Volumes:** a fade starts after 1 second, takes 3 more, and changes the tracks' volume sliders, then puts them back.
 - **Playlists started by hand:** a command stops their music, but the jukebox keeps listing the playlist under "Now Playing", because scripts can't change that list.
 
-## Install
+## Files
 
-On the game's **Mod (API) Scripts** page, paste `butler.js` into a script and save.
+The script is written in TypeScript and bundled into one JavaScript file, because Roll20 only runs JavaScript.
 
-## Test
+- `src/butler.ts`: the main file, which hands each chat command to its own file
+- `src/mood.ts`: the `!mood` command
+- `src/chat.ts`: whispers to the GM
+- `src/roll20.d.ts`: types for the parts of Roll20's API that the script uses
+- `test/`: tests that run the bundle against a stand-in for Roll20
+- `dist/butler.js`: the bundle, which Git ignores
 
-The tests use a stand-in for Roll20. In the repo root, run:
+To add a command, give it a file in `src/`, add it to `COMMANDS` in `src/butler.ts` and to [`bot/commands.json`](../bot/commands.json).
+
+## Build and test
+
+Node comes with the Python tools, so [uv](https://docs.astral.sh/uv/) is all you need. In this folder, run this once:
 
 ```bash
-uvx --from nodejs-wheel node --test 'roll20/*.test.js'
+uv run npm ci
 ```
+
+After each change, this builds `dist/butler.js`, checks the types and runs the tests:
+
+```bash
+uv run npm test
+```
+
+## Install
+
+On the game's **Mod (API) Scripts** page, replace the contents of the `butler.js` script with `dist/butler.js` and save.

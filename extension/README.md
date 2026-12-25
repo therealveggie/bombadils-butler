@@ -7,7 +7,7 @@ It only runs on Roll20's game page, asks for no extension permissions, and does 
 ## Try it
 
 1. In Chrome, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick a Windows copy of this folder.
-2. On the game's **Mod (API) Scripts** page, add a new script, paste in `roll20/butler.js` and save.
+2. On the game's **Mod (API) Scripts** page, add a new script called `butler.js`, paste in the bundle that [`roll20`](../roll20/README.md) builds and save.
 3. In Ubuntu, in the repo root, run `uv run python -m bot`.
 4. Open the game. When Chrome asks whether Roll20 may access this device, choose **Allow**.
 5. In another Ubuntu terminal, run `curl -d "mood combat" localhost:8765/send`.
