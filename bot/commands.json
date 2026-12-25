@@ -50,6 +50,17 @@
       "instant_phrases": ["roll initiative", "rolling initiative"],
       "trigger_words": ["initiative"],
       "examples": ["Alright, that's a fight, let's get initiative from everyone."]
+    },
+    {
+      "name": "map",
+      "does": "Moves all the players to another map.",
+      "use_when": "The game master says that the party goes to a place, or asks for a map.",
+      "parameter": {
+        "name": "name",
+        "does": "The name of the map in Roll20. Capitals don't matter."
+      },
+      "trigger_words": ["map", "arrive"],
+      "examples": ["After three days on the road, you arrive in Rivendell."]
     }
   ]
 }

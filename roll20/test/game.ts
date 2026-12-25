@@ -53,6 +53,7 @@ export class Game {
   readonly campaign = new FakeObject<CampaignProperties>("root", {
     jukeboxfolder: JSON.stringify(PLAYLISTS),
     playerpageid: "start",
+    playerspecificpages: false,
     turnorder: "",
     initiativepage: false,
   });
@@ -60,6 +61,12 @@ export class Game {
   readonly rolls: number[] = [];
   private readonly characters = new Map<string, Character>();
   private readonly tokens: FakeObject<TokenProperties>[] = [];
+  private readonly pages = [
+    { name: "Start", archived: false },
+    { name: "Rivendell", archived: false },
+    { name: "The Prancing Pony", archived: false },
+    { name: "Old Forest", archived: true },
+  ].map((page) => new FakeObject(page.name.toLowerCase(), page));
   private readonly tracks = ["rain", "loose-track", "drums", "horns", "lute"].map(
     (id) => new FakeObject(id, { title: id, playing: false, softstop: false, volume: 30 }),
   );
@@ -121,8 +128,8 @@ export class Game {
     return ids.map((id) => this.track(id).get("volume"));
   }
 
-  private objects(type: keyof Roll20Types): FakeObject<TrackProperties | TokenProperties>[] {
-    return { jukeboxtrack: this.tracks, graphic: this.tokens }[type];
+  private objects(type: keyof Roll20Types): FakeObject<Roll20Types[keyof Roll20Types]>[] {
+    return { jukeboxtrack: this.tracks, graphic: this.tokens, page: this.pages }[type];
   }
 
   private emit(event: string, value?: unknown): void {

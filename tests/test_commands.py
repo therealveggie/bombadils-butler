@@ -61,6 +61,16 @@ def test_a_value_can_have_several_words() -> None:
         commands.check("mood boss")
 
 
+def test_a_parameter_can_take_any_name() -> None:
+    load_commands().check("map The Prancing Pony")
+
+
+@pytest.mark.parametrize("text", ["map", "map ", "map  inn", "map inn\n!mood stop"])
+def test_any_name_still_has_to_be_one_line_of_text(text: str) -> None:
+    with pytest.raises(UnknownCommandError):
+        load_commands().check(text)
+
+
 def test_a_command_can_have_no_parameter() -> None:
     commands = CommandList.model_validate({"commands": [command("rest")]})
     commands.check("rest")

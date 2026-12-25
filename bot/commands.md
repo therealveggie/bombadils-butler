@@ -50,3 +50,13 @@ Starts the combat music and rolls a new turn order for the tokens on the players
 - **Sent at once on:** "roll initiative", "rolling initiative"
 - **Makes Haiku check:** "initiative"
 - **Examples for Haiku:** "Alright, that's a fight, let's get initiative from everyone."
+
+## `map`
+
+Moves all the players to another map.
+
+- **Use when:** The game master says that the party goes to a place, or asks for a map.
+- **Makes Haiku check:** "map", "arrive"
+- **Examples for Haiku:** "After three days on the road, you arrive in Rivendell."
+
+Takes a **name**: The name of the map in Roll20. Capitals don't matter.

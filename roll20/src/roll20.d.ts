@@ -24,10 +24,17 @@ interface TokenProperties {
 
 type Token = Roll20Object<TokenProperties>;
 
+interface PageProperties {
+  name: string;
+  archived: boolean;
+}
+
 interface CampaignProperties {
   jukeboxfolder: string;
   /** The page that the players see. */
   playerpageid: string;
+  /** The pages of players who see another one, by player id, or false when there are none. */
+  playerspecificpages: Record<string, string> | false;
   turnorder: string;
   /** The page whose turn order is open, or false when it's closed. */
   initiativepage: string | false;
@@ -36,6 +43,7 @@ interface CampaignProperties {
 interface Roll20Types {
   jukeboxtrack: TrackProperties;
   graphic: TokenProperties;
+  page: PageProperties;
 }
 
 interface ChatMessage {
