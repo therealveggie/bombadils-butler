@@ -7,7 +7,8 @@
 (() => {
   "use strict";
 
-  const COMMAND = /^!(\S+) (\S+)$/;
+  // The command's name, then everything after it, such as "mood" and "boss fight".
+  const COMMAND = /^!(\S+)\s*(.*)$/;
 
   const whisperToGm = (text) => sendChat("Butler", `/w gm ${text}`, null, { noarchive: true });
 
@@ -66,14 +67,15 @@
     if (playlist && pickTrack(playlist)) playTrackFrom(playlist, trackId);
   }
 
+  // Each command gets the text after its name and decides what to accept.
   // Every command here must also be in bot/commands.json.
   const COMMANDS = new Map([["mood", setMood]]);
 
   on("ready", () => {
     on("chat:message", ({ type, playerid, content }) => {
       if (type !== "api" || !playerIsGM(playerid)) return;
-      const [, name, value] = COMMAND.exec(content.trim()) ?? [];
-      COMMANDS.get(name)?.(value);
+      const [, name, text] = COMMAND.exec(content.trim()) ?? [];
+      COMMANDS.get(name)?.(text);
     });
     on("change:jukeboxtrack:softstop", onTrackEnd);
     log(`Butler: ready for ${[...COMMANDS.keys()].join(", ")}`);

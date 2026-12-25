@@ -15,6 +15,7 @@ const PLAYLISTS = [
   "loose-track",
   { n: "combat", id: "pl-combat", i: ["drums", "horns"], s: "s" },
   { n: "tavern", id: "pl-tavern", i: ["lute"], s: "s" },
+  { n: "boss fight", id: "pl-boss-fight", i: ["horns"], s: "s" },
   { n: "empty", id: "pl-empty", i: [], s: "s" },
 ];
 
@@ -70,7 +71,7 @@ beforeEach(() => {
   game = startGame();
 });
 
-for (const [mood, track] of [["combat", "drums"], ["tavern", "lute"], ["ambiance", "rain"]]) {
+for (const [mood, track] of [["combat", "drums"], ["tavern", "lute"], ["ambiance", "rain"], ["boss fight", "horns"]]) {
   test(`!mood ${mood} plays the ${mood} playlist without a chat reply`, () => {
     game.say(`!mood ${mood}`);
     assert.deepEqual(game.playing(), [track]);
@@ -102,7 +103,7 @@ test("!mood stop stops all music, and it stays stopped", () => {
   assert.deepEqual(game.whispers, []);
 });
 
-for (const mood of ["dragons", "empty"]) {
+for (const mood of ["dragons", "combat now", "empty"]) {
   test(`!mood ${mood} leaves the music alone and tells the GM`, () => {
     game.say("!mood tavern");
     game.say(`!mood ${mood}`);
