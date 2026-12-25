@@ -50,3 +50,11 @@ Starts the combat music and a new turn order, and rolls for the non-player chara
 - **Sent at once on:** "roll initiative", "rolling initiative"
 - **Makes Haiku check:** "initiative"
 - **Examples for Haiku:** "Alright, that's a fight, let's get initiative from everyone."
+
+## `end-combat`
+
+Closes the turn order and goes back to the music from before the fight.
+
+- **Use when:** A fight is over, and the scene doesn't call for a different mood.
+- **Makes Haiku check:** "combat", "fight"
+- **Examples for Haiku:** "The last goblin falls, and the forest is quiet again."

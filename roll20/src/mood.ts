@@ -24,10 +24,13 @@ interface Fade {
 export interface Music {
   playlistId: string | null;
   trackId: string | null;
+  /** The playlist from before the fight, or null for silence. */
+  beforeCombat?: string | null;
   /** The tracks that are fading in or out, by id. */
   fades: Record<string, Fade>;
 }
 
+const COMBAT = "combat";
 const FADE_STEPS = 10;
 const STEP_MS = 300;
 // Roll20 only starts and stops sounds once the jukebox has had no changes for half a second.
@@ -56,8 +59,17 @@ export function mood(name: string): void {
     return;
   }
   if (isOn(playlist)) return;
+  if (name === COMBAT) savedMusic().beforeCombat = playlists().find(isOn)?.id ?? null;
   fadeTo(track, playlist.id);
   log(`Butler: ${name} plays "${track.get("title")}"`);
+}
+
+/** Goes back to the mood from before the fight, unless another one was picked since. */
+export function leaveCombat(): void {
+  const current = playlists().find(isOn);
+  if (current?.n !== COMBAT) return;
+  const before = playlists().find(({ id }) => id === savedMusic().beforeCombat);
+  mood(before?.n ?? "stop");
 }
 
 function playlists(): Playlist[] {
