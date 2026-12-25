@@ -740,6 +740,51 @@
           ]
         }
       ]
+    },
+    {
+      "name": "A lodge, the woods and a mine",
+      "scenes": [
+        {
+          "name": "The lodge",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 5,
+              "says": "You warm your hands at the big fireplace of the hunting lodge while the others drink and laugh."
+            }
+          ]
+        },
+        {
+          "name": "The woods",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 80,
+              "says": "The next day you're walking through the woods, following the hunter's map."
+            }
+          ]
+        },
+        {
+          "name": "A fight",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 160,
+              "says": "Everybody roll initiative!"
+            }
+          ]
+        },
+        {
+          "name": "The mine",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 230,
+              "says": "That was the last wolf. You go on until you find the old mine, and you climb down into the dark."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

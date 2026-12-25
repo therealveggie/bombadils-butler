@@ -351,3 +351,17 @@ def test_haiku_gets_its_last_setting_back() -> None:
     table.say(300, "You enter the next room.")
     table.check()
     assert [situation.setting for situation in table.haiku.asked] == [None, "setting 1"]
+
+
+def test_haiku_knows_the_music_from_before_the_fight() -> None:
+    table = Table(None, "mood tavern", None)
+    table.director.force("mood tavern", at(0))
+    table.say(40, "Roll initiative!")
+    table.director.force("mood combat", at(45))
+    table.check()
+    table.say(100, "That was the last one.")
+    table.check()
+    table.say(200, "You order another ale.")
+    table.check()
+    before = [situation.music_before_fight for situation in table.haiku.asked]
+    assert before == ["mood tavern", "mood tavern", None]

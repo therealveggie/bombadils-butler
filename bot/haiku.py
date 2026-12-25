@@ -35,9 +35,10 @@ places or fights that are only mentioned don't change the scene.
 While combat music plays, check whether the fight is over. It is over when the enemies are dead, \
 fled or surrendered, when the party got away, when the game master wraps the fight up, or when \
 they move the party on to another place or scene, even if they never say how the fight ended. \
-"As you wrap up this combat" and "and we return to the plains" both end it. Then pick the mood \
-that fits where the party is now, without waiting for the game master to name any music. After a \
-fight in a tavern, that is the tavern again, unless they left it.
+"As you wrap up this combat" and "and we return to the plains" both end it. Then change the \
+music without waiting for the game master to name any. If the party is still where the fight \
+started, go back to the music from before the fight. If they are somewhere else now, pick the \
+mood that fits the new place.
 
 A pause, a joke, a rules question or one dead enemy doesn't end a fight. Neither does a place \
 that is only part of it, such as someone who runs for the inn door, or enemies who come in from \
@@ -67,6 +68,7 @@ class Situation(BaseModel):
     now: datetime
     setting: str | None = Field(description="Haiku's last note on where the party is")
     music: str | None = Field(description="The command that set the current music")
+    music_before_fight: str | None = Field(None, description="Known only while a fight is on")
     sent: tuple[SentCommand, ...] = Field((), description="What was sent lately, oldest first")
     speech: tuple[Sentence, ...]
 
@@ -140,12 +142,15 @@ def to_prompt(situation: Situation) -> str:
     def ago(moment: datetime) -> str:
         return f"[{(situation.now - moment).total_seconds():.0f} s ago]"
 
+    before = situation.music_before_fight
+    before_fight = [f"Music before the fight: {before}"] if before else []
     sent = [f"{ago(command.sent_at)} {command.text}" for command in situation.sent]
     speech = [f"{ago(sentence.spoken_at)} {sentence.text}" for sentence in situation.speech]
     return "\n".join(
         [
             f"Setting so far: {situation.setting or 'not known yet'}",
             f"Music set by: {situation.music or 'nothing yet'}",
+            *before_fight,
             "",
             "Already sent:",
             *(sent or ["nothing lately"]),

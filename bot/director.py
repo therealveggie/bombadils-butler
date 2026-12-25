@@ -76,6 +76,7 @@ class Director:
         self._sent: list[SentCommand] = []
         self._setting: str | None = None
         self._music: str | None = None
+        self._music_before_fight: str | None = None
         self._music_changed_at: datetime | None = None
         # When the oldest speech was said that no music check has covered yet.
         self._unchecked_since: datetime | None = None
@@ -141,6 +142,7 @@ class Director:
                 now=now,
                 setting=self._setting,
                 music=self._music,
+                music_before_fight=self._music_before_fight,
                 sent=tuple(self._sent),
                 speech=tuple(self._recent_speech(now)),
             )
@@ -247,6 +249,10 @@ class Director:
         log.info("Sent '%s'", command)
         self._sent.append(SentCommand(text=command, sent_at=now))
         if _sets_music(command):
+            if command not in FIGHT_MUSIC:
+                self._music_before_fight = None
+            elif self._music not in FIGHT_MUSIC:
+                self._music_before_fight = self._music
             self._music = command
             self._music_changed_at = now
             self._mood_hinted_at = None

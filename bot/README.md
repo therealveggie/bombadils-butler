@@ -31,7 +31,7 @@ With no Roll20 tab connected, a command is dropped, not sent later.
 `bot/director.py` reads `Sentence`s (`bot/speech.py`) from the queue that `bot/__main__.py` creates, and decides what to send:
 
 1. An instant phrase, such as "roll initiative", sends its command at once and breaks the cooldown. The same command isn't sent twice within one cooldown, so saying it again doesn't roll a second turn order. A phrase still counts if a hesitation splits it over two sentences.
-2. Claude Haiku 5.5 judges everything else. It reads the last 90 seconds of speech, the command list and its own last note on where the party is. It answers with a new note and the commands to send, usually none. The note lets the tavern music come back after a long fight in a tavern. Trigger words, such as "inn" or "enter", make the bot ask at once. Other speech waits up to 10 seconds, so that several sentences share one call.
+2. Claude Haiku 5.5 judges everything else. It reads the last 90 seconds of speech, the command list and its own last note on where the party is. It answers with a new note and the commands to send, usually none. After a fight, the music from before it comes back, unless the party has moved on to another place. Trigger words, such as "inn" or "enter", make the bot ask at once. Other speech waits up to 10 seconds, so that several sentences share one call.
 
 Every command in the list works this way, so a new one needs no change to the director. Only the music has a cooldown: after a change, Haiku can't change it again for 30 seconds.
 
