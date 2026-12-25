@@ -13,13 +13,14 @@ Status: project setup. The bot and the Mod script are not written yet.
 
 Mod scripts need a Roll20 Pro subscription.
 
-## Open question
+## How commands reach Roll20
 
-How commands get from the bot into Roll20 is not decided yet.
+The bot runs a small server on this PC. A Chrome extension in the game master's Roll20 tab listens to it over Server-Sent Events and sends each command in the game chat with a `!` in front, where the Mod script picks it up. This is a first test, see [extension/README.md](extension/README.md).
 
 ## Layout
 
 - `bot/`: the Python bot (Discord, transcription, mood picking)
+- `extension/`: the Chrome extension that passes commands to Roll20
 - `roll20/`: the Roll20 Mod script
 
 ## Secrets
