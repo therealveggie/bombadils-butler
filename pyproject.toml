@@ -6,6 +6,9 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "py-cord[voice]",
     "pydantic>=2.12,<3",
+    # Serves the Server-Sent Events stream that the browser extension listens to.
+    "fastapi>=0.168,<1",
+    "uvicorn>=0.58,<1",
     "faster-whisper==1.2.1",
     # faster-whisper 1.2.1 cannot open audio files with newer PyAV versions.
     "av>=16,<17",
