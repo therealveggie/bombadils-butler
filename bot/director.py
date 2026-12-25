@@ -26,8 +26,9 @@ FIGHT_COMMANDS = frozenset({INITIATIVE, "mood combat"})
 
 # Speech-to-text sometimes makes this up during silence.
 MADE_UP_SPEECH = "thank you"
-# A phrase can go on in the next sentence if that starts this soon after the start of the last one.
-SPLIT_PHRASE_WINDOW = timedelta(seconds=8)
+# A phrase can go on in the next sentence if that starts this soon after the start of the last one,
+# which can take 10 seconds to say.
+SPLIT_PHRASE_WINDOW = timedelta(seconds=12)
 
 log = logging.getLogger(__name__)
 
