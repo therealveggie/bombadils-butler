@@ -1,3 +1,46 @@
 # roll20
 
-The Roll20 Mod script will go here. For now there is only `butler-test.js`, which whispers to the GM when a `!mood <name>` command arrives.
+The Roll20 Mod script. It runs in the game's Mod script sandbox and only listens to the GM.
+
+| Command | What it does |
+| --- | --- |
+| `!mood <playlist>` | Fades from the current music to that jukebox playlist, shuffled, until the next command |
+| `!mood stop` | Fades out all jukebox music |
+
+- **Adding a mood:** make a jukebox playlist with a lowercase name of one or more words, other than `stop`, and add it to [`bot/commands.json`](../bot/commands.json) so the bot can pick it. The script needs no change.
+- **Replies:** it only whispers to the GM when there is no such playlist. Everything else goes to the Mod script console.
+- **Roll20's playlist functions:** `playJukeboxPlaylist` and `stopJukeboxPlaylist` have no effect in the current jukebox, so the script plays the tracks one at a time.
+- **Volumes:** a fade starts after 1 second, takes 3 more, and changes the tracks' volume sliders, then puts them back.
+- **Playlists started by hand:** a command stops their music, but the jukebox keeps listing the playlist under "Now Playing", because scripts can't change that list.
+
+## Files
+
+The script is written in TypeScript and bundled into one JavaScript file, because Roll20 only runs JavaScript.
+
+- `src/butler.ts`: the main file, which hands each chat command to its own file
+- `src/mood.ts`: the `!mood` command
+- `src/chat.ts`: whispers to the GM
+- `src/saved-state.ts`: what the script remembers when the sandbox restarts, with a section for each feature
+- `src/roll20.d.ts`: types for the parts of Roll20's API that the script uses
+- `test/`: tests that run the bundle against a stand-in for Roll20
+- `dist/butler.js`: the bundle, which Git ignores
+
+To add a command, give it a file in `src/`, add it to `COMMANDS` in `src/butler.ts` and to [`bot/commands.json`](../bot/commands.json).
+
+## Build and test
+
+Node comes with the Python tools, so [uv](https://docs.astral.sh/uv/) is all you need. In this folder, run this once:
+
+```bash
+uv run npm ci
+```
+
+After each change, this builds `dist/butler.js`, checks the types and runs the tests:
+
+```bash
+uv run npm test
+```
+
+## Install
+
+On the game's **Mod (API) Scripts** page, replace the contents of the `butler.js` script with `dist/butler.js` and save.

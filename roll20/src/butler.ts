@@ -1,0 +1,21 @@
+// The main file: receives chat commands from the GM and hands each one to its own file.
+
+import { mood, resumeMusic } from "./mood.ts";
+
+/** Gets the text after the command's name, such as "boss fight", and decides what to accept. */
+type Command = (text: string) => void;
+
+// Every command here must also be in bot/commands.json.
+const COMMANDS = new Map<string, Command>([["mood", mood]]);
+
+const COMMAND = /^!(\S+)\s*(.*)$/;
+
+on("ready", () => {
+  resumeMusic();
+  on("chat:message", ({ type, playerid, content }) => {
+    if (type !== "api" || !playerIsGM(playerid)) return;
+    const [, name = "", text = ""] = COMMAND.exec(content.trim()) ?? [];
+    COMMANDS.get(name)?.(text);
+  });
+  log(`Butler: ready for ${[...COMMANDS.keys()].join(", ")}`);
+});

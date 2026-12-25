@@ -1,0 +1,15 @@
+{
+  "name": "bombadils-butler-roll20",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/butler.ts --bundle --target=es2022 --charset=utf8 \"--banner:js=// Bombadil's Butler, built from roll20/src. Change it there, not here.\" --outfile=dist/butler.js",
+    "check": "tsc",
+    "test": "npm run build && npm run check && node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

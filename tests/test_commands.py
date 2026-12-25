@@ -26,7 +26,12 @@ def value(name: str, **changes: Any) -> dict[str, Any]:
 def test_mood_is_one_command_with_a_type() -> None:
     [mood] = load_commands().commands
     assert mood.name == "mood"
-    assert [text for text, _ in mood.complete()] == ["mood combat", "mood tavern", "mood ambiance"]
+    assert [text for text, _ in mood.complete()] == [
+        "mood combat",
+        "mood tavern",
+        "mood ambiance",
+        "mood stop",
+    ]
 
 
 def test_only_roll_initiative_is_instant() -> None:
@@ -48,6 +53,13 @@ def test_check_accepts_a_complete_command() -> None:
 def test_check_refuses_anything_else(text: str) -> None:
     with pytest.raises(UnknownCommandError):
         load_commands().check(text)
+
+
+def test_a_value_can_have_several_words() -> None:
+    commands = CommandList.model_validate({"commands": [command("mood", value("boss fight"))]})
+    commands.check("mood boss fight")
+    with pytest.raises(UnknownCommandError):
+        commands.check("mood boss")
 
 
 def test_a_command_can_have_no_parameter() -> None:
