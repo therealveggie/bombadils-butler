@@ -44,9 +44,17 @@ Stops the music.
 
 ## `initiative`
 
-Starts the combat music and rolls a new turn order for the tokens on the players' map.
+Starts the combat music and a new turn order, and rolls for the non-player characters.
 
 - **Use when:** The game master asks for initiative.
 - **Sent at once on:** "roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"
 - **Makes Haiku check:** "initiative"
 - **Examples for Haiku:** "Alright, that's a fight, let's get initiative from everyone."
+
+## `end-combat`
+
+Closes the turn order and goes back to the music from before the fight.
+
+- **Use when:** A fight is over, and the scene doesn't call for a different mood.
+- **Makes Haiku check:** "combat", "fight"
+- **Examples for Haiku:** "The last goblin falls, and the forest is quiet again."

@@ -45,11 +45,18 @@
     },
     {
       "name": "initiative",
-      "does": "Starts the combat music and rolls a new turn order for the tokens on the players' map.",
+      "does": "Starts the combat music and a new turn order, and rolls for the non-player characters.",
       "use_when": "The game master asks for initiative.",
       "instant_phrases": ["roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"],
       "trigger_words": ["initiative"],
       "examples": ["Alright, that's a fight, let's get initiative from everyone."]
+    },
+    {
+      "name": "end-combat",
+      "does": "Closes the turn order and goes back to the music from before the fight.",
+      "use_when": "A fight is over, and the scene doesn't call for a different mood.",
+      "trigger_words": ["combat", "fight"],
+      "examples": ["The last goblin falls, and the forest is quiet again."]
     }
   ]
 }

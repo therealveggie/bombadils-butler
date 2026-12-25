@@ -39,6 +39,7 @@ export function wait(ms: number): void {
 }
 
 interface Character {
+  controlledby?: string;
   /** Stored on the character, as older sheets do. */
   attribute?: string;
   /** Calculated by the sheet, as newer ones do. */
@@ -111,6 +112,12 @@ export class Game {
     this.emit("change:jukeboxtrack:softstop", this.track(id));
   }
 
+  /** Does what the GM does with the turn order window: false closes it. */
+  showTurnOrder(pageId: string | false): void {
+    this.campaign.set({ initiativepage: pageId });
+    this.emit("change:campaign:initiativepage", this.campaign);
+  }
+
   playing(): string[] {
     return this.tracks
       .filter((track) => track.get("playing") && !track.get("softstop"))
@@ -121,8 +128,11 @@ export class Game {
     return ids.map((id) => this.track(id).get("volume"));
   }
 
-  private objects(type: keyof Roll20Types): FakeObject<TrackProperties | TokenProperties>[] {
-    return { jukeboxtrack: this.tracks, graphic: this.tokens }[type];
+  private objects(type: keyof Roll20Types): FakeObject<Roll20Types[keyof Roll20Types]>[] {
+    const characters = [...this.characters].map(
+      ([id, { controlledby = "" }]) => new FakeObject(id, { controlledby }),
+    );
+    return { jukeboxtrack: this.tracks, graphic: this.tokens, character: characters }[type];
   }
 
   private emit(event: string, value?: unknown): void {

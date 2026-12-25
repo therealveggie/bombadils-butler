@@ -24,10 +24,13 @@ interface Fade {
 export interface Music {
   playlistId: string | null;
   trackId: string | null;
+  /** The playlist from before the fight, or null for silence. */
+  beforeCombat?: string | null;
   /** The tracks that are fading in or out, by id. */
   fades: Record<string, Fade>;
 }
 
+const COMBAT = "combat";
 const FADE_STEPS = 10;
 const STEP_MS = 300;
 // Roll20 only starts and stops sounds once the jukebox has had no changes for half a second.
@@ -56,8 +59,17 @@ export function mood(name: string): void {
     return;
   }
   if (isOn(playlist)) return;
+  if (name === COMBAT) savedMusic().beforeCombat = playlists().find(isOn)?.id ?? null;
   fadeTo(track, playlist.id);
   log(`Butler: ${name} plays "${track.get("title")}"`);
+}
+
+/** Goes back to the mood from before the fight, unless another one was picked since. */
+export function leaveCombat(): void {
+  const current = playlists().find(isOn);
+  if (current?.n !== COMBAT) return;
+  const before = playlists().find(({ id }) => id === savedMusic().beforeCombat);
+  mood(before?.n ?? "stop");
 }
 
 function playlists(): Playlist[] {
@@ -86,7 +98,10 @@ function isOn(playlist: Playlist): boolean {
 /** Fades to the given track, or to silence without one. */
 function fadeTo(track: Track | null, playlistId: string | null): void {
   for (const other of findObjs({ type: "jukeboxtrack" })) {
-    if (other.id !== track?.id && isPlaying(other)) startFade(other, FADE_STEPS);
+    if (other.id === track?.id || !isPlaying(other)) continue;
+    const { step } = startFade(other, FADE_STEPS);
+    // Started a moment ago and still silent, so there is nothing to fade out.
+    if (step === 0) other.set({ playing: false, softstop: false });
   }
   if (track && !isPlaying(track)) {
     startFade(track, 0);
@@ -97,8 +112,8 @@ function fadeTo(track: Track | null, playlistId: string | null): void {
   fadeTimer = setTimeout(stepFades, SETTLE_MS);
 }
 
-function startFade(track: Track, step: number): void {
-  savedMusic().fades[track.id] ??= { volume: track.get("volume"), step };
+function startFade(track: Track, step: number): Fade {
+  return (savedMusic().fades[track.id] ??= { volume: track.get("volume"), step });
 }
 
 /** Moves every fading track one step: the current track up, all others down to a stop. */

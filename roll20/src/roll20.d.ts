@@ -24,6 +24,11 @@ interface TokenProperties {
 
 type Token = Roll20Object<TokenProperties>;
 
+interface CharacterProperties {
+  /** The ids of the players who control it, separated by commas, or "all". */
+  controlledby: string;
+}
+
 interface CampaignProperties {
   jukeboxfolder: string;
   /** The page that the players see. */
@@ -36,6 +41,7 @@ interface CampaignProperties {
 interface Roll20Types {
   jukeboxtrack: TrackProperties;
   graphic: TokenProperties;
+  character: CharacterProperties;
 }
 
 interface ChatMessage {
@@ -60,6 +66,10 @@ declare function log(message: string): void;
 declare function on(event: "ready", handler: () => void): void;
 declare function on(event: "chat:message", handler: (message: ChatMessage) => void): void;
 declare function on(event: "change:jukeboxtrack:softstop", handler: (track: Track) => void): void;
+declare function on(
+  event: "change:campaign:initiativepage",
+  handler: (campaign: Roll20Object<CampaignProperties>) => void,
+): void;
 declare function playerIsGM(playerId: string): boolean;
 declare function randomInteger(max: number): number;
 declare function sendChat(
