@@ -5,8 +5,9 @@
 | Command | What it does |
 | --- | --- |
 | `!mood <playlist>` | Stops the current music and plays that jukebox playlist, shuffled, until the next command |
+| `!mood stop` | Stops all jukebox music |
 
-- **Adding a mood:** make a jukebox playlist with a one-word, lowercase name. The script needs no change.
+- **Adding a mood:** make a jukebox playlist with a one-word, lowercase name other than `stop`. The script needs no change.
 - **Replies:** it only whispers to the GM when there is no such playlist. Everything else goes to the Mod script console.
 - **Roll20's playlist functions:** `playJukeboxPlaylist` and `stopJukeboxPlaylist` have no effect in the current jukebox, so the script plays the tracks one at a time.
 - **Playlists started by hand:** a command stops their music, but the jukebox keeps listing the playlist under "Now Playing", because scripts can't change that list.

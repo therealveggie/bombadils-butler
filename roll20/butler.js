@@ -1,4 +1,5 @@
-// Roll20 Mod script for Bombadil's Butler: switches the jukebox music on "!mood <playlist>".
+// Roll20 Mod script for Bombadil's Butler: switches the jukebox music on "!mood <playlist>"
+// and stops it on "!mood stop".
 //
 // Roll20's own playJukeboxPlaylist and stopJukeboxPlaylist do nothing in the current jukebox
 // (tested December 2026), so this plays a playlist one track at a time, in shuffled order.
@@ -42,6 +43,10 @@
   }
 
   function setMood(mood) {
+    if (mood === "stop") {
+      stopMusic();
+      return;
+    }
     const playlist = playlists().find(({ n: name }) => name === mood);
     if (!playlist || !pickTrack(playlist)) {
       whisperToGm(`There is no "${mood}" playlist with music in it.`);

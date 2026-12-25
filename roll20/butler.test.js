@@ -86,6 +86,18 @@ test("a mood stops music that was started by hand", () => {
   assert.deepEqual(game.playing(), ["lute"]);
 });
 
+test("!mood stop stops all music, and it stays stopped", () => {
+  game.track("loose-track").set({ playing: true });
+  game.say("!mood stop");
+  assert.deepEqual(game.playing(), []);
+
+  game.say("!mood combat");
+  game.say("!mood stop");
+  game.finish("drums");
+  assert.deepEqual(game.playing(), []);
+  assert.deepEqual(game.whispers, []);
+});
+
 for (const mood of ["dragons", "empty"]) {
   test(`!mood ${mood} leaves the music alone and tells the GM`, () => {
     game.say("!mood tavern");
