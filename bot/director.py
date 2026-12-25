@@ -154,7 +154,7 @@ class Director:
         if answer.setting != self._setting:
             log.info("Setting: %s", answer.setting)
             self._setting = answer.setting
-        for command in answer.commands:
+        for command in self._with_end_of_fight(answer):
             # A pause, a clear phrase or a forced command during the check wins over its answer.
             if self._paused:
                 return
@@ -235,6 +235,13 @@ class Director:
             return command != self._music and not self._is_music_cooling_down(now)
         # Haiku still sees the words that led to an earlier command.
         return all(sent.text != command for sent in self._sent)
+
+    def _with_end_of_fight(self, answer: Answer) -> list[str]:
+        """Bring back the music from before a fight that is over, if Haiku picked no other."""
+        before = self._music_before_fight
+        if answer.fighting or before is None or any(map(_sets_music, answer.commands)):
+            return answer.commands
+        return [*answer.commands, before]
 
     def _try_to_send(self, command: str, now: datetime) -> None:
         try:

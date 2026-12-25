@@ -46,7 +46,7 @@ Stops the music.
 
 Starts the combat music and rolls a new turn order for the tokens on the players' map.
 
-- **Use when:** The game master asks for initiative. The word before it may be misheard.
-- **Sent at once on:** "roll initiative", "rolling initiative"
+- **Use when:** The game master asks for initiative.
+- **Sent at once on:** "roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"
 - **Makes Haiku check:** "initiative"
-- **Examples for Haiku:** "Alright, that's a fight, let's get initiative from everyone.", "Rule in initiative."
+- **Examples for Haiku:** "Alright, that's a fight, let's get initiative from everyone."
