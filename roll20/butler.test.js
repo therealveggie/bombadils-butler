@@ -3,10 +3,12 @@
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
-const { beforeEach, test } = require("node:test");
+const { beforeEach, mock, test } = require("node:test");
 const vm = require("node:vm");
 
 const SCRIPT = readFileSync(join(__dirname, "butler.js"), "utf8");
+
+const FADE_MS = 3000;
 
 const PLAYLISTS = [
   { n: "ambiance", id: "pl-ambiance", i: ["rain"], s: "s" },
@@ -19,7 +21,7 @@ const PLAYLISTS = [
 class Track {
   constructor(id) {
     this.id = id;
-    this.values = { title: id, playing: false, softstop: false };
+    this.values = { title: id, playing: false, softstop: false, volume: 30 };
   }
   get(name) {
     return this.values[name];
@@ -29,14 +31,20 @@ class Track {
   }
 }
 
+// Node's mocked clock needs small steps to run timers that start other timers.
+function wait(ms) {
+  for (let passed = 0; passed < ms; passed += 100) mock.timers.tick(100);
+}
+
 let game;
 
-function startGame() {
+function startGame(state = {}) {
   const handlers = {};
   const tracks = ["rain", "loose-track", "drums", "horns", "lute"].map((id) => new Track(id));
   const whispers = [];
   vm.runInNewContext(SCRIPT, {
-    state: {},
+    state,
+    setTimeout,
     log: () => {},
     on: (event, handler) => (handlers[event] = handler),
     sendChat: (_from, text) => whispers.push(text),
@@ -51,9 +59,16 @@ function startGame() {
   const track = (id) => tracks.find((candidate) => candidate.id === id);
   return {
     whispers,
+    state,
     track,
-    say: (content, { type = "api", playerid = "gm" } = {}) =>
+    volumes: (...ids) => ids.map((id) => track(id).get("volume")),
+    // Sends a chat message without waiting for the fade it starts.
+    start: (content, { type = "api", playerid = "gm" } = {}) =>
       handlers["chat:message"]({ type, playerid, content }),
+    say(content, sender) {
+      this.start(content, sender);
+      wait(FADE_MS);
+    },
     finish: (id) => {
       track(id).set({ softstop: true });
       handlers["change:jukeboxtrack:softstop"](track(id));
@@ -63,6 +78,8 @@ function startGame() {
 }
 
 beforeEach(() => {
+  mock.timers.reset();
+  mock.timers.enable({ apis: ["setTimeout"] });
   game = startGame();
 });
 
@@ -139,4 +156,41 @@ test("players and ordinary chat can't change the music", () => {
   game.say("!moody combat");
   assert.deepEqual(game.playing(), []);
   assert.deepEqual(game.whispers, []);
+});
+
+test("the old music fades out while the new music fades in", () => {
+  game.say("!mood combat");
+  game.start("!mood tavern");
+  wait(FADE_MS / 2);
+  assert.deepEqual(game.playing(), ["drums", "lute"]);
+  const [old, current] = game.volumes("drums", "lute");
+  assert.ok(old > 0 && old < 30 && current > 0 && current < 30, `${old} and ${current}`);
+
+  wait(FADE_MS / 2);
+  assert.deepEqual(game.playing(), ["lute"]);
+  assert.deepEqual(game.volumes("drums", "lute"), [30, 30]);
+});
+
+test("a mood change in the middle of a fade ends with one track at its own volume", () => {
+  game.say("!mood combat");
+  game.start("!mood tavern");
+  wait(FADE_MS / 2);
+  game.start("!mood combat");
+  wait(FADE_MS / 3);
+  game.say("!mood ambiance");
+  assert.deepEqual(game.playing(), ["rain"]);
+  assert.deepEqual(game.volumes("drums", "horns", "lute", "rain"), [30, 30, 30, 30]);
+});
+
+test("a fade that was cut off by a sandbox restart is finished", () => {
+  game = startGame({
+    BombadilsButler: {
+      playlistId: "pl-tavern",
+      trackId: "lute",
+      fades: { lute: { volume: 40, step: 4 }, drums: { volume: 50, step: 6 } },
+    },
+  });
+  wait(FADE_MS);
+  assert.deepEqual(game.volumes("lute", "drums"), [40, 50]);
+  assert.equal(Object.keys(game.state.BombadilsButler.fades).length, 0);
 });
