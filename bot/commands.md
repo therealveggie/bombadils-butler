@@ -15,7 +15,6 @@ Takes a **type**: The type of mood to set.
 Plays the combat playlist.
 
 - **Use when:** A fight starts.
-- **Sent at once on:** "roll initiative", "rolling initiative"
 - **Makes Haiku check:** "attack", "ambush"
 - **Examples for Haiku:** "The goblins leap out from behind the trees."
 
@@ -42,3 +41,12 @@ Stops the music.
 - **Use when:** The game master wants silence.
 - **Makes Haiku check:** "stop the music"
 - **Examples for Haiku:** "Stop the music for a moment."
+
+## `initiative`
+
+Starts the combat music and rolls a new turn order for the tokens on the players' map.
+
+- **Use when:** The game master asks for initiative.
+- **Sent at once on:** "roll initiative", "rolling initiative"
+- **Makes Haiku check:** "initiative"
+- **Examples for Haiku:** "Alright, that's a fight, let's get initiative from everyone."

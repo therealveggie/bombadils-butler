@@ -12,7 +12,7 @@
             "value": "combat",
             "does": "Plays the combat playlist.",
             "use_when": "A fight starts.",
-            "instant_phrases": ["roll initiative", "rolling initiative"],
+            "instant_phrases": [],
             "trigger_words": ["attack", "ambush"],
             "examples": ["The goblins leap out from behind the trees."]
           },
@@ -42,6 +42,14 @@
           }
         ]
       }
+    },
+    {
+      "name": "initiative",
+      "does": "Starts the combat music and rolls a new turn order for the tokens on the players' map.",
+      "use_when": "The game master asks for initiative.",
+      "instant_phrases": ["roll initiative", "rolling initiative"],
+      "trigger_words": ["initiative"],
+      "examples": ["Alright, that's a fight, let's get initiative from everyone."]
     }
   ]
 }
