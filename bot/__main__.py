@@ -4,6 +4,7 @@ import asyncio
 import contextlib
 import logging
 import sys
+from datetime import UTC, datetime
 
 import anthropic
 from pydantic import ValidationError
@@ -15,6 +16,7 @@ from bot.director import Director, DirectorSettings
 from bot.haiku import Haiku
 from bot.listener import listen
 from bot.speech import Sentence
+from bot.turn_order import create_turn_order_route
 
 
 async def run(commands: CommandList) -> None:
@@ -27,7 +29,8 @@ async def run(commands: CommandList) -> None:
             tasks.create_task(listen(sentences)),
             tasks.create_task(director.run(sentences)),
         ]
-        await serve(stream, create_controls(director))
+        turn_order = create_turn_order_route(lambda: director.end_fight(datetime.now(UTC)))
+        await serve(stream, create_controls(director), turn_order)
         # The server returns when the bot has to stop.
         for task in others:
             task.cancel()

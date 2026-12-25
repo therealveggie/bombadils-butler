@@ -365,3 +365,43 @@ def test_haiku_knows_the_music_from_before_the_fight() -> None:
     table.check()
     before = [situation.music_before_fight for situation in table.haiku.asked]
     assert before == ["mood tavern", "mood tavern", None]
+
+
+def test_closing_the_turn_order_ends_the_fight() -> None:
+    table = Table("mood ambiance")
+    table.director.force("mood tavern", at(0))
+    table.say(40, "Roll initiative!")
+    table.director.end_fight(at(50))
+    assert table.director.music == "mood tavern"
+    assert table.director.next_check() == at(50)
+    table.check()
+    assert table.haiku.asked[0].fight_ended_at == at(50)
+    assert table.sent == ["mood tavern", "initiative", "mood ambiance"]
+
+
+def test_closing_the_turn_order_outside_a_fight_changes_nothing() -> None:
+    table = Table()
+    table.director.force("mood tavern", at(0))
+    table.director.end_fight(at(50))
+    assert table.director.music == "mood tavern"
+    assert table.director.next_check() is None
+
+
+def test_answer_from_before_the_turn_order_closed_is_dropped() -> None:
+    table = Table("mood ambiance", None)
+    table.director.force("mood tavern", at(0))
+    table.director.force("mood combat", at(1))
+    table.say(40, "One more goblin.")
+    table.haiku.meanwhile = lambda: table.director.end_fight(at(51))
+    table.check()
+    assert table.sent == ["mood tavern", "mood combat"]
+    assert table.director.next_check() == at(51)
+
+
+def test_a_new_fight_forgets_that_the_last_one_ended() -> None:
+    table = Table(None)
+    table.say(0, "Roll initiative!")
+    table.director.end_fight(at(40))
+    table.say(50, "Roll initiative!")
+    table.check()
+    assert table.haiku.asked[0].fight_ended_at is None

@@ -78,6 +78,7 @@ class Director:
         self._music: str | None = None
         self._music_before_fight: str | None = None
         self._music_changed_at: datetime | None = None
+        self._fight_ended_at: datetime | None = None
         # When the oldest speech was said that no music check has covered yet.
         self._unchecked_since: datetime | None = None
         self._mood_hinted_at: datetime | None = None
@@ -113,6 +114,22 @@ class Director:
         """
         return self._send(command, now)
 
+    def end_fight(self, now: datetime) -> None:
+        """Take in that the turn order was closed. Roll20 has already put the earlier music back.
+
+        Haiku is asked at once whether that music still fits, because the party may have moved on.
+        """
+        if self._music not in FIGHT_MUSIC:
+            return
+        log.info("The turn order was closed, so the fight is over")
+        self._music = self._music_before_fight
+        self._music_before_fight = None
+        self._music_changed_at = None
+        self._fight_ended_at = now
+        if not self._paused:
+            self._unchecked_since = self._mood_hinted_at = now
+        self._wake.set()
+
     def pause(self) -> None:
         """Ignore all speech until resume()."""
         self._paused = True
@@ -136,6 +153,8 @@ class Director:
             self._unchecked_since = None
             self._mood_hinted_at = None
         music_changed_at = self._music_changed_at
+        if self._fight_ended_at and now - self._fight_ended_at > self._memory:
+            self._fight_ended_at = None
         self._sent = [sent for sent in self._sent if now - sent.sent_at <= self._memory]
         answer = await self._chooser.choose(
             Situation(
@@ -143,6 +162,7 @@ class Director:
                 setting=self._setting,
                 music=self._music,
                 music_before_fight=self._music_before_fight,
+                fight_ended_at=self._fight_ended_at,
                 sent=tuple(self._sent),
                 speech=tuple(self._recent_speech(now)),
             )
@@ -253,6 +273,7 @@ class Director:
                 self._music_before_fight = None
             elif self._music not in FIGHT_MUSIC:
                 self._music_before_fight = self._music
+                self._fight_ended_at = None
             self._music = command
             self._music_changed_at = now
             self._mood_hinted_at = None

@@ -44,6 +44,9 @@ A pause, a joke, a rules question or one dead enemy doesn't end a fight. Neither
 that is only part of it, such as someone who runs for the inn door, or enemies who come in from \
 the forest.
 
+If the turn order was closed, the fight is over, whatever was said before that. The music from \
+before the fight is back already, so only change it if the party is somewhere else now.
+
 Write a command exactly as it is listed. Only replace a part in <angle brackets>, with the name \
 that the game master used.
 
@@ -69,6 +72,9 @@ class Situation(BaseModel):
     setting: str | None = Field(description="Haiku's last note on where the party is")
     music: str | None = Field(description="The command that set the current music")
     music_before_fight: str | None = Field(None, description="Known only while a fight is on")
+    fight_ended_at: datetime | None = Field(
+        None, description="When the game master closed the turn order"
+    )
     sent: tuple[SentCommand, ...] = Field((), description="What was sent lately, oldest first")
     speech: tuple[Sentence, ...]
 
@@ -144,6 +150,8 @@ def to_prompt(situation: Situation) -> str:
 
     before = situation.music_before_fight
     before_fight = [f"Music before the fight: {before}"] if before else []
+    ended = situation.fight_ended_at
+    fight_ended = [f"{ago(ended)} The turn order was closed: that fight is over."] if ended else []
     sent = [f"{ago(command.sent_at)} {command.text}" for command in situation.sent]
     speech = [f"{ago(sentence.spoken_at)} {sentence.text}" for sentence in situation.speech]
     return "\n".join(
@@ -151,6 +159,7 @@ def to_prompt(situation: Situation) -> str:
             f"Setting so far: {situation.setting or 'not known yet'}",
             f"Music set by: {situation.music or 'nothing yet'}",
             *before_fight,
+            *fight_ended,
             "",
             "Already sent:",
             *(sent or ["nothing lately"]),
