@@ -119,6 +119,15 @@ test("a mood change in the middle of a fade ends with one track at its own volum
   assert.deepEqual(game.volumes("drums", "horns", "lute", "rain"), [30, 30, 30, 30]);
 });
 
+test("a mood that is replaced before its music fades in doesn't keep playing", () => {
+  changeMood("!mood tavern");
+  game.say("!mood combat");
+  wait(SETTLE_MS / 2);
+  changeMood("!mood tavern");
+  assert.deepEqual(game.playing(), ["lute"]);
+  assert.deepEqual(game.volumes("drums", "lute"), [30, 30]);
+});
+
 test("a fade that was cut off by a sandbox restart is finished", () => {
   const music = {
     playlistId: "pl-tavern",

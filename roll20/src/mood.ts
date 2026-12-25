@@ -98,7 +98,10 @@ function isOn(playlist: Playlist): boolean {
 /** Fades to the given track, or to silence without one. */
 function fadeTo(track: Track | null, playlistId: string | null): void {
   for (const other of findObjs({ type: "jukeboxtrack" })) {
-    if (other.id !== track?.id && isPlaying(other)) startFade(other, FADE_STEPS);
+    if (other.id === track?.id || !isPlaying(other)) continue;
+    const { step } = startFade(other, FADE_STEPS);
+    // Started a moment ago and still silent, so there is nothing to fade out.
+    if (step === 0) other.set({ playing: false, softstop: false });
   }
   if (track && !isPlaying(track)) {
     startFade(track, 0);
@@ -109,8 +112,8 @@ function fadeTo(track: Track | null, playlistId: string | null): void {
   fadeTimer = setTimeout(stepFades, SETTLE_MS);
 }
 
-function startFade(track: Track, step: number): void {
-  savedMusic().fades[track.id] ??= { volume: track.get("volume"), step };
+function startFade(track: Track, step: number): Fade {
+  return (savedMusic().fades[track.id] ??= { volume: track.get("volume"), step });
 }
 
 /** Moves every fading track one step: the current track up, all others down to a stop. */
