@@ -14,7 +14,8 @@ COMMANDS = load_commands()
 # Commands that the director's code doesn't know: one without a parameter, one with any name.
 MORE_COMMANDS = CommandList(
     commands=(
-        *COMMANDS.commands,
+        # Stand-ins for the real map and party, so these tests keep their own phrases.
+        *(command for command in COMMANDS.commands if command.name not in ("map", "party")),
         ListedCommand(
             name="party",
             does="Puts the party on the map.",
