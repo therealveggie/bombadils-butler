@@ -27,10 +27,13 @@ a fight, keep the place in it, because the party is usually still there when the
 
 Then compare the old and the new setting, and answer with the commands in the order to send them. \
 Most of the time that is none. Pick one only when the scene at the table has really changed, or \
-the game master asks for it. If the party leaves a place and you don't know where they are going, \
-they are on their way, which is calm. Leave out what was already sent for the same words, music \
+the game master asks for it. Leave out what was already sent for the same words, music \
 that still fits, and anything you are not sure about. Jokes, rules talk, memories, plans, and \
 places or fights that are only mentioned don't change the scene.
+
+Leaving a place does change the scene, even if the game master doesn't say where the party goes. \
+After "so you head out of the shop", they are outside and on their way, so the music of the \
+place they left no longer fits. Pick the calm mood until you know more.
 
 While combat music plays, check whether the fight is over. It is over when the enemies are dead, \
 fled or surrendered, when the party got away, when the game master wraps the fight up, or when \
