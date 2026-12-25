@@ -375,6 +375,115 @@
       ]
     },
     {
+      "name": "GV's third test",
+      "scenes": [
+        {
+          "name": "A misheard first line",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 0,
+              "says": "a wind or a forest."
+            }
+          ]
+        },
+        {
+          "name": "Outside",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 7,
+              "says": "we go outside"
+            }
+          ]
+        },
+        {
+          "name": "A tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 11,
+              "says": "we enter a tavern."
+            }
+          ]
+        },
+        {
+          "name": "Leaving it",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 16,
+              "says": "We leave the tavern."
+            },
+            {
+              "at": 20,
+              "says": "We shouldn't be playing combat here."
+            }
+          ]
+        },
+        {
+          "name": "A fight",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 28,
+              "says": "Let's roll initiative."
+            }
+          ]
+        },
+        {
+          "name": "Its end",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 39,
+              "says": "And that's the end of combat."
+            }
+          ]
+        },
+        {
+          "name": "A tavern again",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 55,
+              "says": "We enter a tavern."
+            }
+          ]
+        },
+        {
+          "name": "A fight in it",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 71,
+              "says": "role initiative?"
+            }
+          ]
+        },
+        {
+          "name": "Its end",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 87,
+              "says": "Now we end combat."
+            }
+          ]
+        },
+        {
+          "name": "Leaving it again",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 98,
+              "says": "Now we leave the tavern."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "A fast game",
       "scenes": [
         {
@@ -1130,12 +1239,26 @@
           ]
         },
         {
-          "name": "It dies",
-          "expect": "mood tavern",
+          "name": "It dies, but there may be more",
+          "expect": "initiative",
           "lines": [
             {
               "at": 45,
-              "says": "Your axe hits the ogre in the neck, and it falls down dead. Everyone in the room starts cheering."
+              "says": "Your axe hits the ogre in the neck, and that kills it."
+            },
+            {
+              "at": 52,
+              "says": "Okay, whose turn is it?"
+            }
+          ]
+        },
+        {
+          "name": "It was the only one",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 60,
+              "says": "Nobody else comes in. The fight is over, and everyone in the room starts cheering."
             }
           ]
         }

@@ -31,6 +31,9 @@ the game master asks for it. Leave out what was already sent for the same words,
 that still fits, and anything you are not sure about. Jokes, rules talk, memories, plans, and \
 places or fights that are only mentioned don't change the scene.
 
+While no music has been set yet, a hint of where the party is is enough to pick a mood, even if \
+the words are garbled: "a wind or a forest" is a forest.
+
 Leaving a place does change the scene, even if the game master doesn't say where the party goes. \
 After "so you head out of the shop", they are outside and on their way, so the music of the \
 place they left no longer fits. Pick the calm mood until you know more.
@@ -41,11 +44,11 @@ wraps it up, or the party is at another place or scene. The game master often en
 words and never described the enemies: "that was the last of them", "as you wrap up this combat" \
 and "and we return to the plains" all end it.
 
-A kill alone doesn't end a fight, because there may be more enemies than you heard about. "That \
-kills it" and "he goes down" only mean one enemy less, unless it is clear that it was the last \
-one or the only one. A break, a joke or a rules question doesn't end a fight either. Neither does \
-a place that is only part of it, such as someone who runs for the inn door, or enemies who come \
-in from the forest.
+A kill alone never ends a fight, even if you only heard about one enemy, because there may be \
+more. "That kills it" and "he goes down" only mean one enemy less, until the game master makes \
+clear that it was the last one. When in doubt, the fight goes on. A break, a joke or a rules \
+question doesn't end a fight either. Neither does a place that is only part of it, such as \
+someone who runs for the inn door, or enemies who come in from the forest.
 
 When a fight is over, change the music at once, without waiting for the game master to name any. \
 If the party is still where the fight started, go back to the music from before the fight. If \
