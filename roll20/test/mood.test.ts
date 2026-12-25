@@ -120,14 +120,13 @@ test("a mood change in the middle of a fade ends with one track at its own volum
 });
 
 test("a fade that was cut off by a sandbox restart is finished", () => {
-  game = new Game({
-    BombadilsButler: {
-      playlistId: "pl-tavern",
-      trackId: "lute",
-      fades: { lute: { volume: 40, step: 4 }, drums: { volume: 50, step: 6 } },
-    },
-  });
+  const music = {
+    playlistId: "pl-tavern",
+    trackId: "lute",
+    fades: { lute: { volume: 40, step: 4 }, drums: { volume: 50, step: 6 } },
+  };
+  game = new Game({ BombadilsButler: { music } });
   wait(SETTLE_MS + FADE_MS + SETTLE_MS);
   assert.deepEqual(game.volumes("lute", "drums"), [40, 50]);
-  assert.equal(Object.keys((game.state.BombadilsButler as { fades: object }).fades).length, 0);
+  assert.equal(Object.keys(music.fades).length, 0);
 });

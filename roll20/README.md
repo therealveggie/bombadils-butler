@@ -23,6 +23,7 @@ The script is written in TypeScript and bundled into one JavaScript file, becaus
 - `src/mood.ts`: the `!mood` command
 - `src/initiative.ts`: the `!initiative` command
 - `src/chat.ts`: whispers to the GM
+- `src/saved-state.ts`: what the script remembers when the sandbox restarts, with a section for each feature
 - `src/roll20.d.ts`: types for the parts of Roll20's API that the script uses
 - `test/`: tests that run the bundle against a stand-in for Roll20
 - `dist/butler.js`: the bundle, which Git ignores
