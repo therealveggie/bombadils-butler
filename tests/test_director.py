@@ -32,7 +32,9 @@ MORE_COMMANDS = CommandList(
     )
 )
 Picks = str | tuple[str, ...] | None
-SETTINGS = DirectorSettings(cooldown_seconds=30, check_seconds=15, memory_seconds=90)
+SETTINGS = DirectorSettings(
+    cooldown_seconds=30, repeat_seconds=30, check_seconds=15, memory_seconds=90
+)
 
 
 def at(seconds: float) -> datetime:
@@ -45,6 +47,7 @@ class FakeHaiku:
     def __init__(self, *answers: Picks) -> None:
         self.answers = list(answers)
         self.asked: list[Situation] = []
+        self.fighting = True
         self.meanwhile: Callable[[], object] = lambda: None
 
     async def choose(self, situation: Situation) -> Answer | None:
@@ -52,7 +55,9 @@ class FakeHaiku:
         self.meanwhile()
         picks = self.answers.pop(0) or ()
         commands = [picks] if isinstance(picks, str) else list(picks)
-        return Answer(setting=f"setting {len(self.asked)}", commands=commands)
+        return Answer(
+            setting=f"setting {len(self.asked)}", fighting=self.fighting, commands=commands
+        )
 
 
 class Table:
@@ -96,7 +101,7 @@ def test_clear_phrase_breaks_the_cooldown() -> None:
     assert table.sent == ["mood tavern", "initiative"]
 
 
-def test_repeated_clear_phrase_rolls_once_per_cooldown() -> None:
+def test_repeated_clear_phrase_rolls_once_per_repeat_window() -> None:
     table = Table()
     table.say(0, "Roll initiative!")
     table.say(10, "Rolling initiative for the goblins.")
@@ -405,3 +410,29 @@ def test_a_new_fight_forgets_that_the_last_one_ended() -> None:
     table.say(50, "Roll initiative!")
     table.check()
     assert table.haiku.asked[0].fight_ended_at is None
+
+
+def test_earlier_music_comes_back_when_haiku_only_says_that_the_fight_is_over() -> None:
+    table = Table(None)
+    table.haiku.fighting = False
+    table.director.force("mood tavern", at(0))
+    table.director.force("mood combat", at(40))
+    table.say(80, "And that kills it.")
+    table.check()
+    assert table.sent == ["mood tavern", "mood combat", "mood tavern"]
+
+
+def test_haikus_pick_for_a_new_place_wins_over_the_earlier_music() -> None:
+    table = Table("mood ambiance")
+    table.haiku.fighting = False
+    table.director.force("mood tavern", at(0))
+    table.director.force("mood combat", at(40))
+    table.say(80, "You leave the dead bandits behind and ride off.")
+    table.check()
+    assert table.sent == ["mood tavern", "mood combat", "mood ambiance"]
+
+
+def test_misheard_initiative_counts() -> None:
+    table = Table()
+    table.say(0, "ruble initiative.")
+    assert table.sent == ["initiative"]

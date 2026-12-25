@@ -39,7 +39,10 @@ def test_only_roll_initiative_is_instant() -> None:
         for text, guidance in load_commands().complete()
         for phrase in guidance.instant_phrases
     }
-    assert instant == {"roll initiative": "initiative", "rolling initiative": "initiative"}
+    misheard = {"ruble initiative", "rule initiative", "role initiative", "rural initiative"}
+    assert instant == dict.fromkeys(
+        {"roll initiative", "rolling initiative"} | misheard, "initiative"
+    )
 
 
 def test_check_accepts_a_complete_command() -> None:

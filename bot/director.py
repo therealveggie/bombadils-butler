@@ -31,8 +31,8 @@ FIGHT_MUSIC = frozenset({INITIATIVE, "mood combat"})
 # Speech-to-text sometimes makes this up during silence.
 MADE_UP_SPEECH = "thank you"
 # A phrase can go on in the next sentence if that starts this soon after the start of the last one,
-# which can take 10 seconds to say.
-SPLIT_PHRASE_WINDOW = timedelta(seconds=12)
+# which can take 6 seconds to say.
+SPLIT_PHRASE_WINDOW = timedelta(seconds=8)
 
 log = logging.getLogger(__name__)
 
@@ -42,8 +42,9 @@ class DirectorSettings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="DIRECTOR_", env_file=".env", extra="ignore")
 
-    cooldown_seconds: float = Field(30, ge=0, description="How long the music stays put")
-    check_seconds: float = Field(10, gt=0, description="How long speech may wait for Haiku")
+    cooldown_seconds: float = Field(2, ge=0, description="How long the music stays put")
+    repeat_seconds: float = Field(30, ge=0, description="How long a repeated phrase is ignored")
+    check_seconds: float = Field(2, gt=0, description="How long speech may wait for Haiku")
     memory_seconds: float = Field(90, gt=0, description="How much speech Haiku gets to read")
 
 
@@ -69,6 +70,7 @@ class Director:
         self._send_to_roll20 = send
         self._chooser = chooser
         self._cooldown = timedelta(seconds=settings.cooldown_seconds)
+        self._repeat_window = timedelta(seconds=settings.repeat_seconds)
         self._longest_wait = timedelta(seconds=settings.check_seconds)
         self._memory = timedelta(seconds=settings.memory_seconds)
 
@@ -172,7 +174,7 @@ class Director:
         if answer.setting != self._setting:
             log.info("Setting: %s", answer.setting)
             self._setting = answer.setting
-        for command in answer.commands:
+        for command in self._with_end_of_fight(answer):
             # A pause, a clear phrase or a forced command during the check wins over its answer.
             if self._paused:
                 return
@@ -242,7 +244,7 @@ class Director:
         if _sets_music(command) and command != self._music:
             return False
         return any(
-            sent.text == command and now - sent.sent_at < self._cooldown for sent in self._sent
+            sent.text == command and now - sent.sent_at < self._repeat_window for sent in self._sent
         )
 
     def _fits(self, command: str, now: datetime) -> bool:
@@ -253,6 +255,13 @@ class Director:
             return command != self._music and not self._is_music_cooling_down(now)
         # Haiku still sees the words that led to an earlier command.
         return all(sent.text != command for sent in self._sent)
+
+    def _with_end_of_fight(self, answer: Answer) -> list[str]:
+        """Bring back the music from before a fight that is over, if Haiku picked no other."""
+        before = self._music_before_fight
+        if answer.fighting or before is None or any(map(_sets_music, answer.commands)):
+            return answer.commands
+        return [*answer.commands, before]
 
     def _try_to_send(self, command: str, now: datetime) -> None:
         try:

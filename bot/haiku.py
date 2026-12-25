@@ -35,17 +35,18 @@ Leaving a place does change the scene, even if the game master doesn't say where
 After "so you head out of the shop", they are outside and on their way, so the music of the \
 place they left no longer fits. Pick the calm mood until you know more.
 
-While combat music plays, check whether the fight is over. It is over when the enemies are dead, \
-fled or surrendered, when the party got away, when the game master wraps the fight up, or when \
-they move the party on to another place or scene, even if they never say how the fight ended. \
-"As you wrap up this combat" and "and we return to the plains" both end it. Then change the \
-music without waiting for the game master to name any. If the party is still where the fight \
-started, go back to the music from before the fight. If they are somewhere else now, pick the \
-mood that fits the new place.
-
-A pause, a joke, a rules question or one dead enemy doesn't end a fight. Neither does a place \
+Also say whether a fight is going on. It is on from the first attack or the call for initiative. \
+It is over as soon as the enemies are dead, fled or surrendered, the party got away, the game \
+master wraps it up, or the party is at another place or scene. The game master often ends it in a \
+few words and never described the enemies: "that was the last of them", "and that kills it", "as \
+you wrap up this combat" and "and we return to the plains" all end it. A break, a joke, a rules \
+question, or one dead enemy while others are still standing doesn't end it. Neither does a place \
 that is only part of it, such as someone who runs for the inn door, or enemies who come in from \
 the forest.
+
+When a fight is over, change the music at once, without waiting for the game master to name any. \
+If the party is still where the fight started, go back to the music from before the fight. If \
+they are somewhere else now, pick the mood that fits the new place.
 
 If the turn order was closed, the fight is over, whatever was said before that. The music from \
 before the fight is back already, so only change it if the party is somewhere else now.
@@ -84,6 +85,7 @@ class Situation(BaseModel):
 
 class Answer(BaseModel):
     setting: str = Field(description="Where the party is now and what is going on, in a few words")
+    fighting: bool = Field(description="Whether a fight is going on now")
     commands: list[str] = Field(description="Complete commands to send now, or an empty list")
 
 

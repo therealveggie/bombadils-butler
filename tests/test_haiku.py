@@ -62,8 +62,9 @@ def ask(claude: FakeClaude) -> tuple[Answer | None, Haiku]:
 
 @pytest.mark.parametrize("commands", [["map bree", "mood tavern"], []])
 def test_reads_the_answer(commands: list[str]) -> None:
-    answer, haiku = ask(FakeClaude(json.dumps({"setting": "an inn", "commands": commands})))
-    assert answer == Answer(setting="an inn", commands=commands)
+    reply = {"setting": "an inn", "fighting": False, "commands": commands}
+    answer, haiku = ask(FakeClaude(json.dumps(reply)))
+    assert answer == Answer(setting="an inn", fighting=False, commands=commands)
     assert haiku.usage.calls == 1
     assert haiku.usage.dollars == pytest.approx(0.00015)
 
