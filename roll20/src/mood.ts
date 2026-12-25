@@ -4,6 +4,7 @@
 // (tested December 2026), so this plays a playlist one track at a time, in shuffled order.
 
 import { whisperToGm } from "./chat.ts";
+import { savedState } from "./saved-state.ts";
 
 /** A playlist as the jukebox folder stores it: name, id and track ids. */
 interface Playlist {
@@ -19,7 +20,8 @@ interface Fade {
   step: number;
 }
 
-interface Music {
+/** Saved, so that the music and any fade go on after the sandbox restarts. */
+export interface Music {
   playlistId: string | null;
   trackId: string | null;
   /** The tracks that are fading in or out, by id. */
@@ -33,12 +35,11 @@ const SETTLE_MS = 1000;
 
 let fadeTimer: NodeJS.Timeout | undefined;
 
-// Kept in Roll20's saved state, so the music and any fade go on after the sandbox restarts.
-const music = () => state.BombadilsButler as Music;
+function savedMusic(): Music {
+  return (savedState().music ??= { playlistId: null, trackId: null, fades: {} });
+}
 
 export function resumeMusic(): void {
-  const saved = state.BombadilsButler as Partial<Music> | undefined;
-  state.BombadilsButler = { playlistId: null, trackId: null, fades: {}, ...saved };
   on("change:jukeboxtrack:softstop", onTrackEnd);
   stepFades();
 }
@@ -77,7 +78,7 @@ function isPlaying(track: Track): boolean {
 }
 
 function isOn(playlist: Playlist): boolean {
-  const { playlistId, trackId } = music();
+  const { playlistId, trackId } = savedMusic();
   const track = trackId && getObj("jukeboxtrack", trackId);
   return playlistId === playlist.id && !!track && isPlaying(track);
 }
@@ -91,18 +92,18 @@ function fadeTo(track: Track | null, playlistId: string | null): void {
     startFade(track, 0);
     track.set({ playing: true, softstop: false, volume: 0 });
   }
-  Object.assign(music(), { playlistId, trackId: track?.id ?? null });
+  Object.assign(savedMusic(), { playlistId, trackId: track?.id ?? null });
   clearTimeout(fadeTimer);
   fadeTimer = setTimeout(stepFades, SETTLE_MS);
 }
 
 function startFade(track: Track, step: number): void {
-  music().fades[track.id] ??= { volume: track.get("volume"), step };
+  savedMusic().fades[track.id] ??= { volume: track.get("volume"), step };
 }
 
 /** Moves every fading track one step: the current track up, all others down to a stop. */
 function stepFades(): void {
-  const { fades, trackId } = music();
+  const { fades, trackId } = savedMusic();
   const target = (id: string) => (id === trackId ? FADE_STEPS : 0);
   const moving = () => Object.entries(fades).filter(([id, { step }]) => step !== target(id));
 
@@ -121,21 +122,21 @@ function stepFades(): void {
 
 /** Only safe once the old music has really stopped, or it would be heard again. */
 function restoreVolumes(): void {
-  for (const [id, { volume }] of Object.entries(music().fades)) {
+  for (const [id, { volume }] of Object.entries(savedMusic().fades)) {
     getObj("jukeboxtrack", id)?.set({ volume });
   }
-  music().fades = {};
+  savedMusic().fades = {};
 }
 
 /** Goes on to the next track, without a fade. Roll20 sets "softstop" when a track ends. */
 function onTrackEnd(track: Track): void {
-  const { playlistId, trackId } = music();
+  const { playlistId, trackId } = savedMusic();
   if (track.id !== trackId || !track.get("softstop")) return;
   const playlist = playlists().find(({ id }) => id === playlistId);
   const next = playlist && pickTrack(playlist, trackId);
   if (!next) return;
   track.set({ playing: false, softstop: false });
   next.set({ playing: true, softstop: false });
-  music().trackId = next.id;
+  savedMusic().trackId = next.id;
   log(`Butler: ${playlist.n} goes on with "${next.get("title")}"`);
 }
