@@ -1,6 +1,6 @@
-"""The Discord audio source: hears the bot's owner in a voice channel.
+"""The Discord audio source: hears the DM in a voice channel.
 
-The owner starts and stops it in Discord with /join and /leave. The audio goes to
+The DM starts and stops it in Discord with /join and /leave. The audio goes to
 speech-to-text as raw packets.
 """
 
@@ -116,20 +116,24 @@ class Listener:
             await self.leave()
 
 
-def create_bot(listener: Listener) -> discord.Bot:
+def create_bot(listener: Listener, dm_user_id: int | None = None) -> discord.Bot:
+    """Create the Discord bot. Without a DM's user ID, the bot's owner is the DM."""
     # Neither of these needs a privileged intent.
     intents = discord.Intents(guilds=True, voice_states=True)
     bot = discord.Bot(intents=intents)  # type: ignore[no-untyped-call]
 
-    async def is_owner(context: discord.ApplicationContext) -> bool:
-        if await bot.is_owner(context.author):
-            return True
-        await context.respond("Only the bot's owner can do that.", ephemeral=True)
-        return False
+    async def is_dm(context: discord.ApplicationContext) -> bool:
+        if dm_user_id is None:
+            allowed = await bot.is_owner(context.author)
+        else:
+            allowed = context.author.id == dm_user_id
+        if not allowed:
+            await context.respond("Only the DM can do that.", ephemeral=True)
+        return allowed
 
     @bot.slash_command(description="Join your voice channel and listen to you")
     async def join(context: discord.ApplicationContext) -> None:
-        if not await is_owner(context):
+        if not await is_dm(context):
             return
         voice_state = context.author.voice if isinstance(context.author, discord.Member) else None
         channel = voice_state.channel if voice_state else None
@@ -151,7 +155,7 @@ def create_bot(listener: Listener) -> discord.Bot:
 
     @bot.slash_command(description="Stop listening and leave the voice channel")
     async def leave(context: discord.ApplicationContext) -> None:
-        if not await is_owner(context):
+        if not await is_dm(context):
             return
         await context.defer()
         was_listening = await listener.leave()
@@ -168,14 +172,14 @@ def create_bot(listener: Listener) -> discord.Bot:
 
 
 async def listen(sentences: asyncio.Queue[Sentence]) -> None:
-    """Run the Discord bot until it is cancelled, and put what its owner says on the queue."""
+    """Run the Discord bot until it is cancelled, and put what the DM says on the queue."""
     # Importing this takes a while, and the tests don't need it.
     from bot.transcriber import Transcriber
 
-    token = Settings().discord_bot_token.get_secret_value()
+    settings = Settings()
     listener = Listener(await asyncio.to_thread(Transcriber), sentences)
-    async with create_bot(listener) as bot:
+    async with create_bot(listener, settings.dm_user_id) as bot:
         try:
-            await bot.start(token)
+            await bot.start(settings.discord_bot_token.get_secret_value())
         finally:
             await listener.leave()

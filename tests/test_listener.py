@@ -2,6 +2,7 @@ import asyncio
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import AsyncMock, call
 
 import discord
 import numpy as np
@@ -12,9 +13,10 @@ from discord.voice import VoiceData
 from bot import listener as listener_module
 from bot.clips import Clip, Packet
 from bot.listener import Listener, SpeakerSink, create_bot, to_mono
+from bot.settings import Settings
 from bot.speech import Sentence
 
-GV = Object(id=1)
+GV = Object(id=1)  # The bot's owner.
 PLAYER = Object(id=2)
 SPEECH = np.full(1920, 8000, np.int16).tobytes()
 
@@ -148,3 +150,30 @@ def test_the_bot_has_the_two_commands() -> None:
 def test_stereo_is_mixed_to_mono() -> None:
     stereo = np.array([100, 300, -5, -5], "<i2").tobytes()
     assert to_mono(stereo) == np.array([200, -5], "<i2").tobytes()
+
+
+@pytest.mark.parametrize(
+    ("dm_user_id", "allowed"), [(None, GV), (PLAYER.id, PLAYER)], ids=["owner", "someone else"]
+)
+@pytest.mark.parametrize("command_name", ["join", "leave"])
+def test_only_the_dm_can_use_the_commands(
+    dm_user_id: int | None, allowed: Object, command_name: str
+) -> None:
+    async def scenario() -> None:
+        bot = create_bot(Listener(FakeTranscriber(), asyncio.Queue()), dm_user_id)
+        bot.owner_id = GV.id
+        [command] = [c for c in bot.pending_application_commands if c.name == command_name]
+        for user in (GV, PLAYER):
+            context = AsyncMock(author=user)
+            await cast(Any, command).callback(context)
+            refused = call("Only the DM can do that.", ephemeral=True)
+            assert (refused in context.respond.mock_calls) == (user is not allowed)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(("value", "expected"), [("", None), ("123", 123)])
+def test_the_dm_setting(value: str, expected: int | None, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DISCORD_BOT_TOKEN", "not-a-real-token")
+    monkeypatch.setenv("DM_USER_ID", value)
+    assert Settings().dm_user_id == expected
