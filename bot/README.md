@@ -1,6 +1,6 @@
 # bot
 
-The Python bot. So far it only sends commands to Roll20. Listening in Discord and picking music come next.
+The Python bot. It listens to its owner in Discord, turns their words into text and sends commands to Roll20. Picking the music comes next.
 
 ## Set up
 
@@ -15,7 +15,7 @@ The check tests FFmpeg, Opus and Pycord, then transcribes a short public-domain 
 
 ## Run
 
-`uv run python -m bot` starts the bot, and Ctrl+C stops it. The Chrome extension connects to it at `localhost:8765/events`, see [extension/README.md](../extension/README.md). To send a command by hand, run `curl -d "mood combat" localhost:8765/send`.
+`uv run python -m bot` starts the bot, and Ctrl+C stops it. It needs `DISCORD_BOT_TOKEN` in `.env`. The Chrome extension connects to it at `localhost:8765/events`, see [extension/README.md](../extension/README.md). To send a command by hand, run `curl -d "mood combat" localhost:8765/send`.
 
 Inside the bot, the parts that send commands get the `CommandStream` that `bot/__main__.py` creates:
 
@@ -24,6 +24,25 @@ tabs = stream.send(Command(text="mood combat"))
 ```
 
 `send` returns how many Roll20 tabs got the command. With no tab connected it returns 0, and the command is dropped, not sent later. Call it from the bot's event loop, not from another thread.
+
+## Listening in Discord
+
+Join a voice channel, then type `/join` in the server. Only the bot's owner can use the commands. `/leave` stops it, and so does leaving the channel or moving to another one. The bot is in the voice channel only while it listens.
+
+`bot/listener.py` is the only part that knows about Discord. It drops everyone's audio except the owner's as it arrives, and passes the rest on to speech-to-text.
+
+## Speech-to-text
+
+`transcribe_packets` in `bot/speech_to_text.py` takes raw audio from any source and gives sentences, so a phone app could replace Discord later.
+
+- **In:** a queue of `Packet` from `bot/clips.py`, with the audio of one person. Each packet holds about 20 ms of 16-bit signed little-endian mono PCM at 48 kHz, and the time it arrived. A source may stop sending during silence, or keep sending.
+- **Out:** a queue of `Sentence` from `bot/speech.py`, with the text and the time it was said. `bot/__main__.py` creates this queue.
+
+`bot/clips.py` cuts the audio at pauses of 0.6 seconds. Speech without a pause is cut after 10 seconds at most, at the quietest moment. `bot/transcriber.py` then turns each clip into text on the GPU.
+
+Audio is only held in memory, and is dropped once it has become text. The bot prints the sentences for now, until the director reads them.
+
+On the RTX 3080, a clip of 1 to 10 seconds takes 0.15 to 0.3 seconds, so text is ready about a second after a pause.
 
 ## Day to day
 
