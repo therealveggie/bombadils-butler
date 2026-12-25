@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from bot.bridge import Command
 from bot.commands import CommandList, load_commands
-from bot.director import Chooser, Director, DirectorSettings
+from bot.director import FIGHT_MUSIC, Chooser, Director, DirectorSettings
 from bot.haiku import Haiku
 from bot.speech import Sentence
 
@@ -65,6 +65,12 @@ class SceneResult(Model):
     @property
     def matches(self) -> bool:
         return self.got == self.expected
+
+    @property
+    def jumps(self) -> bool:
+        """Tell whether other music played for a moment before the right one."""
+        right = {self.expected} | (FIGHT_MUSIC if self.expected in FIGHT_MUSIC else set())
+        return self.matches and not right.issuperset(self.sent)
 
 
 def load_sessions(path: Path = SESSIONS_FILE) -> tuple[Session, ...]:
@@ -121,7 +127,8 @@ async def main() -> None:
     for session, results in zip(sessions, played, strict=True):
         print(session.name)
         for result in results:
-            print(f"  {'ok  ' if result.matches else 'MISS'} {result.scene}")
+            verdict = "JUMP" if result.jumps else "ok  " if result.matches else "MISS"
+            print(f"  {verdict} {result.scene}")
             print(f"       sent: {', '.join(result.sent) or 'nothing'}")
             if not result.matches:
                 print(f"       expected {result.expected}, got {result.got}")
@@ -129,7 +136,8 @@ async def main() -> None:
     usage = haiku.usage
     minutes = sum(session.seconds for session in sessions) / 60
     print(
-        f"\n{sum(result.matches for result in scenes)} of {len(scenes)} scenes right. "
+        f"\n{sum(result.matches for result in scenes)} of {len(scenes)} scenes right, "
+        f"{sum(result.jumps for result in scenes)} of them after a jump to other music. "
         f"{usage.calls} calls to Haiku for {minutes:.0f} minutes of play: "
         f"{usage.input_tokens} tokens in, {usage.output_tokens} out, ${usage.dollars:.5f}"
     )
