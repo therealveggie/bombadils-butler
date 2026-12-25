@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Bombadil's Butler",
+  "version": "0.1.0",
+  "description": "Passes music commands from the Butler on this PC to one Roll20 game.",
+  "minimum_chrome_version": "120",
+  "content_scripts": [
+    {
+      "matches": ["https://app.roll20.net/editor/*"],
+      "js": ["content.js"]
+    }
+  ]
+}
