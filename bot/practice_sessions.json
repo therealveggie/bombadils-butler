@@ -1263,6 +1263,93 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Stopping the music",
+      "scenes": [
+        {
+          "name": "In the tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You sit down in the common room of the Golden Griffin, and somebody brings you ale."
+            }
+          ]
+        },
+        {
+          "name": "Stop",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 15,
+              "says": "Stop the music."
+            }
+          ]
+        },
+        {
+          "name": "Still silent in the tavern",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 20,
+              "says": "So the innkeeper leans over the bar and whispers."
+            },
+            {
+              "at": 26,
+              "says": "He says the tavern is haunted."
+            },
+            {
+              "at": 33,
+              "says": "What do you say to him?"
+            }
+          ]
+        },
+        {
+          "name": "A fight",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 45,
+              "says": "Roll initiative!"
+            }
+          ]
+        },
+        {
+          "name": "Stop during the fight",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 55,
+              "says": "Okay, kill the music please."
+            }
+          ]
+        },
+        {
+          "name": "The fight goes on in silence",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 60,
+              "says": "The ghost swings at you, does a fifteen hit?"
+            },
+            {
+              "at": 66,
+              "says": "Ouch, nine damage. You're up."
+            }
+          ]
+        },
+        {
+          "name": "On the road",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 80,
+              "says": "The ghost is gone for good. In the morning you leave town and follow the road north."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

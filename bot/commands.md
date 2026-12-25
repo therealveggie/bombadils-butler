@@ -39,8 +39,9 @@ Plays the ambiance playlist.
 Stops the music.
 
 - **Use when:** The game master wants silence.
-- **Makes Haiku check:** "stop the music"
-- **Examples for Haiku:** "Stop the music for a moment."
+- **Sent at once on:** "stop the music", "stop music", "stop playing music", "turn off the music", "turn the music off", "kill the music", "cut the music", "music off", "no more music"
+- **Makes Haiku check:** "music"
+- **Examples for Haiku:** "Can we have some quiet for this part?"
 
 ## `initiative`
 

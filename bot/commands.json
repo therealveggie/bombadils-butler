@@ -36,9 +36,9 @@
             "value": "stop",
             "does": "Stops the music.",
             "use_when": "The game master wants silence.",
-            "instant_phrases": [],
-            "trigger_words": ["stop the music"],
-            "examples": ["Stop the music for a moment."]
+            "instant_phrases": ["stop the music", "stop music", "stop playing music", "turn off the music", "turn the music off", "kill the music", "cut the music", "music off", "no more music"],
+            "trigger_words": ["music"],
+            "examples": ["Can we have some quiet for this part?"]
           }
         ]
       }

@@ -34,6 +34,10 @@ places or fights that are only mentioned don't change the scene.
 While no music has been set yet, a hint of where the party is is enough to pick a mood, even if \
 the words are garbled: "a wind or a forest" is a forest.
 
+If the music was set by "mood stop", the game master wants silence. Keep it silent while the \
+party stays in the same place or the same fight, whatever is said about it. Only a move to \
+another place, a new fight or a request for music ends the silence.
+
 Leaving a place does change the scene, even if the game master doesn't say where the party goes. \
 After "so you head out of the shop", they are outside and on their way, so the music of the \
 place they left no longer fits. Pick the calm mood until you know more.
