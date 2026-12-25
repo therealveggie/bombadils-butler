@@ -1,3 +1,24 @@
 # roll20
 
-The Roll20 Mod script will go here. For now there is only `butler-test.js`, which whispers to the GM when a `!mood <name>` command arrives.
+`butler.js` is the Roll20 Mod script that switches the music. It runs in the game's Mod script sandbox and only listens to the GM.
+
+| Command | What it does |
+| --- | --- |
+| `!mood <playlist>` | Stops the current music and plays that jukebox playlist, shuffled, until the next command |
+
+- **Adding a mood:** make a jukebox playlist with a one-word, lowercase name. The script needs no change.
+- **Replies:** it only whispers to the GM when there is no such playlist. Everything else goes to the Mod script console.
+- **Roll20's playlist functions:** `playJukeboxPlaylist` and `stopJukeboxPlaylist` have no effect in the current jukebox, so the script plays the tracks one at a time.
+- **Playlists started by hand:** a command stops their music, but the jukebox keeps listing the playlist under "Now Playing", because scripts can't change that list.
+
+## Install
+
+On the game's **Mod (API) Scripts** page, paste `butler.js` into a script and save.
+
+## Test
+
+The tests use a stand-in for Roll20. In the repo root, run:
+
+```bash
+uvx --from nodejs-wheel node --test 'roll20/*.test.js'
+```
