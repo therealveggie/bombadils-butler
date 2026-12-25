@@ -24,8 +24,7 @@ def value(name: str, **changes: Any) -> dict[str, Any]:
 
 
 def test_mood_is_one_command_with_a_type() -> None:
-    [mood] = load_commands().commands
-    assert mood.name == "mood"
+    [mood] = [command for command in load_commands().commands if command.name == "mood"]
     assert [text for text, _ in mood.complete()] == [
         "mood combat",
         "mood tavern",
@@ -40,7 +39,7 @@ def test_only_roll_initiative_is_instant() -> None:
         for text, guidance in load_commands().complete()
         for phrase in guidance.instant_phrases
     }
-    assert instant == {"roll initiative": "mood combat", "rolling initiative": "mood combat"}
+    assert instant == {"roll initiative": "initiative", "rolling initiative": "initiative"}
 
 
 def test_check_accepts_a_complete_command() -> None:

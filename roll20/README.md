@@ -6,12 +6,14 @@ The Roll20 Mod script. It runs in the game's Mod script sandbox and only listens
 | --- | --- |
 | `!mood <playlist>` | Fades from the current music to that jukebox playlist, shuffled, until the next command |
 | `!mood stop` | Fades out all jukebox music |
+| `!initiative` | Fades to the combat playlist, and rolls a new turn order for the character tokens on the players' map |
 
 - **Adding a mood:** make a jukebox playlist with a lowercase name of one or more words, other than `stop`, and add it to [`bot/commands.json`](../bot/commands.json) so the bot can pick it. The script needs no change.
-- **Replies:** it only whispers to the GM when there is no such playlist. Everything else goes to the Mod script console.
+- **Replies:** it only whispers to the GM when a command has nothing to work with, such as an unknown playlist. Everything else goes to the Mod script console.
 - **Roll20's playlist functions:** `playJukeboxPlaylist` and `stopJukeboxPlaylist` have no effect in the current jukebox, so the script plays the tracks one at a time.
 - **Volumes:** a fade starts after 1 second, takes 3 more, and changes the tracks' volume sliders, then puts them back.
 - **Playlists started by hand:** a command stops their music, but the jukebox keeps listing the playlist under "Now Playing", because scripts can't change that list.
+- **Initiative:** each token gets a d20 roll plus the `initiative_bonus` from its character sheet, or plus 0 without one. Tokens on the GM layer or without a character are left out.
 
 ## Files
 
@@ -19,6 +21,7 @@ The script is written in TypeScript and bundled into one JavaScript file, becaus
 
 - `src/butler.ts`: the main file, which hands each chat command to its own file
 - `src/mood.ts`: the `!mood` command
+- `src/initiative.ts`: the `!initiative` command
 - `src/chat.ts`: whispers to the GM
 - `src/saved-state.ts`: what the script remembers when the sandbox restarts, with a section for each feature
 - `src/roll20.d.ts`: types for the parts of Roll20's API that the script uses

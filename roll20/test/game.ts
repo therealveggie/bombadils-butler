@@ -38,11 +38,28 @@ export function wait(ms: number): void {
   for (let passed = 0; passed < ms; passed += 100) mock.timers.tick(100);
 }
 
+interface Character {
+  /** Stored on the character, as older sheets do. */
+  attribute?: string;
+  /** Calculated by the sheet, as newer ones do. */
+  sheetItem?: number;
+}
+
 export class Game {
   readonly whispers: string[] = [];
   readonly logs: string[] = [];
   readonly state: Record<string, unknown>;
   private readonly handlers = new Map<string, (event?: unknown) => void>();
+  readonly campaign = new FakeObject<CampaignProperties>("root", {
+    jukeboxfolder: JSON.stringify(PLAYLISTS),
+    playerpageid: "start",
+    turnorder: "",
+    initiativepage: false,
+  });
+  /** What randomInteger returns, in order. After these it returns 1. */
+  readonly rolls: number[] = [];
+  private readonly characters = new Map<string, Character>();
+  private readonly tokens: FakeObject<TokenProperties>[] = [];
   private readonly tracks = ["rain", "loose-track", "drums", "horns", "lute"].map(
     (id) => new FakeObject(id, { title: id, playing: false, softstop: false, volume: 30 }),
   );
@@ -57,10 +74,16 @@ export class Game {
       on: (event: string, handler: () => void) => this.handlers.set(event, handler),
       sendChat: (_speaker: string, text: string) => this.whispers.push(text),
       playerIsGM: (id: string) => id === "gm",
-      randomInteger: () => 1,
-      findObjs: () => this.tracks,
-      getObj: (_type: string, id: string) => this.tracks.find((track) => track.id === id),
-      Campaign: () => ({ get: () => JSON.stringify(PLAYLISTS) }),
+      randomInteger: () => this.rolls.shift() ?? 1,
+      findObjs: ({ type, ...wanted }: { type: keyof Roll20Types }) =>
+        this.objects(type).filter((object) =>
+          Object.entries(wanted).every(([name, value]) => object.get(name as never) === value),
+        ),
+      getObj: (type: keyof Roll20Types, id: string) =>
+        this.objects(type).find((object) => object.id === id),
+      getAttrByName: (id: string) => this.characters.get(id)?.attribute,
+      getSheetItem: async (id: string) => this.characters.get(id)?.sheetItem ?? 0,
+      Campaign: () => this.campaign,
     });
     this.emit("ready");
   }
@@ -68,6 +91,13 @@ export class Game {
   /** Sends a chat message without waiting for what it starts. */
   say(content: string, sender: Partial<ChatMessage> = {}): void {
     this.emit("chat:message", { type: "api", playerid: "gm", content, ...sender });
+  }
+
+  /** Puts a character's token on the players' map, or elsewhere. The token has the same id. */
+  addToken(id: string, character: Character, place: Partial<TokenProperties> = {}): void {
+    this.characters.set(id, character);
+    const values = { pageid: "start", layer: "objects", represents: id, ...place };
+    this.tokens.push(new FakeObject(id, values));
   }
 
   track(id: string): Track {
@@ -89,6 +119,10 @@ export class Game {
 
   volumes(...ids: string[]): number[] {
     return ids.map((id) => this.track(id).get("volume"));
+  }
+
+  private objects(type: keyof Roll20Types): FakeObject<TrackProperties | TokenProperties>[] {
+    return { jukeboxtrack: this.tracks, graphic: this.tokens }[type];
   }
 
   private emit(event: string, value?: unknown): void {

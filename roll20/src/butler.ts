@@ -1,12 +1,16 @@
 // The main file: receives chat commands from the GM and hands each one to its own file.
 
+import { initiative } from "./initiative.ts";
 import { mood, resumeMusic } from "./mood.ts";
 
 /** Gets the text after the command's name, such as "boss fight", and decides what to accept. */
-type Command = (text: string) => void;
+type Command = (text: string) => void | Promise<void>;
 
 // Every command here must also be in bot/commands.json.
-const COMMANDS = new Map<string, Command>([["mood", mood]]);
+const COMMANDS = new Map<string, Command>([
+  ["mood", mood],
+  ["initiative", initiative],
+]);
 
 const COMMAND = /^!(\S+)\s*(.*)$/;
 

@@ -15,12 +15,27 @@ interface TrackProperties {
 
 type Track = Roll20Object<TrackProperties>;
 
+interface TokenProperties {
+  pageid: string;
+  layer: string;
+  /** The id of the token's character, or nothing. */
+  represents: string;
+}
+
+type Token = Roll20Object<TokenProperties>;
+
 interface CampaignProperties {
   jukeboxfolder: string;
+  /** The page that the players see. */
+  playerpageid: string;
+  turnorder: string;
+  /** The page whose turn order is open, or false when it's closed. */
+  initiativepage: string | false;
 }
 
 interface Roll20Types {
-  jukeboxtrack: Track;
+  jukeboxtrack: TrackProperties;
+  graphic: TokenProperties;
 }
 
 interface ChatMessage {
@@ -32,11 +47,15 @@ interface ChatMessage {
 declare const state: Record<string, unknown>;
 
 declare function Campaign(): Roll20Object<CampaignProperties>;
-declare function findObjs<Type extends keyof Roll20Types>(query: { type: Type }): Roll20Types[Type][];
+declare function findObjs<Type extends keyof Roll20Types>(
+  query: { type: Type } & Partial<Roll20Types[Type]>,
+): Roll20Object<Roll20Types[Type]>[];
+declare function getAttrByName(characterId: string, name: string): string | undefined;
 declare function getObj<Type extends keyof Roll20Types>(
   type: Type,
   id: string,
-): Roll20Types[Type] | undefined;
+): Roll20Object<Roll20Types[Type]> | undefined;
+declare function getSheetItem(characterId: string, name: string): Promise<string | number>;
 declare function log(message: string): void;
 declare function on(event: "ready", handler: () => void): void;
 declare function on(event: "chat:message", handler: (message: ChatMessage) => void): void;
