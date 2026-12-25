@@ -1,0 +1,49 @@
+import asyncio
+
+from bot.commands import load_commands
+from bot.director import DirectorSettings
+from bot.haiku import Answer, Situation
+from bot.practice import load_sessions, play
+
+
+class ScriptedHaiku:
+    """Answers once to each line that changes the scene, the way Haiku should."""
+
+    ANSWERS = (
+        ("plains of Kaer Morhen", "mood ambiance"),
+        ("enter a lodge", "mood tavern"),
+        ("wrap up this combat", "mood ambiance"),
+        ("enter a tavern", "mood tavern"),
+        ("slow down to a walk", "mood ambiance"),
+        ("ambush! Goblins", "mood combat"),
+        ("make camp", "mood ambiance"),
+        ("leave the inn", "mood ambiance"),
+        ("on the house", "mood tavern"),
+        ("door of the inn", "mood tavern"),
+        ("road north", "mood ambiance"),
+    )
+
+    def __init__(self) -> None:
+        self.answered: set[str] = set()
+
+    async def choose(self, situation: Situation) -> Answer | None:
+        speech = " ".join(sentence.text for sentence in situation.speech)
+        for words, command in self.ANSWERS:
+            if words in speech and words not in self.answered:
+                self.answered.add(words)
+                return Answer(setting="", fighting=True, commands=[command])
+        return None
+
+
+def test_the_long_session_can_be_played_right() -> None:
+    session = load_sessions()[0]
+    commands = load_commands()
+    results = asyncio.run(play(session, commands, ScriptedHaiku(), DirectorSettings()))
+    assert [result.scene for result in results if not result.matches] == []
+
+
+def test_the_practice_sessions_only_expect_listed_commands() -> None:
+    commands = load_commands()
+    for session in load_sessions():
+        for scene in session.scenes:
+            commands.check(scene.expect)

@@ -16,7 +16,7 @@ SAMPLE_RATE = 48_000
 
 PAUSE = timedelta(seconds=0.6)
 # Someone who doesn't pause is cut off here, so that the music doesn't lag behind.
-LONGEST_CLIP = timedelta(seconds=10)
+LONGEST_CLIP = timedelta(seconds=6)
 # Packets can be this late without it meaning anything.
 JITTER = timedelta(seconds=0.1)
 
