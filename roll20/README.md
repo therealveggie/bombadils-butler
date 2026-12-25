@@ -6,7 +6,7 @@ The Roll20 Mod script. It runs in the game's Mod script sandbox and only listens
 | --- | --- |
 | `!mood <playlist>` | Fades from the current music to that jukebox playlist, shuffled, until the next command |
 | `!mood stop` | Fades out all jukebox music |
-| `!initiative` | Fades to the combat playlist, and rolls a new turn order for the character tokens on the players' map |
+| `!initiative` | Fades to the combat playlist, clears the turn order, and rolls for the non-player characters on the players' map |
 | `!map <name>` | Moves all the players to the map with that name, whatever its capitals |
 
 - **Adding a mood:** make a jukebox playlist with a lowercase name of one or more words, other than `stop`, and add it to [`bot/commands.json`](../bot/commands.json) so the bot can pick it. The script needs no change.
@@ -14,7 +14,7 @@ The Roll20 Mod script. It runs in the game's Mod script sandbox and only listens
 - **Roll20's playlist functions:** `playJukeboxPlaylist` and `stopJukeboxPlaylist` have no effect in the current jukebox, so the script plays the tracks one at a time.
 - **Volumes:** a fade starts after 1 second, takes 3 more, and changes the tracks' volume sliders, then puts them back.
 - **Playlists started by hand:** a command stops their music, but the jukebox keeps listing the playlist under "Now Playing", because scripts can't change that list.
-- **Initiative:** each token gets a d20 roll plus the `initiative_bonus` from its character sheet, or plus 0 without one. Tokens on the GM layer or without a character are left out.
+- **Initiative:** players add their own rolls. A non-player character is one that no player controls. Its token gets a d20 roll plus the `initiative_bonus` from its character sheet, or plus 0 without one. Tokens on the GM layer or without a character are left out.
 
 ## Files
 

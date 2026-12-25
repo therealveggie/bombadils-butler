@@ -39,6 +39,7 @@ export function wait(ms: number): void {
 }
 
 interface Character {
+  controlledby?: string;
   /** Stored on the character, as older sheets do. */
   attribute?: string;
   /** Calculated by the sheet, as newer ones do. */
@@ -129,7 +130,15 @@ export class Game {
   }
 
   private objects(type: keyof Roll20Types): FakeObject<Roll20Types[keyof Roll20Types]>[] {
-    return { jukeboxtrack: this.tracks, graphic: this.tokens, page: this.pages }[type];
+    const characters = [...this.characters].map(
+      ([id, { controlledby = "" }]) => new FakeObject(id, { controlledby }),
+    );
+    return {
+      jukeboxtrack: this.tracks,
+      graphic: this.tokens,
+      page: this.pages,
+      character: characters,
+    }[type];
   }
 
   private emit(event: string, value?: unknown): void {

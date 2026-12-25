@@ -29,6 +29,11 @@ interface PageProperties {
   archived: boolean;
 }
 
+interface CharacterProperties {
+  /** The ids of the players who control it, separated by commas, or "all". */
+  controlledby: string;
+}
+
 interface CampaignProperties {
   jukeboxfolder: string;
   /** The page that the players see. */
@@ -44,6 +49,7 @@ interface Roll20Types {
   jukeboxtrack: TrackProperties;
   graphic: TokenProperties;
   page: PageProperties;
+  character: CharacterProperties;
 }
 
 interface ChatMessage {

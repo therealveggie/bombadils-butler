@@ -17,8 +17,12 @@ async function rollInitiative(): Promise<void> {
   await setImmediate();
 }
 
+function setTurns(...turns: [string, number][]): void {
+  game.campaign.set({ turnorder: JSON.stringify(turns.map(([id, pr]) => ({ id, pr }))) });
+}
+
 function turns(): [string, number][] {
-  const order = JSON.parse(game.campaign.get("turnorder") || "[]") as { id: string; pr: number }[];
+  const order = JSON.parse(game.campaign.get("turnorder")) as { id: string; pr: number }[];
   return order.map(({ id, pr }) => [id, pr]);
 }
 
@@ -28,33 +32,52 @@ test("!initiative starts the combat music", async () => {
 });
 
 test("!initiative opens a turn order with the highest roll first", async () => {
-  game.addToken("frodo", { attribute: "3" });
-  game.addToken("sam", { sheetItem: 2 });
+  game.addToken("goblin", { attribute: "3" });
+  game.addToken("wolf", { sheetItem: 2 });
   game.addToken("troll", {});
   // The first number picks the music.
   game.rolls.push(1, 5, 15, 12);
   await rollInitiative();
   assert.deepEqual(turns(), [
-    ["sam", 17],
+    ["wolf", 17],
     ["troll", 12],
-    ["frodo", 8],
+    ["goblin", 8],
   ]);
   assert.equal(game.campaign.get("initiativepage"), "start");
   assert.deepEqual(game.whispers, []);
 });
 
+test("players roll for themselves", async () => {
+  game.addToken("frodo", { controlledby: "player" });
+  game.addToken("sam", { controlledby: "gm,player" });
+  game.addToken("horse", { controlledby: "all" });
+  game.addToken("goblin", { controlledby: "gm" });
+  await rollInitiative();
+  assert.deepEqual(turns(), [["goblin", 1]]);
+});
+
+test("the last fight's turn order is cleared, even without non-player characters", async () => {
+  setTurns(["frodo", 4]);
+  await rollInitiative();
+  assert.deepEqual(turns(), []);
+});
+
+test("a player's roll during the command is kept", async () => {
+  game.addToken("goblin", { sheetItem: 2 });
+  game.say("!initiative");
+  setTurns(["frodo", 14]);
+  await setImmediate();
+  assert.deepEqual(turns(), [
+    ["frodo", 14],
+    ["goblin", 3],
+  ]);
+});
+
 test("only visible character tokens on the players' map get a turn", async () => {
-  game.addToken("frodo", {});
+  game.addToken("goblin", {});
   game.addToken("hidden", {}, { layer: "gmlayer" });
   game.addToken("elsewhere", {}, { pageid: "rivendell" });
   game.addToken("tree", {}, { represents: "" });
   await rollInitiative();
-  assert.deepEqual(turns(), [["frodo", 1]]);
-});
-
-test("without tokens the turn order stays as it is, and the GM hears why", async () => {
-  game.campaign.set({ turnorder: '[{"id":"frodo","pr":4}]' });
-  await rollInitiative();
-  assert.deepEqual(turns(), [["frodo", 4]]);
-  assert.match(game.whispers[0] ?? "", /^\/w gm .*no character tokens/);
+  assert.deepEqual(turns(), [["goblin", 1]]);
 });

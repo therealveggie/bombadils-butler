@@ -45,7 +45,7 @@
     },
     {
       "name": "initiative",
-      "does": "Starts the combat music and rolls a new turn order for the tokens on the players' map.",
+      "does": "Starts the combat music and a new turn order, and rolls for the non-player characters.",
       "use_when": "The game master asks for initiative.",
       "instant_phrases": ["roll initiative", "rolling initiative"],
       "trigger_words": ["initiative"],
