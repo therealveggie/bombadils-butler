@@ -31,8 +31,8 @@ FIGHT_MUSIC = frozenset({INITIATIVE, "mood combat"})
 # Speech-to-text sometimes makes this up during silence.
 MADE_UP_SPEECH = "thank you"
 # A phrase can go on in the next sentence if that starts this soon after the start of the last one,
-# which can take 10 seconds to say.
-SPLIT_PHRASE_WINDOW = timedelta(seconds=12)
+# which can take 6 seconds to say.
+SPLIT_PHRASE_WINDOW = timedelta(seconds=8)
 
 log = logging.getLogger(__name__)
 
@@ -42,9 +42,9 @@ class DirectorSettings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="DIRECTOR_", env_file=".env", extra="ignore")
 
-    cooldown_seconds: float = Field(5, ge=0, description="How long the music stays put")
+    cooldown_seconds: float = Field(2, ge=0, description="How long the music stays put")
     repeat_seconds: float = Field(30, ge=0, description="How long a repeated phrase is ignored")
-    check_seconds: float = Field(3, gt=0, description="How long speech may wait for Haiku")
+    check_seconds: float = Field(2, gt=0, description="How long speech may wait for Haiku")
     memory_seconds: float = Field(90, gt=0, description="How much speech Haiku gets to read")
 
 

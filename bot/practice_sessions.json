@@ -375,6 +375,129 @@
       ]
     },
     {
+      "name": "A fast game",
+      "scenes": [
+        {
+          "name": "Off the road, into the inn",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 0,
+              "says": "So you get off the road, you're all soaked, and you go into the first inn you see."
+            },
+            {
+              "at": 5,
+              "says": "There's a fire going, it smells like stew, and nobody even looks up."
+            }
+          ]
+        },
+        {
+          "name": "Ordering and joking",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 9,
+              "says": "Okay what do you order? Two ales, sure, that's four copper."
+            },
+            {
+              "at": 14,
+              "says": "No you can't pay with the goblin's ear. We've been over this."
+            },
+            {
+              "at": 19,
+              "says": "He tells you the mayor's daughter went missing in the old crypt."
+            }
+          ]
+        },
+        {
+          "name": "Out again",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 25,
+              "says": "Cool, so you finish up, get your stuff and head out to find that crypt."
+            }
+          ]
+        },
+        {
+          "name": "Something in the dark",
+          "expect": "mood combat",
+          "lines": [
+            {
+              "at": 33,
+              "says": "It's quiet, you're going down the stairs, and then something grabs your ankle and pulls."
+            }
+          ]
+        },
+        {
+          "name": "Rolling for it",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 38,
+              "says": "Yep, everybody roll initiative."
+            }
+          ]
+        },
+        {
+          "name": "Quick rounds",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 43,
+              "says": "Fourteen? Hits. Roll damage."
+            },
+            {
+              "at": 47,
+              "says": "Nice, one's down, the other one's still on you."
+            },
+            {
+              "at": 52,
+              "says": "Okay your turn, are you moving or staying?"
+            },
+            {
+              "at": 56,
+              "says": "He runs up the stairs and you go after him."
+            }
+          ]
+        },
+        {
+          "name": "Won",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 62,
+              "says": "And that kills it. Okay, everybody take a breath, what do you want to do?"
+            }
+          ]
+        },
+        {
+          "name": "Back at the inn",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 70,
+              "says": "You bring her home, and an hour later you're all back at the inn and the drinks are free."
+            }
+          ]
+        },
+        {
+          "name": "The next morning",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 79,
+              "says": "Next morning, you're on the road again, heading north."
+            },
+            {
+              "at": 84,
+              "says": "Who's got the map? Didn't you leave it in the tavern?"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "A long fight in a tavern ends",
       "scenes": [
         {
