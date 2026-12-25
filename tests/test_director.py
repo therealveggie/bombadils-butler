@@ -11,10 +11,10 @@ from bot.haiku import Answer, Situation
 from bot.speech import Sentence
 
 COMMANDS = load_commands()
-# Commands that the director's code doesn't know: one without a parameter, one with any name.
+# With an instant phrase and a trigger word that the real list doesn't have.
 MORE_COMMANDS = CommandList(
     commands=(
-        *COMMANDS.commands,
+        *(command for command in COMMANDS.commands if command.name not in {"map", "party"}),
         ListedCommand(
             name="party",
             does="Puts the party on the map.",
@@ -68,6 +68,7 @@ class Table:
         self.sent: list[str] = []
         self.tabs = 1
         self.director = Director(commands, self.send, self.haiku, SETTINGS)
+        self.director.set_maps(("Bree", "Rivendell", "Prancing Pony"))
 
     def send(self, command: Command) -> int:
         if self.tabs:
@@ -419,7 +420,8 @@ def test_earlier_music_comes_back_when_haiku_only_says_that_the_fight_is_over() 
     table.director.force("mood combat", at(40))
     table.say(80, "And that kills it.")
     table.check()
-    assert table.sent == ["mood tavern", "mood combat", "mood tavern"]
+    assert table.sent == ["mood tavern", "mood combat", "end-combat"]
+    assert table.director.music == "mood tavern"
 
 
 def test_haikus_pick_for_a_new_place_wins_over_the_earlier_music() -> None:
@@ -429,7 +431,7 @@ def test_haikus_pick_for_a_new_place_wins_over_the_earlier_music() -> None:
     table.director.force("mood combat", at(40))
     table.say(80, "You leave the dead bandits behind and ride off.")
     table.check()
-    assert table.sent == ["mood tavern", "mood combat", "mood ambiance"]
+    assert table.sent == ["mood tavern", "mood combat", "end-combat", "mood ambiance"]
 
 
 def test_misheard_initiative_counts() -> None:
@@ -449,3 +451,44 @@ def test_music_stops_at_once_and_old_speech_does_not_bring_it_back(words: str) -
     table.say(40, "He pours you an ale.")
     table.check()
     assert [said.text for said in table.haiku.asked[0].speech] == ["He pours you an ale."]
+
+
+def test_a_second_fight_can_end_soon_after_the_first() -> None:
+    table = Table("end-combat", "end-combat")
+    table.haiku.fighting = False
+    table.director.force("mood tavern", at(0))
+    for start in (0, 40):
+        table.say(start, "Roll initiative!")
+        table.say(start + 31, "That was the last of them.")
+        table.check()
+    assert table.sent == ["mood tavern", "initiative", "end-combat", "initiative", "end-combat"]
+    assert table.director.music == "mood tavern"
+
+
+def test_a_silent_fight_ends_in_silence() -> None:
+    table = Table(None)
+    table.haiku.fighting = False
+    table.say(0, "Roll initiative!")
+    table.say(5, "Stop the music.")
+    table.say(50, "They are all dead.")
+    table.check()
+    assert table.sent == ["initiative", "mood stop", "end-combat"]
+    assert table.director.music == "mood stop"
+
+
+def test_a_fight_that_starts_during_the_check_is_not_ended() -> None:
+    table = Table("end-combat")
+    table.haiku.fighting = False
+    table.say(0, "The inn is quiet.")
+    table.haiku.meanwhile = lambda: table.say(14, "Roll initiative!")
+    table.check()
+    assert table.sent == ["initiative"]
+
+
+@pytest.mark.parametrize("name", ["bree", "Mordor"])
+def test_only_existing_maps_are_sent(name: str) -> None:
+    table = Table(f"map {name}")
+    table.say(0, f"Let's go to the {name} map.")
+    table.check()
+    assert table.sent == (["map bree"] if name == "bree" else [])
+    assert table.haiku.asked[0].maps == ("Bree", "Rivendell", "Prancing Pony")

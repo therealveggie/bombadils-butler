@@ -28,6 +28,9 @@ SILENCE = "mood stop"
 # Starts the combat music too.
 INITIATIVE = "initiative"
 FIGHT_MUSIC = frozenset({INITIATIVE, "mood combat"})
+# Closes the turn order. Roll20 then brings back the music from before the fight.
+END_COMBAT = "end-combat"
+MAP = "map"
 
 # Speech-to-text sometimes makes this up during silence.
 MADE_UP_SPEECH = "thank you"
@@ -81,7 +84,9 @@ class Director:
         self._music: str | None = None
         self._music_before_fight: str | None = None
         self._music_changed_at: datetime | None = None
+        self._in_fight = False
         self._fight_ended_at: datetime | None = None
+        self._maps: tuple[str, ...] = ()
         # When the oldest speech was said that no music check has covered yet.
         self._unchecked_since: datetime | None = None
         self._mood_hinted_at: datetime | None = None
@@ -122,16 +127,18 @@ class Director:
 
         Haiku is asked at once whether that music still fits, because the party may have moved on.
         """
-        if self._music not in FIGHT_MUSIC:
+        if not self._in_fight:
             return
         log.info("The turn order was closed, so the fight is over")
-        self._music = self._music_before_fight
-        self._music_before_fight = None
-        self._music_changed_at = None
-        self._fight_ended_at = now
+        self._leave_fight(now)
         if not self._paused:
             self._unchecked_since = self._mood_hinted_at = now
         self._wake.set()
+
+    def set_maps(self, names: tuple[str, ...]) -> None:
+        """Take in the names of all the maps in Roll20. Haiku can only pick one of these."""
+        log.info("Roll20 has %d maps", len(names))
+        self._maps = names
 
     def pause(self) -> None:
         """Ignore all speech until resume()."""
@@ -168,6 +175,7 @@ class Director:
                 fight_ended_at=self._fight_ended_at,
                 sent=tuple(self._sent),
                 speech=tuple(self._recent_speech(now)),
+                maps=self._maps,
             )
         )
         if answer is None:
@@ -179,10 +187,12 @@ class Director:
             # A pause, a clear phrase or a forced command during the check wins over its answer.
             if self._paused:
                 return
-            if _is_mood(command) and self._music_changed_at != music_changed_at:
+            touches_music = _is_mood(command) or command == END_COMBAT
+            if touches_music and self._music_changed_at != music_changed_at:
                 continue
             if self._fits(command, now):
                 self._try_to_send(command, now)
+                music_changed_at = self._music_changed_at
 
     async def run(self, sentences: asyncio.Queue[Sentence]) -> None:
         """Follow the game master's speech until cancelled."""
@@ -242,7 +252,7 @@ class Director:
 
     def _is_repeat(self, command: str, now: datetime) -> bool:
         """Tell whether a clear phrase was only said again, which mustn't roll a new turn order."""
-        if _sets_music(command) and command != self._music:
+        if sets_music(command) and command != self._music:
             return False
         return any(
             sent.text == command and now - sent.sent_at < self._repeat_window for sent in self._sent
@@ -254,15 +264,33 @@ class Director:
             return False  # The fight is on already, and only a clear phrase may roll again.
         if _is_mood(command):
             return command != self._music and not self._is_music_cooling_down(now)
+        if command == END_COMBAT:
+            wanted = self._in_fight or self._fight_ended_at is None
+            return wanted and not self._is_music_cooling_down(now)
+        if command.startswith(f"{MAP} ") and not self._has_map(command.removeprefix(f"{MAP} ")):
+            log.warning("Roll20 has no map for '%s'", command)
+            return False
         # Haiku still sees the words that led to an earlier command.
         return all(sent.text != command for sent in self._sent)
 
+    def _has_map(self, name: str) -> bool:
+        return name.casefold() in {known.casefold() for known in self._maps}
+
     def _with_end_of_fight(self, answer: Answer) -> list[str]:
-        """Bring back the music from before a fight that is over, if Haiku picked no other."""
-        before = self._music_before_fight
-        if answer.fighting or before is None or any(map(_sets_music, answer.commands)):
+        """Make sure that a fight ends in Roll20 first, before any new mood."""
+        if answer.fighting or not self._in_fight:
             return answer.commands
-        return [*answer.commands, before]
+        others = [text for text in answer.commands if text not in {END_COMBAT, *FIGHT_MUSIC}]
+        return [END_COMBAT, *others]
+
+    def _leave_fight(self, now: datetime) -> None:
+        """Take in that Roll20 closed the turn order and brought the earlier music back."""
+        self._in_fight = False
+        self._fight_ended_at = now
+        if self._music in FIGHT_MUSIC:
+            self._music = self._music_before_fight
+            self._music_before_fight = None
+            self._music_changed_at = None
 
     def _try_to_send(self, command: str, now: datetime) -> None:
         try:
@@ -278,15 +306,19 @@ class Director:
             return 0
         log.info("Sent '%s'", command)
         self._sent.append(SentCommand(text=command, sent_at=now))
-        if _sets_music(command):
+        if sets_music(command):
             if command not in FIGHT_MUSIC:
                 self._music_before_fight = None
             elif self._music not in FIGHT_MUSIC:
                 self._music_before_fight = self._music
+            if command in FIGHT_MUSIC:
+                self._in_fight = True
                 self._fight_ended_at = None
             self._music = command
             self._music_changed_at = now
             self._mood_hinted_at = None
+        if command == END_COMBAT:
+            self._leave_fight(now)
         if command == SILENCE:
             # Otherwise Haiku could bring the music back because of what was said before.
             self._speech.clear()
@@ -299,5 +331,5 @@ def _is_mood(command: str) -> bool:
     return command.split(" ")[0] == MOOD
 
 
-def _sets_music(command: str) -> bool:
+def sets_music(command: str) -> bool:
     return _is_mood(command) or command == INITIATIVE

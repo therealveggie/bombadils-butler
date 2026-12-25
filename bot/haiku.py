@@ -54,15 +54,20 @@ clear that it was the last one. When in doubt, the fight goes on. A break, a jok
 question doesn't end a fight either. Neither does a place that is only part of it, such as \
 someone who runs for the inn door, or enemies who come in from the forest.
 
-When a fight is over, change the music at once, without waiting for the game master to name any. \
-If the party is still where the fight started, go back to the music from before the fight. If \
-they are somewhere else now, pick the mood that fits the new place.
+When a fight is over, send "end-combat" at once, without waiting for the game master to ask. It \
+also brings back the music from before the fight. Only if the party is somewhere else now, add \
+the mood that fits the new place after it.
 
 If the turn order was closed, the fight is over, whatever was said before that. The music from \
 before the fight is back already, so only change it if the party is somewhere else now.
 
-Write a command exactly as it is listed. Only replace a part in <angle brackets>, with the name \
-that the game master used.
+"map" and "party" move the players, so only send them when the game master asks for the map or \
+the tokens. A story that takes the party to a new place is not enough. For "map", only use a name \
+from the maps in Roll20, spelled the same way. If none of them is the one that the game master \
+means, don't send it.
+
+Write a command exactly as it is listed. Only replace a part in <angle brackets>, with a \
+name.
 
 Commands:
 """
@@ -91,6 +96,7 @@ class Situation(BaseModel):
     )
     sent: tuple[SentCommand, ...] = Field((), description="What was sent lately, oldest first")
     speech: tuple[Sentence, ...]
+    maps: tuple[str, ...] = Field((), description="The names of all the maps in Roll20")
 
 
 class Answer(BaseModel):
@@ -171,6 +177,7 @@ def to_prompt(situation: Situation) -> str:
     speech = [f"{ago(sentence.spoken_at)} {sentence.text}" for sentence in situation.speech]
     return "\n".join(
         [
+            f"Maps in Roll20: {', '.join(situation.maps) or 'none known'}",
             f"Setting so far: {situation.setting or 'not known yet'}",
             f"Music set by: {situation.music or 'nothing yet'}",
             *before_fight,

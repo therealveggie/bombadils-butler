@@ -16,7 +16,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from bot.bridge import Command
 from bot.commands import CommandList, load_commands
-from bot.director import FIGHT_MUSIC, Chooser, Director, DirectorSettings
+from bot.director import (
+    END_COMBAT,
+    FIGHT_MUSIC,
+    Chooser,
+    Director,
+    DirectorSettings,
+    sets_music,
+)
 from bot.haiku import Haiku
 from bot.speech import Sentence
 
@@ -38,6 +45,7 @@ class Line(Model):
 class Scene(Model):
     name: str
     expect: str = Field(description="The command that set the music by the end of the scene")
+    also: tuple[str, ...] = Field((), description="Other commands to send, apart from end-combat")
     lines: tuple[Line, ...] = Field(min_length=1)
 
 
@@ -45,6 +53,7 @@ class Session(Model):
     """Scenes that follow each other. Every session starts without any music."""
 
     name: str
+    maps: tuple[str, ...] = Field((), description="The maps that Roll20 has")
     scenes: tuple[Scene, ...] = Field(min_length=1)
 
     @property
@@ -60,17 +69,20 @@ class SceneResult(Model):
     scene: str
     expected: str
     got: str | None
+    also: tuple[str, ...] = ()
     sent: tuple[str, ...]
 
     @property
     def matches(self) -> bool:
-        return self.got == self.expected
+        return self.got == self.expected and self.also == tuple(
+            text for text in self.sent if not sets_music(text) and text != END_COMBAT
+        )
 
     @property
     def jumps(self) -> bool:
         """Tell whether other music played for a moment before the right one."""
         right = {self.expected} | (FIGHT_MUSIC if self.expected in FIGHT_MUSIC else set())
-        return self.matches and not right.issuperset(self.sent)
+        return self.matches and any(sets_music(text) and text not in right for text in self.sent)
 
 
 def load_sessions(path: Path = SESSIONS_FILE) -> tuple[Session, ...]:
@@ -88,6 +100,7 @@ async def play(
         return 1
 
     director = Director(commands, send, chooser, settings)
+    director.set_maps(session.maps)
 
     async def run_checks_until(seconds: float) -> None:
         moment = START + timedelta(seconds=seconds)
@@ -108,6 +121,7 @@ async def play(
                 scene=scene.name,
                 expected=scene.expect,
                 got=director.music,
+                also=scene.also,
                 sent=tuple(sent[already_sent:]),
             )
         )
@@ -131,7 +145,8 @@ async def main() -> None:
             print(f"  {verdict} {result.scene}")
             print(f"       sent: {', '.join(result.sent) or 'nothing'}")
             if not result.matches:
-                print(f"       expected {result.expected}, got {result.got}")
+                expected = ", ".join([result.expected, *result.also])
+                print(f"       expected {expected}, ended with {result.got}")
     scenes = [result for results in played for result in results]
     usage = haiku.usage
     minutes = sum(session.seconds for session in sessions) / 60

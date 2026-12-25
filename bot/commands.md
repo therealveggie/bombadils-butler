@@ -51,3 +51,29 @@ Starts the combat music and rolls a new turn order for the tokens on the players
 - **Sent at once on:** "roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"
 - **Makes Haiku check:** "initiative"
 - **Examples for Haiku:** "Alright, that's a fight, let's get initiative from everyone."
+
+## `end-combat`
+
+Closes the turn order and goes back to the music from before the fight.
+
+- **Use when:** A fight is over.
+- **Makes Haiku check:** "end combat", "end of combat", "combat is over", "fight is over", "last of them", "last one"
+- **Examples for Haiku:** "And that was the last of them.", "Now we end combat."
+
+## `map`
+
+Moves all the players to another map.
+
+- **Use when:** The game master asks to change the map or to bring everyone to one.
+- **Makes Haiku check:** "map"
+- **Examples for Haiku:** "Let's switch to the map of the old mine.", "Let me move you all to the Bree map."
+
+Takes a **name**: The name of the map in Roll20. Capitals don't matter.
+
+## `party`
+
+Puts every player's token on the map that the players see.
+
+- **Use when:** The game master asks for the party or the players' tokens on the map.
+- **Makes Haiku check:** "on the map", "on this map", "tokens"
+- **Examples for Haiku:** "Let me put the party on the map.", "Can we get everyone's tokens in here?"

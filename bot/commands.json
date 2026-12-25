@@ -50,6 +50,31 @@
       "instant_phrases": ["roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"],
       "trigger_words": ["initiative"],
       "examples": ["Alright, that's a fight, let's get initiative from everyone."]
+    },
+    {
+      "name": "end-combat",
+      "does": "Closes the turn order and goes back to the music from before the fight.",
+      "use_when": "A fight is over.",
+      "trigger_words": ["end combat", "end of combat", "combat is over", "fight is over", "last of them", "last one"],
+      "examples": ["And that was the last of them.", "Now we end combat."]
+    },
+    {
+      "name": "map",
+      "does": "Moves all the players to another map.",
+      "use_when": "The game master asks to change the map or to bring everyone to one.",
+      "parameter": {
+        "name": "name",
+        "does": "The name of the map in Roll20. Capitals don't matter."
+      },
+      "trigger_words": ["map"],
+      "examples": ["Let's switch to the map of the old mine.", "Let me move you all to the Bree map."]
+    },
+    {
+      "name": "party",
+      "does": "Puts every player's token on the map that the players see.",
+      "use_when": "The game master asks for the party or the players' tokens on the map.",
+      "trigger_words": ["on the map", "on this map", "tokens"],
+      "examples": ["Let me put the party on the map.", "Can we get everyone's tokens in here?"]
     }
   ]
 }
