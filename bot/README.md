@@ -30,7 +30,7 @@ With no Roll20 tab connected, a command is dropped, not sent later.
 
 `bot/director.py` reads `Sentence`s (`bot/speech.py`) from the queue that `bot/__main__.py` creates, and decides what to send:
 
-1. An instant phrase, such as "roll initiative", sends its command at once and breaks the cooldown. The same command isn't sent twice within one cooldown, so saying it again doesn't roll a second turn order.
+1. An instant phrase, such as "roll initiative", sends its command at once and breaks the cooldown. The same command isn't sent twice within one cooldown, so saying it again doesn't roll a second turn order. A phrase still counts if a hesitation splits it over two sentences.
 2. A trigger word makes it ask Claude Haiku 5.5, unless the word belongs to the last command sent. Haiku reads the last 90 seconds of speech and the command list, and answers with a command or no change.
 3. During a fight, trigger words don't count. Instead it asks Haiku once a minute whether the fight is over, if you said anything new.
 
