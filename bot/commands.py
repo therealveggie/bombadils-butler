@@ -121,6 +121,14 @@ class CommandList(Model):
         for command in self.commands:
             yield from command.complete()
 
+    def guidance(self) -> Iterator[tuple[str, Guidance]]:
+        """Like complete(), but also yield commands that take any name, such as "map <name>"."""
+        for command in self.commands:
+            if command.parameter and not command.parameter.values:
+                yield f"{command.name} <{command.parameter.name}>", command
+            else:
+                yield from command.complete()
+
     def check(self, text: str) -> None:
         """Raise UnknownCommandError unless this is a complete command from the list."""
         if not any(command.accepts(text) for command in self.commands):

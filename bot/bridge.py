@@ -1,8 +1,6 @@
 """Passes commands from the bot to the Roll20 tab, through the browser extension.
 
-The bot's parts share one CommandStream and send commands with it:
-
-    stream.send(Command(text="mood combat"))
+The director sends its commands with `CommandStream.send`.
 """
 
 import asyncio
@@ -10,12 +8,11 @@ from collections.abc import AsyncIterator
 from typing import Annotated
 
 import uvicorn
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import PlainTextResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 HOST = "127.0.0.1"
 PORT = 8765
@@ -72,20 +69,7 @@ def require_roll20(origin: Origin = None) -> None:
         raise HTTPException(403, "Only the Roll20 game page can listen")
 
 
-def refuse_websites(origin: Origin = None) -> None:
-    # Browsers add an Origin header to every POST, and curl doesn't.
-    if origin is not None:
-        raise HTTPException(403, "Websites can't send commands")
-
-
-async def read_command(request: Request) -> Command:
-    try:
-        return Command(text=(await request.body()).decode())
-    except (UnicodeDecodeError, ValidationError) as error:
-        raise HTTPException(422, "Send one short line, such as: mood combat") from error
-
-
-def create_app(stream: CommandStream) -> FastAPI:
+def create_app(stream: CommandStream, *routers: APIRouter) -> FastAPI:
     app = FastAPI(title="Bombadil's Butler", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(CORSMiddleware, allow_origins=[ROLL20_ORIGIN])
     # Stops a website from reaching this server through a domain name of its own.
@@ -96,19 +80,14 @@ def create_app(stream: CommandStream) -> FastAPI:
         async for command in stream.listen():
             yield ServerSentEvent(raw_data=command.text)
 
-    # For trying commands by hand. The bot itself calls stream.send().
-    @app.post("/send", response_class=PlainTextResponse, dependencies=[Depends(refuse_websites)])
-    async def send(command: Annotated[Command, Depends(read_command)]) -> str:
-        tabs = stream.send(command)
-        if tabs == 0:
-            raise HTTPException(503, "No Roll20 tab is connected")
-        return f"Sent '{command.text}' to {tabs} tab(s)\n"
-
+    for router in routers:
+        app.include_router(router)
     return app
 
 
-async def serve(stream: CommandStream, port: int = PORT) -> None:
-    """Serve the stream on this PC until the bot stops."""
+async def serve(stream: CommandStream, *routers: APIRouter, port: int = PORT) -> None:
+    """Serve the stream, and any other routes, on this PC until the bot stops."""
     # The event streams never end by themselves, so don't wait long for them on Ctrl+C.
-    config = uvicorn.Config(create_app(stream), host=HOST, port=port, timeout_graceful_shutdown=1)
+    app = create_app(stream, *routers)
+    config = uvicorn.Config(app, host=HOST, port=port, timeout_graceful_shutdown=1)
     await uvicorn.Server(config).serve()

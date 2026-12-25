@@ -1,6 +1,6 @@
 # bot
 
-The Python bot. So far it only sends commands to Roll20. Listening in Discord and picking music come next.
+The Python bot. It listens to its owner in Discord, turns their words into text, picks Roll20 commands that fit and sends them.
 
 ## Set up
 
@@ -15,15 +15,56 @@ The check tests FFmpeg, Opus and Pycord, then transcribes a short public-domain 
 
 ## Run
 
-`uv run python -m bot` starts the bot, and Ctrl+C stops it. The Chrome extension connects to it at `localhost:8765/events`, see [extension/README.md](../extension/README.md). To send a command by hand, run `curl -d "mood combat" localhost:8765/send`.
+`uv run python -m bot` starts the bot, and Ctrl+C stops it. It needs `DISCORD_BOT_TOKEN` in `.env`. The Chrome extension connects to it at `localhost:8765/events`, see [extension/README.md](../extension/README.md). While it runs, steer it from another terminal:
 
-Inside the bot, the parts that send commands get the `CommandStream` that `bot/__main__.py` creates:
+| Command | What it does |
+| --- | --- |
+| `curl -d "mood combat" localhost:8765/send` | Forces a command from the list, even during the cooldown or while paused |
+| `curl -X POST localhost:8765/pause` | Ignores all speech, so the music stays as it is |
+| `curl -X POST localhost:8765/resume` | Listens again |
+| `curl -d "You enter the inn." localhost:8765/hear` | Pretends that you said this, to try the director without Discord |
 
-```python
-tabs = stream.send(Command(text="mood combat"))
-```
+With no Roll20 tab connected, a command is dropped, not sent later.
 
-`send` returns how many Roll20 tabs got the command. With no tab connected it returns 0, and the command is dropped, not sent later. Call it from the bot's event loop, not from another thread.
+## Director
+
+`bot/director.py` reads `Sentence`s (`bot/speech.py`) from the queue that `bot/__main__.py` creates, and decides what to send:
+
+1. An instant phrase, such as "roll initiative", sends its command at once and breaks the cooldown. The same command isn't sent twice within 30 seconds, so saying it again doesn't roll a second turn order. A phrase still counts if a hesitation splits it over two sentences.
+2. Claude Haiku 5.5 judges everything else. It reads the last 90 seconds of speech, the command list and its own last note on where the party is. It answers with a new note and the commands to send, usually none. After a fight, the music from before it comes back, unless the party has moved on to another place. Trigger words, such as "inn" or "enter", make the bot ask at once. Other speech waits up to 2 seconds, so that several sentences share one call.
+
+Every command in the list works this way, so a new one needs no change to the director. Only the music has a cooldown: after a change, Haiku can't change it again for 2 seconds.
+
+Haiku can't send the same command again while it still sees the words that led to it. Answers that aren't in the command list are dropped. If Claude can't be reached, nothing changes.
+
+The phrases are in [`commands.json`](commands.json). To change the times, set `DIRECTOR_COOLDOWN_SECONDS`, `DIRECTOR_REPEAT_SECONDS`, `DIRECTOR_CHECK_SECONDS` or `DIRECTOR_MEMORY_SECONDS` in `.env`.
+
+### Claude sign-in
+
+The bot uses the sign-in of the [`ant` command line tool](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart): run `ant auth login` once. Leave `ANTHROPIC_API_KEY` unset, because it would be used instead.
+
+### Practice run
+
+`uv run python -m bot.practice` plays the made-up sessions in [`practice_sessions.json`](practice_sessions.json) to the director without waiting, compares each scene with the expected command, and prints the number of Haiku calls and their cost. It needs neither Discord nor Roll20, but it uses the real Claude.
+
+## Listening in Discord
+
+Join a voice channel, then type `/join` in the server. Only the bot's owner can use the commands. `/leave` stops it, and so does leaving the channel or moving to another one. The bot is in the voice channel only while it listens.
+
+`bot/listener.py` is the only part that knows about Discord. It drops everyone's audio except the owner's as it arrives, and passes the rest on to speech-to-text.
+
+## Speech-to-text
+
+`transcribe_packets` in `bot/speech_to_text.py` takes raw audio from any source and gives sentences, so a phone app could replace Discord later.
+
+- **In:** a queue of `Packet` from `bot/clips.py`, with the audio of one person. Each packet holds about 20 ms of 16-bit signed little-endian mono PCM at 48 kHz, and the time it arrived. A source may stop sending during silence, or keep sending.
+- **Out:** a queue of `Sentence` from `bot/speech.py`, with the text and the time it was said. `bot/__main__.py` creates this queue.
+
+`bot/clips.py` cuts the audio at pauses of 0.6 seconds. Speech without a pause is cut after 6 seconds at most, at the quietest moment. `bot/transcriber.py` then turns each clip into text on the GPU.
+
+Audio is only held in memory, and is dropped once it has become text. The director prints each sentence it hears.
+
+On the RTX 3080, a clip of 1 to 10 seconds takes 0.15 to 0.3 seconds, so text is ready about a second after a pause.
 
 ## Day to day
 
