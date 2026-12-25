@@ -10,7 +10,7 @@
 - **Adding a mood:** make a jukebox playlist with a one-word, lowercase name other than `stop`, and add it to [`bot/commands.json`](../bot/commands.json) so the bot can pick it. The script needs no change.
 - **Replies:** it only whispers to the GM when there is no such playlist. Everything else goes to the Mod script console.
 - **Roll20's playlist functions:** `playJukeboxPlaylist` and `stopJukeboxPlaylist` have no effect in the current jukebox, so the script plays the tracks one at a time.
-- **Volumes:** a fade takes 3 seconds and changes the tracks' volume sliders, then puts them back.
+- **Volumes:** a fade starts after 1 second, takes 3 more, and changes the tracks' volume sliders, then puts them back.
 - **Playlists started by hand:** a command stops their music, but the jukebox keeps listing the playlist under "Now Playing", because scripts can't change that list.
 
 ## Install

@@ -9,8 +9,10 @@
   "use strict";
 
   const COMMAND = /^!(\S+) (\S+)$/;
-  const FADE_MS = 3000;
   const FADE_STEPS = 10;
+  const STEP_MS = 300;
+  // Roll20 only starts and stops sounds once the jukebox has had no changes for half a second.
+  const SETTLE_MS = 1000;
 
   // Kept in Roll20's saved state, so the music and any fade go on after the sandbox restarts.
   // "fades" maps a track's id to its normal volume and how many steps it is above silence.
@@ -36,23 +38,31 @@
     saved().fades[track.id] ??= { volume: track.get("volume"), step };
   }
 
-  // Moves every fading track one step: the current track up, all others down.
+  // Moves every fading track one step: the current track up, all others down to a stop.
   function stepFades() {
     const { fades, trackId } = saved();
-    for (const [id, fade] of Object.entries(fades)) {
-      const track = getObj("jukeboxtrack", id);
-      const isCurrent = id === trackId;
-      fade.step += isCurrent ? 1 : -1;
-      if (track && fade.step > 0 && fade.step < FADE_STEPS) {
-        track.set({ volume: Math.round((fade.volume * fade.step) / FADE_STEPS) });
-        continue;
-      }
-      // Stop before restoring the volume, so the old track isn't heard again.
-      if (!isCurrent) track?.set({ playing: false, softstop: false });
-      track?.set({ volume: fade.volume });
-      delete fades[id];
+    const target = (id) => (id === trackId ? FADE_STEPS : 0);
+    const moving = () => Object.entries(fades).filter(([id, { step }]) => step !== target(id));
+
+    if (!moving().length) {
+      restoreVolumes();
+      return;
     }
-    fadeTimer = Object.keys(fades).length ? setTimeout(stepFades, FADE_MS / FADE_STEPS) : null;
+    for (const [id, fade] of moving()) {
+      fade.step += Math.sign(target(id) - fade.step);
+      const track = getObj("jukeboxtrack", id);
+      track?.set({ volume: Math.round((fade.volume * fade.step) / FADE_STEPS) });
+      if (fade.step === 0) track?.set({ playing: false, softstop: false });
+    }
+    fadeTimer = setTimeout(stepFades, moving().length ? STEP_MS : SETTLE_MS);
+  }
+
+  // Only safe once the old music has really stopped, or it would be heard again.
+  function restoreVolumes() {
+    for (const [id, { volume }] of Object.entries(saved().fades)) {
+      getObj("jukeboxtrack", id)?.set({ volume });
+    }
+    saved().fades = {};
   }
 
   // Fades to the given track, or to silence without one.
@@ -65,7 +75,8 @@
       track.set({ playing: true, softstop: false, volume: 0 });
     }
     Object.assign(saved(), { playlistId, trackId: track?.id ?? null });
-    if (!fadeTimer) stepFades();
+    clearTimeout(fadeTimer);
+    fadeTimer = setTimeout(stepFades, SETTLE_MS);
   }
 
   function setMood(mood) {

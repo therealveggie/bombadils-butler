@@ -8,7 +8,9 @@ const vm = require("node:vm");
 
 const SCRIPT = readFileSync(join(__dirname, "butler.js"), "utf8");
 
+const SETTLE_MS = 1000;
 const FADE_MS = 3000;
+const MOOD_CHANGE_MS = SETTLE_MS + FADE_MS + SETTLE_MS;
 const COMMAND_LIST = JSON.parse(readFileSync(join(__dirname, "../bot/commands.json"), "utf8"));
 
 const PLAYLISTS = [
@@ -47,6 +49,7 @@ function startGame(state = {}) {
   vm.runInNewContext(SCRIPT, {
     state,
     setTimeout,
+    clearTimeout,
     log: (text) => logs.push(text),
     on: (event, handler) => (handlers[event] = handler),
     sendChat: (_from, text) => whispers.push(text),
@@ -70,7 +73,7 @@ function startGame(state = {}) {
       handlers["chat:message"]({ type, playerid, content }),
     say(content, sender) {
       this.start(content, sender);
-      wait(FADE_MS);
+      wait(MOOD_CHANGE_MS);
     },
     finish: (id) => {
       track(id).set({ softstop: true });
@@ -164,22 +167,25 @@ test("players and ordinary chat can't change the music", () => {
 test("the old music fades out while the new music fades in", () => {
   game.say("!mood combat");
   game.start("!mood tavern");
-  wait(FADE_MS / 2);
+  wait(SETTLE_MS + FADE_MS / 2);
   assert.deepEqual(game.playing(), ["drums", "lute"]);
   const [old, current] = game.volumes("drums", "lute");
   assert.ok(old > 0 && old < 30 && current > 0 && current < 30, `${old} and ${current}`);
 
   wait(FADE_MS / 2);
   assert.deepEqual(game.playing(), ["lute"]);
+  assert.deepEqual(game.volumes("drums", "lute"), [0, 30]);
+
+  wait(SETTLE_MS);
   assert.deepEqual(game.volumes("drums", "lute"), [30, 30]);
 });
 
 test("a mood change in the middle of a fade ends with one track at its own volume", () => {
   game.say("!mood combat");
   game.start("!mood tavern");
-  wait(FADE_MS / 2);
+  wait(SETTLE_MS + FADE_MS / 2);
   game.start("!mood combat");
-  wait(FADE_MS / 3);
+  wait(SETTLE_MS + FADE_MS / 3);
   game.say("!mood ambiance");
   assert.deepEqual(game.playing(), ["rain"]);
   assert.deepEqual(game.volumes("drums", "horns", "lute", "rain"), [30, 30, 30, 30]);
@@ -193,9 +199,11 @@ test("a fade that was cut off by a sandbox restart is finished", () => {
       fades: { lute: { volume: 40, step: 4 }, drums: { volume: 50, step: 6 } },
     },
   });
-  wait(FADE_MS);
+  wait(MOOD_CHANGE_MS);
   assert.deepEqual(game.volumes("lute", "drums"), [40, 50]);
   assert.equal(Object.keys(game.state.BombadilsButler.fades).length, 0);
+});
+
 test("the script handles the same commands as the bot's command list", () => {
   const listed = COMMAND_LIST.commands.map(({ name }) => name);
   assert.equal(game.logs[0], `Butler: ready for ${listed.join(", ")}`);
