@@ -2,7 +2,7 @@
 
 A D&D helper that listens to the game master in Discord and plays music in Roll20 to match the scene.
 
-Status: early. The bot can send commands to Roll20 and the Mod script switches the music, but the bot does not listen or pick music yet.
+Status: early. The bot can send commands to Roll20 and the Mod script switches the music. The bot picks commands from text, but it does not listen in Discord yet.
 
 ## Planned flow
 

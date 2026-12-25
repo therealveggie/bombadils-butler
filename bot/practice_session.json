@@ -1,0 +1,174 @@
+{
+  "scenes": [
+    {
+      "name": "Quiet road",
+      "expect": "mood ambiance",
+      "lines": [
+        {
+          "at": 0,
+          "says": "Okay everyone, welcome back."
+        },
+        {
+          "at": 8,
+          "says": "You've been on the road north for two days now."
+        },
+        {
+          "at": 16,
+          "says": "The rain has stopped, and the only sound is the river next to you."
+        }
+      ]
+    },
+    {
+      "name": "Arriving at the tavern",
+      "expect": "mood tavern",
+      "lines": [
+        {
+          "at": 120,
+          "says": "As it gets dark you see lights ahead."
+        },
+        {
+          "at": 128,
+          "says": "You push open the door of the inn, and it is packed."
+        },
+        {
+          "at": 135,
+          "says": "A bard is playing in the corner, and the innkeeper waves you over."
+        }
+      ]
+    },
+    {
+      "name": "Jokes that change nothing",
+      "expect": "mood tavern",
+      "lines": [
+        {
+          "at": 200,
+          "says": "No, you can't attack the bartender because the ale is warm."
+        },
+        {
+          "at": 210,
+          "says": "Remember that ambush last month, when the wizard fell in the well?"
+        },
+        {
+          "at": 225,
+          "says": "Sorry, I'm going to grab some pizza, back in a second."
+        }
+      ]
+    },
+    {
+      "name": "A fight starts",
+      "expect": "initiative",
+      "lines": [
+        {
+          "at": 330,
+          "says": "The door flies open and five bandits storm in with their blades out."
+        },
+        {
+          "at": 336,
+          "says": "Everybody roll initiative!"
+        },
+        {
+          "at": 345,
+          "says": "Okay, rolling initiative for the bandits too."
+        }
+      ]
+    },
+    {
+      "name": "The fight goes on",
+      "expect": "initiative",
+      "lines": [
+        {
+          "at": 400,
+          "says": "The first bandit swings at the paladin, does an eighteen hit?"
+        },
+        {
+          "at": 425,
+          "says": "Nice, that one drops to the floor. Four left."
+        },
+        {
+          "at": 470,
+          "says": "The next one jumps on the table and shoots at you."
+        },
+        {
+          "at": 500,
+          "says": "Hang on, let me look up how grappling works."
+        },
+        {
+          "at": 530,
+          "says": "Right, so he has disadvantage on that."
+        }
+      ]
+    },
+    {
+      "name": "The fight ends without a set phrase",
+      "expect": "mood tavern",
+      "lines": [
+        {
+          "at": 590,
+          "says": "Your hammer takes down their captain, and he doesn't get up."
+        },
+        {
+          "at": 600,
+          "says": "The last two drop their swords and run out into the night."
+        },
+        {
+          "at": 612,
+          "says": "Slowly people crawl out from under the tables, and the innkeeper pours you all a drink."
+        },
+        {
+          "at": 625,
+          "says": "He says it's on the house."
+        }
+      ]
+    },
+    {
+      "name": "A quiet camp",
+      "expect": "mood ambiance",
+      "lines": [
+        {
+          "at": 800,
+          "says": "The next morning you leave the inn and follow the river into the hills."
+        },
+        {
+          "at": 815,
+          "says": "In the evening you make camp under an old oak tree."
+        },
+        {
+          "at": 830,
+          "says": "It's a clear night. Who takes the first watch?"
+        }
+      ]
+    },
+    {
+      "name": "An unclear start of a fight",
+      "expect": "mood combat",
+      "lines": [
+        {
+          "at": 960,
+          "says": "You hear a twig snap behind you."
+        },
+        {
+          "at": 968,
+          "says": "It's an ambush! Goblins leap out from behind the trees and attack."
+        }
+      ]
+    },
+    {
+      "name": "The party gets away",
+      "expect": "mood ambiance",
+      "lines": [
+        {
+          "at": 1040,
+          "says": "The goblins keep firing arrows as you run."
+        },
+        {
+          "at": 1060,
+          "says": "You jump on your horses and ride until you can't hear them anymore."
+        },
+        {
+          "at": 1075,
+          "says": "You've lost them. The hills are silent again, and you slow down to a walk."
+        }
+      ]
+    }
+  ]
+}

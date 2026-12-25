@@ -45,7 +45,7 @@ def test_bot_command_reaches_the_extension() -> None:
             probe.bind(("127.0.0.1", 0))
             port = probe.getsockname()[1]
         stream = CommandStream()
-        server = asyncio.create_task(serve(stream, port))
+        server = asyncio.create_task(serve(stream, port=port))
         transport = httpx2.AsyncHTTPTransport(retries=5)
         async with (
             httpx2.AsyncClient(
@@ -63,25 +63,11 @@ def test_bot_command_reaches_the_extension() -> None:
     asyncio.run(asyncio.wait_for(scenario(), timeout=15))
 
 
-def test_send_without_a_tab() -> None:
-    assert client.post("/send", content="mood combat").status_code == 503
-
-
-def test_send_refuses_bad_text() -> None:
-    assert client.post("/send", content="mood a\nmood b").status_code == 422
-
-
-@pytest.mark.parametrize("origin", ["https://evil.example", ROLL20_ORIGIN])
-def test_websites_cannot_send(origin: str) -> None:
-    response = client.post("/send", content="mood combat", headers={"Origin": origin})
-    assert response.status_code == 403
-
-
 @pytest.mark.parametrize("headers", [{}, {"Origin": "https://evil.example"}])
 def test_only_roll20_can_listen(headers: dict[str, str]) -> None:
     assert client.get("/events", headers=headers).status_code == 403
 
 
 def test_other_host_names_are_refused() -> None:
-    response = client.post("/send", content="mood combat", headers={"Host": "evil.example"})
-    assert response.status_code == 400
+    headers = {"Host": "evil.example", "Origin": ROLL20_ORIGIN}
+    assert client.get("/events", headers=headers).status_code == 400

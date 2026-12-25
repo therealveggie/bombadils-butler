@@ -1,6 +1,6 @@
 # bot
 
-The Python bot. So far it only sends commands to Roll20. Listening in Discord and picking music come next.
+The Python bot. It picks Roll20 commands from what the game master says and sends them. Listening in Discord comes next; until then, type the speech with `curl`.
 
 ## Set up
 
@@ -15,15 +15,36 @@ The check tests FFmpeg, Opus and Pycord, then transcribes a short public-domain 
 
 ## Run
 
-`uv run python -m bot` starts the bot, and Ctrl+C stops it. The Chrome extension connects to it at `localhost:8765/events`, see [extension/README.md](../extension/README.md). To send a command by hand, run `curl -d "mood combat" localhost:8765/send`.
+`uv run python -m bot` starts the bot, and Ctrl+C stops it. The Chrome extension connects to it at `localhost:8765/events`, see [extension/README.md](../extension/README.md). While it runs, steer it from another terminal:
 
-Inside the bot, the parts that send commands get the `CommandStream` that `bot/__main__.py` creates:
+| Command | What it does |
+| --- | --- |
+| `curl -d "mood combat" localhost:8765/send` | Forces a command from the list, even during the cooldown or while paused |
+| `curl -X POST localhost:8765/pause` | Ignores all speech, so the music stays as it is |
+| `curl -X POST localhost:8765/resume` | Listens again |
+| `curl -d "You enter the inn." localhost:8765/hear` | Pretends that you said this, to try the director without Discord |
 
-```python
-tabs = stream.send(Command(text="mood combat"))
-```
+With no Roll20 tab connected, a command is dropped, not sent later.
 
-`send` returns how many Roll20 tabs got the command. With no tab connected it returns 0, and the command is dropped, not sent later. Call it from the bot's event loop, not from another thread.
+## Director
+
+`bot/director.py` reads `Sentence`s (`bot/speech.py`) from the queue that `bot/__main__.py` creates, and decides what to send:
+
+1. An instant phrase, such as "roll initiative", sends its command at once and breaks the cooldown. The same command isn't sent twice within one cooldown, so saying it again doesn't roll a second turn order.
+2. A trigger word makes it ask Claude Haiku 5.5, unless the word belongs to the last command sent. Haiku reads the last 90 seconds of speech and the command list, and answers with a command or no change.
+3. During a fight, trigger words don't count. Instead it asks Haiku once a minute whether the fight is over, if you said anything new.
+
+After a change, Haiku can't change anything for 30 seconds. Answers that aren't in the command list are dropped. If Claude can't be reached, the music stays as it is.
+
+The phrases are in [`commands.json`](commands.json). To change the times, set `DIRECTOR_COOLDOWN_SECONDS`, `DIRECTOR_FIGHT_CHECK_SECONDS` or `DIRECTOR_MEMORY_SECONDS` in `.env`.
+
+### Claude sign-in
+
+The bot uses the sign-in of the [`ant` command line tool](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart): run `ant auth login` once. Leave `ANTHROPIC_API_KEY` unset, because it would be used instead.
+
+### Practice run
+
+`uv run python -m bot.practice` plays the made-up session in [`practice_session.json`](practice_session.json) to the director without waiting, compares each scene with the expected command, and prints the number of Haiku calls and their cost. It needs neither Discord nor Roll20, but it uses the real Claude.
 
 ## Day to day
 

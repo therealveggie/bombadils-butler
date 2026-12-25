@@ -15,7 +15,7 @@ Takes a **type**: The type of mood to set.
 Plays the combat playlist.
 
 - **Use when:** A fight starts.
-- **Makes Haiku check:** "attack", "ambush"
+- **Makes Haiku check:** "attack", "attacks", "attacking", "ambush", "ambushed", "fight", "battle", "draw your weapons"
 - **Examples for Haiku:** "The goblins leap out from behind the trees."
 
 ### `mood tavern`
@@ -23,7 +23,7 @@ Plays the combat playlist.
 Plays the tavern playlist.
 
 - **Use when:** The party is in an inn or tavern.
-- **Makes Haiku check:** "tavern", "inn"
+- **Makes Haiku check:** "tavern", "inn", "innkeeper", "bartender", "barkeep"
 - **Examples for Haiku:** "You push open the door of the inn."
 
 ### `mood ambiance`
@@ -31,7 +31,7 @@ Plays the tavern playlist.
 Plays the ambiance playlist.
 
 - **Use when:** The scene is calm, or the party is exploring.
-- **Makes Haiku check:** "travel", "camp"
+- **Makes Haiku check:** "travel", "camp", "journey", "road", "forest", "leave the tavern", "leave the inn"
 - **Examples for Haiku:** "You follow the river north as the sun sets."
 
 ### `mood stop`

@@ -13,7 +13,7 @@
             "does": "Plays the combat playlist.",
             "use_when": "A fight starts.",
             "instant_phrases": [],
-            "trigger_words": ["attack", "ambush"],
+            "trigger_words": ["attack", "attacks", "attacking", "ambush", "ambushed", "fight", "battle", "draw your weapons"],
             "examples": ["The goblins leap out from behind the trees."]
           },
           {
@@ -21,7 +21,7 @@
             "does": "Plays the tavern playlist.",
             "use_when": "The party is in an inn or tavern.",
             "instant_phrases": [],
-            "trigger_words": ["tavern", "inn"],
+            "trigger_words": ["tavern", "inn", "innkeeper", "bartender", "barkeep"],
             "examples": ["You push open the door of the inn."]
           },
           {
@@ -29,7 +29,7 @@
             "does": "Plays the ambiance playlist.",
             "use_when": "The scene is calm, or the party is exploring.",
             "instant_phrases": [],
-            "trigger_words": ["travel", "camp"],
+            "trigger_words": ["travel", "camp", "journey", "road", "forest", "leave the tavern", "leave the inn"],
             "examples": ["You follow the river north as the sun sets."]
           },
           {
