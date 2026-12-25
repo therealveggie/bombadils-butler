@@ -19,9 +19,9 @@
           {
             "value": "tavern",
             "does": "Plays the tavern playlist.",
-            "use_when": "The party is in an inn or tavern.",
+            "use_when": "The party is in an inn, a tavern or a similar cosy place, such as a lodge.",
             "instant_phrases": [],
-            "trigger_words": ["tavern", "inn", "innkeeper", "bartender", "barkeep"],
+            "trigger_words": ["tavern", "inn", "innkeeper", "bartender", "barkeep", "lodge", "enter", "arrive", "return"],
             "examples": ["You push open the door of the inn."]
           },
           {
@@ -29,8 +29,8 @@
             "does": "Plays the ambiance playlist.",
             "use_when": "The scene is calm, or the party is exploring.",
             "instant_phrases": [],
-            "trigger_words": ["travel", "camp", "journey", "road", "forest", "leave the tavern", "leave the inn"],
-            "examples": ["You follow the river north as the sun sets."]
+            "trigger_words": ["travel", "camp", "journey", "road", "forest", "leave the tavern", "leave the inn", "enter", "arrive", "return", "outside", "plains", "wrap up", "combat is over", "combat's over", "fight is over"],
+            "examples": ["You follow the river north as the sun sets.", "And we return to the plains."]
           },
           {
             "value": "stop",

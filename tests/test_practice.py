@@ -7,9 +7,13 @@ from bot.practice import load_session, play
 
 
 class ScriptedHaiku:
-    """Answers from words in the last minute of speech, the way Haiku should."""
+    """Answers once to each line that changes the scene, the way Haiku should."""
 
     ANSWERS = (
+        ("plains of Kaer Morhen", "mood ambiance"),
+        ("enter a lodge", "mood tavern"),
+        ("wrap up this combat", "mood ambiance"),
+        ("enter a tavern", "mood tavern"),
         ("slow down to a walk", "mood ambiance"),
         ("ambush! Goblins", "mood combat"),
         ("make camp", "mood ambiance"),
@@ -19,9 +23,16 @@ class ScriptedHaiku:
         ("road north", "mood ambiance"),
     )
 
+    def __init__(self) -> None:
+        self.answered: set[str] = set()
+
     async def choose(self, situation: Situation) -> list[str]:
         speech = " ".join(sentence.text for sentence in situation.speech)
-        return [command for words, command in self.ANSWERS if words in speech][:1]
+        for words, command in self.ANSWERS:
+            if words in speech and words not in self.answered:
+                self.answered.add(words)
+                return [command]
+        return []
 
 
 def test_every_scene_can_be_played_right() -> None:

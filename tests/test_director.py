@@ -32,7 +32,7 @@ MORE_COMMANDS = CommandList(
     )
 )
 Answer = str | tuple[str, ...] | None
-SETTINGS = DirectorSettings(cooldown_seconds=30, fight_check_seconds=60, memory_seconds=90)
+SETTINGS = DirectorSettings(cooldown_seconds=30, check_seconds=15, memory_seconds=90)
 
 
 def at(seconds: float) -> datetime:
@@ -118,17 +118,21 @@ def test_trigger_word_asks_haiku_at_once() -> None:
     assert table.director.next_check() is None
 
 
-def test_other_speech_costs_nothing() -> None:
-    table = Table()
-    table.say(0, "Pass me the crisps.")
+def test_other_speech_is_checked_a_little_later() -> None:
+    table = Table("mood tavern")
+    table.say(0, "You step into a warm room.")
+    table.say(10, "A bard is singing.")
+    assert table.director.next_check() == at(15)
+    table.check()
+    assert table.sent == ["mood tavern"]
     assert table.director.next_check() is None
 
 
-def test_trigger_for_the_current_mood_is_ignored() -> None:
+def test_trigger_for_the_current_mood_is_not_urgent() -> None:
     table = Table()
     table.director.force("mood tavern", at(0))
     table.say(40, "The inn is still busy.")
-    assert table.director.next_check() is None
+    assert table.director.next_check() == at(55)
 
 
 def test_trigger_during_the_cooldown_waits_for_its_end() -> None:
@@ -140,16 +144,25 @@ def test_trigger_during_the_cooldown_waits_for_its_end() -> None:
     assert table.sent == ["mood tavern"]
 
 
-def test_fight_is_checked_every_minute_when_there_is_new_speech() -> None:
+def test_fight_can_end_without_a_trigger_word() -> None:
     table = Table(None, "mood ambiance")
     table.say(0, "Roll initiative!")
+    table.say(40, "Another attack, that hits.")
+    assert table.director.next_check() == at(30)
     table.check()
-    assert table.haiku.asked[0].now == at(60)
     assert table.director.next_check() is None  # Nothing new was said.
 
-    table.say(70, "Another attack, that hits.")
-    table.say(80, "The last goblin falls.")
-    assert table.director.next_check() == at(120)
+    table.say(50, "The last goblin falls.")
+    assert table.director.next_check() == at(65)
+    table.check()
+    assert table.sent == ["initiative", "mood ambiance"]
+
+
+def test_leaving_a_fight_is_checked_at_once() -> None:
+    table = Table("mood ambiance")
+    table.director.force("initiative", at(0))
+    table.say(40, "As you wrap up this combat, it's time to return to the outside world.")
+    assert table.director.next_check() == at(40)
     table.check()
     assert table.sent == ["initiative", "mood ambiance"]
 
@@ -292,14 +305,14 @@ def test_other_commands_do_not_wait_for_the_music() -> None:
     assert table.sent == ["mood ambiance", "map Bree", "mood tavern"]
 
 
-def test_other_commands_do_not_end_the_fight_checks() -> None:
+def test_other_commands_do_not_end_the_fight() -> None:
     table = Table("party", "mood ambiance", commands=MORE_COMMANDS)
     table.say(0, "Roll initiative!")
     table.say(10, "Let me get the party on there.")
     assert table.director.next_check() == at(10)
     table.check()
     table.say(20, "The last goblin falls.")
-    assert table.director.next_check() == at(60)
+    assert table.director.next_check() == at(30)
     table.check()
     assert table.sent == ["initiative", "party", "mood ambiance"]
 

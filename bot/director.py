@@ -1,10 +1,10 @@
 """Decides which Roll20 command fits what the game master says, and sends it.
 
-Clear phrases send their command at once. A trigger word, or time passing during a fight, only
-makes the director ask Claude Haiku.
+Clear phrases send their command at once. Claude Haiku reads everything else: right away after a
+trigger word, and within a few seconds without one.
 
-Any command in the list works. Only the music gets extra care: a cooldown, so that it doesn't
-flip back and forth, and a regular check whether a fight is over.
+Any command in the list works. Only the music gets a cooldown, so that it doesn't flip back and
+forth.
 """
 
 import asyncio
@@ -43,7 +43,7 @@ class DirectorSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="DIRECTOR_", env_file=".env", extra="ignore")
 
     cooldown_seconds: float = Field(30, ge=0, description="How long the music stays put")
-    fight_check_seconds: float = Field(60, gt=0, description="How often to check on a fight")
+    check_seconds: float = Field(10, gt=0, description="How long speech may wait for Haiku")
     memory_seconds: float = Field(90, gt=0, description="How much speech Haiku gets to read")
 
 
@@ -69,15 +69,15 @@ class Director:
         self._send_to_roll20 = send
         self._chooser = chooser
         self._cooldown = timedelta(seconds=settings.cooldown_seconds)
-        self._fight_check_interval = timedelta(seconds=settings.fight_check_seconds)
+        self._longest_wait = timedelta(seconds=settings.check_seconds)
         self._memory = timedelta(seconds=settings.memory_seconds)
 
         self._speech: list[Sentence] = []
         self._sent: list[SentCommand] = []
         self._music: str | None = None
         self._music_changed_at: datetime | None = None
-        self._music_checked_at: datetime | None = None
-        self._has_new_speech = False  # Since the last time the music was checked.
+        # When the oldest speech was said that no music check has covered yet.
+        self._unchecked_since: datetime | None = None
         self._mood_hinted_at: datetime | None = None
         self._action_hinted_at: datetime | None = None
         self._paused = False
@@ -115,7 +115,7 @@ class Director:
         """Ignore all speech until resume()."""
         self._paused = True
         self._speech.clear()
-        self._has_new_speech = False
+        self._unchecked_since = None
         self._mood_hinted_at = None
         self._action_hinted_at = None
 
@@ -131,8 +131,7 @@ class Director:
         """Ask Haiku what fits now, and send its picks."""
         self._action_hinted_at = None
         if not self._is_music_cooling_down(now):
-            self._music_checked_at = now
-            self._has_new_speech = False
+            self._unchecked_since = None
             self._mood_hinted_at = None
         music_changed_at = self._music_changed_at
         self._sent = [sent for sent in self._sent if now - sent.sent_at <= self._memory]
@@ -186,32 +185,25 @@ class Director:
 
     def _remember(self, sentence: Sentence) -> None:
         self._speech = [*self._recent_speech(sentence.spoken_at), sentence]
-        self._has_new_speech = True
+        self._unchecked_since = self._unchecked_since or sentence.spoken_at
 
     def _recent_speech(self, now: datetime) -> list[Sentence]:
         return [said for said in self._speech if now - said.spoken_at <= self._memory]
 
     def _take_hints(self, commands: set[str], now: datetime) -> None:
-        for command in commands - {self._music}:
+        # Every "attack" in a fight would otherwise be a call to Claude.
+        known = {self._music, "mood combat"} if self._music in FIGHT_MUSIC else {self._music}
+        for command in commands - known:
             if _is_mood(command):
                 self._mood_hinted_at = self._mood_hinted_at or now
             else:
                 self._action_hinted_at = self._action_hinted_at or now
 
     def _next_music_check(self) -> datetime | None:
-        changed_at = self._music_changed_at
-        if changed_at is None:
-            return self._mood_hinted_at
-        if self._music in FIGHT_MUSIC:
-            # Hints don't count here, or every "attack" in a fight would be a call to Claude.
-            if not self._has_new_speech:
-                return None
-            due = max(changed_at, self._music_checked_at or changed_at) + self._fight_check_interval
-        elif self._mood_hinted_at is not None:
-            due = self._mood_hinted_at
-        else:
+        if self._unchecked_since is None:
             return None
-        return max(due, changed_at + self._cooldown)
+        due = self._mood_hinted_at or self._unchecked_since + self._longest_wait
+        return max(due, self._music_changed_at + self._cooldown) if self._music_changed_at else due
 
     def _is_music_cooling_down(self, now: datetime) -> bool:
         return self._music_changed_at is not None and now < self._music_changed_at + self._cooldown

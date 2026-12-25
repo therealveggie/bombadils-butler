@@ -26,9 +26,15 @@ was already sent for the same words, music that still fits, and anything you are
 Jokes, rules talk, memories, plans, and places or fights that are only mentioned don't change \
 the scene.
 
-During a fight, check whether it is over: the enemies are dead, fled or surrendered, or the party \
-got away. If it is over, pick the mood that fits where the party is now. A pause, a joke or one \
-dead enemy doesn't end a fight.
+While combat music plays, check whether the fight is over. It is over when the enemies are dead, \
+fled or surrendered, when the party got away, when the game master wraps the fight up, or when \
+they move the party on to another place or scene, even if they never say how the fight ended. \
+"As you wrap up this combat" and "and we return to the plains" both end it. Then pick the mood \
+that fits where the party is now, without waiting for the game master to name any music.
+
+A pause, a joke, a rules question or one dead enemy doesn't end a fight. Neither does a place \
+that is only part of it, such as someone who runs for the inn door, or enemies who come in from \
+the forest.
 
 Write a command exactly as it is listed. Only replace a part in <angle brackets>, with the name \
 that the game master used.

@@ -22,8 +22,8 @@ Plays the combat playlist.
 
 Plays the tavern playlist.
 
-- **Use when:** The party is in an inn or tavern.
-- **Makes Haiku check:** "tavern", "inn", "innkeeper", "bartender", "barkeep"
+- **Use when:** The party is in an inn, a tavern or a similar cosy place, such as a lodge.
+- **Makes Haiku check:** "tavern", "inn", "innkeeper", "bartender", "barkeep", "lodge", "enter", "arrive", "return"
 - **Examples for Haiku:** "You push open the door of the inn."
 
 ### `mood ambiance`
@@ -31,8 +31,8 @@ Plays the tavern playlist.
 Plays the ambiance playlist.
 
 - **Use when:** The scene is calm, or the party is exploring.
-- **Makes Haiku check:** "travel", "camp", "journey", "road", "forest", "leave the tavern", "leave the inn"
-- **Examples for Haiku:** "You follow the river north as the sun sets."
+- **Makes Haiku check:** "travel", "camp", "journey", "road", "forest", "leave the tavern", "leave the inn", "enter", "arrive", "return", "outside", "plains", "wrap up", "combat is over", "combat's over", "fight is over"
+- **Examples for Haiku:** "You follow the river north as the sun sets.", "And we return to the plains."
 
 ### `mood stop`
 

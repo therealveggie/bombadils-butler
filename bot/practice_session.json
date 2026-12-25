@@ -169,6 +169,110 @@
           "says": "You've lost them. The hills are silent again, and you slow down to a walk."
         }
       ]
+    },
+    {
+      "name": "GV's test: entering a tavern",
+      "expect": "mood tavern",
+      "lines": [
+        {
+          "at": 1200,
+          "says": "And so we enter a tavern."
+        }
+      ]
+    },
+    {
+      "name": "GV's test: a fight starts",
+      "expect": "initiative",
+      "lines": [
+        {
+          "at": 1260,
+          "says": "Great. A fight starts. And now it's time for us to roll initiative."
+        }
+      ]
+    },
+    {
+      "name": "Places that are part of the fight",
+      "expect": "initiative",
+      "lines": [
+        {
+          "at": 1295,
+          "says": "The bandit dives behind the bar of the tavern."
+        },
+        {
+          "at": 1312,
+          "says": "Two more of them come running in from the road outside."
+        },
+        {
+          "at": 1330,
+          "says": "He wants to get out of the inn, but you're standing in the door."
+        },
+        {
+          "at": 1345,
+          "says": "Your arrow flies past him, out into the forest."
+        }
+      ]
+    },
+    {
+      "name": "GV's test: wrapping up the combat",
+      "expect": "mood ambiance",
+      "lines": [
+        {
+          "at": 1400,
+          "says": "Great. And as you wrap up this combat, it's time to return um to the outside world."
+        }
+      ]
+    },
+    {
+      "name": "GV's test: a lodge",
+      "expect": "mood tavern",
+      "lines": [
+        {
+          "at": 1480,
+          "says": "Okay, we enter a lodge."
+        }
+      ]
+    },
+    {
+      "name": "Another fight",
+      "expect": "initiative",
+      "lines": [
+        {
+          "at": 1560,
+          "says": "Wolves burst through the window. Roll initiative!"
+        },
+        {
+          "at": 1600,
+          "says": "The wolf bites at your leg, that's a seventeen."
+        }
+      ]
+    },
+    {
+      "name": "GV's test: moving on without an ending",
+      "expect": "mood ambiance",
+      "lines": [
+        {
+          "at": 1660,
+          "says": "And we return to the plains of Kaer Morhen."
+        }
+      ]
+    },
+    {
+      "name": "Table talk",
+      "expect": "mood ambiance",
+      "lines": [
+        {
+          "at": 1760,
+          "says": "Did you know there's a new tavern on Main Street? We should go there after the game."
+        },
+        {
+          "at": 1790,
+          "says": "Wait, how much damage does a longsword do again?"
+        },
+        {
+          "at": 1820,
+          "says": "Last week's fight was so much harder than this."
+        }
+      ]
     }
   ]
 }
