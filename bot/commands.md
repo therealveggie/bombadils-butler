@@ -45,7 +45,7 @@ Stops the music.
 
 ## `initiative`
 
-Starts the combat music and rolls a new turn order for the tokens on the players' map.
+Starts the combat music and a new turn order, and rolls for the non-player characters.
 
 - **Use when:** The game master asks for initiative.
 - **Sent at once on:** "roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"
@@ -64,9 +64,9 @@ Closes the turn order and goes back to the music from before the fight.
 
 Moves all the players to another map.
 
-- **Use when:** The game master asks to change the map or to bring everyone to one.
-- **Makes Haiku check:** "map"
-- **Examples for Haiku:** "Let's switch to the map of the old mine.", "Let me move you all to the Bree map."
+- **Use when:** The game master clearly asks to change the map or move the players to it. A new place in the story alone is not enough.
+- **Makes Haiku check:** "map", "move everyone", "bring everyone", "take everyone"
+- **Examples for Haiku:** "Let's switch to the Rivendell map.", "Okay, moving everyone over to the old mine."
 
 Takes a **name**: The name of the map in Roll20. Capitals don't matter.
 
@@ -74,6 +74,6 @@ Takes a **name**: The name of the map in Roll20. Capitals don't matter.
 
 Puts every player's token on the map that the players see.
 
-- **Use when:** The game master asks for the party or the players' tokens on the map.
-- **Makes Haiku check:** "on the map", "on this map", "tokens"
-- **Examples for Haiku:** "Let me put the party on the map.", "Can we get everyone's tokens in here?"
+- **Use when:** The game master clearly asks to put the party or their tokens on the map.
+- **Makes Haiku check:** "tokens", "party on the map", "everyone on the map", "bring in the party"
+- **Examples for Haiku:** "Let me put the party on the map.", "Can we get everybody's tokens in here?"

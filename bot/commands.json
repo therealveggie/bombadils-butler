@@ -45,7 +45,7 @@
     },
     {
       "name": "initiative",
-      "does": "Starts the combat music and rolls a new turn order for the tokens on the players' map.",
+      "does": "Starts the combat music and a new turn order, and rolls for the non-player characters.",
       "use_when": "The game master asks for initiative.",
       "instant_phrases": ["roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"],
       "trigger_words": ["initiative"],
@@ -61,20 +61,20 @@
     {
       "name": "map",
       "does": "Moves all the players to another map.",
-      "use_when": "The game master asks to change the map or to bring everyone to one.",
+      "use_when": "The game master clearly asks to change the map or move the players to it. A new place in the story alone is not enough.",
       "parameter": {
         "name": "name",
         "does": "The name of the map in Roll20. Capitals don't matter."
       },
-      "trigger_words": ["map"],
-      "examples": ["Let's switch to the map of the old mine.", "Let me move you all to the Bree map."]
+      "trigger_words": ["map", "move everyone", "bring everyone", "take everyone"],
+      "examples": ["Let's switch to the Rivendell map.", "Okay, moving everyone over to the old mine."]
     },
     {
       "name": "party",
       "does": "Puts every player's token on the map that the players see.",
-      "use_when": "The game master asks for the party or the players' tokens on the map.",
-      "trigger_words": ["on the map", "on this map", "tokens"],
-      "examples": ["Let me put the party on the map.", "Can we get everyone's tokens in here?"]
+      "use_when": "The game master clearly asks to put the party or their tokens on the map.",
+      "trigger_words": ["tokens", "party on the map", "everyone on the map", "bring in the party"],
+      "examples": ["Let me put the party on the map.", "Can we get everybody's tokens in here?"]
     }
   ]
 }

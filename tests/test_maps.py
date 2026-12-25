@@ -26,11 +26,11 @@ def bot() -> Bot:
 
 
 def test_takes_in_the_map_names(bot: Bot) -> None:
-    assert bot.report(json.dumps(["Bree", " Old Mine "])) == 204
+    assert bot.report(json.dumps(["Bree", " Old Mine ", "", None])) == 204
     assert bot.maps == ("Bree", "Old Mine")
 
 
-@pytest.mark.parametrize("body", ["", "Bree", '"Bree"', "[1]", '[""]'])
+@pytest.mark.parametrize("body", ["", "Bree", '"Bree"', "[1]"])
 def test_anything_else_is_refused(bot: Bot, body: str) -> None:
     assert bot.report(body) == 422
     assert bot.maps is None

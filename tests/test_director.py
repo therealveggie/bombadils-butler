@@ -14,7 +14,8 @@ COMMANDS = load_commands()
 # With an instant phrase and a trigger word that the real list doesn't have.
 MORE_COMMANDS = CommandList(
     commands=(
-        *(command for command in COMMANDS.commands if command.name not in {"map", "party"}),
+        # Stand-ins for the real map and party, so these tests keep their own phrases.
+        *(command for command in COMMANDS.commands if command.name not in ("map", "party")),
         ListedCommand(
             name="party",
             does="Puts the party on the map.",

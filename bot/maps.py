@@ -4,22 +4,21 @@ from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import Field, StringConstraints, TypeAdapter, ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from bot.bridge import require_roll20
 
-MapName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=190)]
-MAP_NAMES: TypeAdapter[tuple[str, ...]] = TypeAdapter(
-    Annotated[tuple[MapName, ...], Field(max_length=500)]
-)
+# A new map in Roll20 has no name yet.
+MAP_NAMES: TypeAdapter[tuple[str | None, ...]] = TypeAdapter(tuple[str | None, ...])
 
 
 async def read_names(request: Request) -> tuple[str, ...]:
     # Not a normal JSON body, because browsers would ask for permission before sending one.
     try:
-        return MAP_NAMES.validate_json(await request.body())
+        names = MAP_NAMES.validate_json(await request.body())
     except ValidationError as error:
         raise HTTPException(422, "Send a JSON list of map names") from error
+    return tuple(name.strip() for name in names if name and name.strip())
 
 
 def create_maps_route(on_maps: Callable[[tuple[str, ...]], None]) -> APIRouter:

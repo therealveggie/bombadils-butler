@@ -1,7 +1,10 @@
 // The main file: receives chat commands from the GM and hands each one to its own file.
 
+import { endCombat, watchTurnOrder } from "./end-combat.ts";
 import { initiative } from "./initiative.ts";
+import { map } from "./map.ts";
 import { mood, resumeMusic } from "./mood.ts";
+import { party } from "./party.ts";
 
 /** Gets the text after the command's name, such as "boss fight", and decides what to accept. */
 type Command = (text: string) => void | Promise<void>;
@@ -10,12 +13,16 @@ type Command = (text: string) => void | Promise<void>;
 const COMMANDS = new Map<string, Command>([
   ["mood", mood],
   ["initiative", initiative],
+  ["end-combat", endCombat],
+  ["map", map],
+  ["party", party],
 ]);
 
 const COMMAND = /^!(\S+)\s*(.*)$/;
 
 on("ready", () => {
   resumeMusic();
+  watchTurnOrder();
   on("chat:message", ({ type, playerid, content }) => {
     if (type !== "api" || !playerIsGM(playerid)) return;
     const [, name = "", text = ""] = COMMAND.exec(content.trim()) ?? [];
