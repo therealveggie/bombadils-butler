@@ -280,6 +280,101 @@
       ]
     },
     {
+      "name": "GV's second test, as fast as GV went",
+      "scenes": [
+        {
+          "name": "Entering the bazaar",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 0,
+              "says": "Alright, so now we enter the Bombadil's Bazaar."
+            }
+          ]
+        },
+        {
+          "name": "On to a tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 11,
+              "says": "and from there we enter a tavern."
+            }
+          ]
+        },
+        {
+          "name": "A fight",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 21,
+              "says": "Roll initiative."
+            }
+          ]
+        },
+        {
+          "name": "Its end",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 35,
+              "says": "And that was the last of them."
+            }
+          ]
+        },
+        {
+          "name": "Leaving for the woods",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 43,
+              "says": "And so now we leave the tavern, returning to the woods of Kaer Morhen."
+            }
+          ]
+        },
+        {
+          "name": "A misheard phrase",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 53,
+              "says": "ruble initiative."
+            }
+          ]
+        },
+        {
+          "name": "The second fight ends",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 75,
+              "says": "Great. And now that was the last of them."
+            }
+          ]
+        },
+        {
+          "name": "Back to the tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 85,
+              "says": "After a long day's work, you return to the tavern."
+            }
+          ]
+        },
+        {
+          "name": "Silence",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 93,
+              "says": "Stop the music."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "A long fight in a tavern ends",
       "scenes": [
         {
@@ -781,6 +876,35 @@
             {
               "at": 230,
               "says": "That was the last wolf. You go on until you find the old mine, and you climb down into the dark."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Initiative is only mentioned",
+      "scenes": [
+        {
+          "name": "On the road",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You've been walking along the old trade road all morning."
+            }
+          ]
+        },
+        {
+          "name": "A rules question",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 20,
+              "says": "What's your initiative bonus again?"
+            },
+            {
+              "at": 26,
+              "says": "Right, the feat gives you five more on initiative."
             }
           ]
         }

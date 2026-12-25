@@ -42,8 +42,9 @@ class DirectorSettings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="DIRECTOR_", env_file=".env", extra="ignore")
 
-    cooldown_seconds: float = Field(30, ge=0, description="How long the music stays put")
-    check_seconds: float = Field(10, gt=0, description="How long speech may wait for Haiku")
+    cooldown_seconds: float = Field(5, ge=0, description="How long the music stays put")
+    repeat_seconds: float = Field(30, ge=0, description="How long a repeated phrase is ignored")
+    check_seconds: float = Field(3, gt=0, description="How long speech may wait for Haiku")
     memory_seconds: float = Field(90, gt=0, description="How much speech Haiku gets to read")
 
 
@@ -69,6 +70,7 @@ class Director:
         self._send_to_roll20 = send
         self._chooser = chooser
         self._cooldown = timedelta(seconds=settings.cooldown_seconds)
+        self._repeat_window = timedelta(seconds=settings.repeat_seconds)
         self._longest_wait = timedelta(seconds=settings.check_seconds)
         self._memory = timedelta(seconds=settings.memory_seconds)
 
@@ -222,7 +224,7 @@ class Director:
         if _sets_music(command) and command != self._music:
             return False
         return any(
-            sent.text == command and now - sent.sent_at < self._cooldown for sent in self._sent
+            sent.text == command and now - sent.sent_at < self._repeat_window for sent in self._sent
         )
 
     def _fits(self, command: str, now: datetime) -> bool:

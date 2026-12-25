@@ -32,7 +32,9 @@ MORE_COMMANDS = CommandList(
     )
 )
 Picks = str | tuple[str, ...] | None
-SETTINGS = DirectorSettings(cooldown_seconds=30, check_seconds=15, memory_seconds=90)
+SETTINGS = DirectorSettings(
+    cooldown_seconds=30, repeat_seconds=30, check_seconds=15, memory_seconds=90
+)
 
 
 def at(seconds: float) -> datetime:
@@ -96,7 +98,7 @@ def test_clear_phrase_breaks_the_cooldown() -> None:
     assert table.sent == ["mood tavern", "initiative"]
 
 
-def test_repeated_clear_phrase_rolls_once_per_cooldown() -> None:
+def test_repeated_clear_phrase_rolls_once_per_repeat_window() -> None:
     table = Table()
     table.say(0, "Roll initiative!")
     table.say(10, "Rolling initiative for the goblins.")
