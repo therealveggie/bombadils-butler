@@ -16,6 +16,7 @@ dependencies = [
     "nvidia-cublas-cu12>=12.9,<13",
     "nvidia-cudnn-cu12>=9,<10",
     "pydantic-settings>=2.12,<3",
+    "anthropic>=2.20,<3",
 ]
 
 [dependency-groups]

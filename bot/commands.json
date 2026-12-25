@@ -13,15 +13,15 @@
             "does": "Plays the combat playlist.",
             "use_when": "A fight starts.",
             "instant_phrases": [],
-            "trigger_words": ["attack", "ambush"],
+            "trigger_words": ["attack", "attacks", "attacking", "ambush", "ambushed", "fight", "battle", "draw your weapons"],
             "examples": ["The goblins leap out from behind the trees."]
           },
           {
             "value": "tavern",
             "does": "Plays the tavern playlist.",
-            "use_when": "The party is in an inn or tavern.",
+            "use_when": "The party is in an inn, a tavern or a similar cosy place, such as a lodge.",
             "instant_phrases": [],
-            "trigger_words": ["tavern", "inn"],
+            "trigger_words": ["tavern", "inn", "innkeeper", "bartender", "barkeep", "lodge", "enter", "arrive", "return"],
             "examples": ["You push open the door of the inn."]
           },
           {
@@ -29,8 +29,8 @@
             "does": "Plays the ambiance playlist.",
             "use_when": "The scene is calm, or the party is exploring.",
             "instant_phrases": [],
-            "trigger_words": ["travel", "camp"],
-            "examples": ["You follow the river north as the sun sets."]
+            "trigger_words": ["travel", "camp", "journey", "road", "forest", "leave", "enter", "arrive", "return", "outside", "plains", "wrap up", "combat is over", "combat's over", "fight is over"],
+            "examples": ["You follow the river north as the sun sets.", "And we return to the plains."]
           },
           {
             "value": "stop",
@@ -47,7 +47,7 @@
       "name": "initiative",
       "does": "Starts the combat music and rolls a new turn order for the tokens on the players' map.",
       "use_when": "The game master asks for initiative.",
-      "instant_phrases": ["roll initiative", "rolling initiative"],
+      "instant_phrases": ["roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"],
       "trigger_words": ["initiative"],
       "examples": ["Alright, that's a fight, let's get initiative from everyone."]
     }

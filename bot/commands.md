@@ -15,15 +15,15 @@ Takes a **type**: The type of mood to set.
 Plays the combat playlist.
 
 - **Use when:** A fight starts.
-- **Makes Haiku check:** "attack", "ambush"
+- **Makes Haiku check:** "attack", "attacks", "attacking", "ambush", "ambushed", "fight", "battle", "draw your weapons"
 - **Examples for Haiku:** "The goblins leap out from behind the trees."
 
 ### `mood tavern`
 
 Plays the tavern playlist.
 
-- **Use when:** The party is in an inn or tavern.
-- **Makes Haiku check:** "tavern", "inn"
+- **Use when:** The party is in an inn, a tavern or a similar cosy place, such as a lodge.
+- **Makes Haiku check:** "tavern", "inn", "innkeeper", "bartender", "barkeep", "lodge", "enter", "arrive", "return"
 - **Examples for Haiku:** "You push open the door of the inn."
 
 ### `mood ambiance`
@@ -31,8 +31,8 @@ Plays the tavern playlist.
 Plays the ambiance playlist.
 
 - **Use when:** The scene is calm, or the party is exploring.
-- **Makes Haiku check:** "travel", "camp"
-- **Examples for Haiku:** "You follow the river north as the sun sets."
+- **Makes Haiku check:** "travel", "camp", "journey", "road", "forest", "leave", "enter", "arrive", "return", "outside", "plains", "wrap up", "combat is over", "combat's over", "fight is over"
+- **Examples for Haiku:** "You follow the river north as the sun sets.", "And we return to the plains."
 
 ### `mood stop`
 
@@ -47,6 +47,6 @@ Stops the music.
 Starts the combat music and rolls a new turn order for the tokens on the players' map.
 
 - **Use when:** The game master asks for initiative.
-- **Sent at once on:** "roll initiative", "rolling initiative"
+- **Sent at once on:** "roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"
 - **Makes Haiku check:** "initiative"
 - **Examples for Haiku:** "Alright, that's a fight, let's get initiative from everyone."

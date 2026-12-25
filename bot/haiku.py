@@ -1,0 +1,172 @@
+"""Asks Claude Haiku which command fits what the game master said."""
+
+import logging
+from datetime import datetime
+
+import anthropic
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from bot.commands import CommandList
+from bot.speech import Sentence
+
+MODEL = "claude-haiku-5-5"
+# US dollars per million tokens, for prompts up to 100,000 tokens (December 2026).
+INPUT_PRICE = 0.10
+OUTPUT_PRICE = 0.50
+
+INSTRUCTIONS = """\
+You run the game table for a Dungeons & Dragons game: the background music, the turn order and \
+whatever else the commands below do. You get what the game master said in the last minute or so, \
+transcribed from speech, so expect a few wrong words and sentences cut in two. Decide which of \
+the commands should be sent now.
+
+First write down the setting: where the party is now and what is going on, in a few words, such \
+as "common room of an inn, quiet evening" or "bandit ambush on the forest road". You get your \
+last answer back each time, because you only see recent speech. Copy it if nothing changed. During \
+a fight, keep the place in it, because the party is usually still there when the fight ends.
+
+Then compare the old and the new setting, and answer with the commands in the order to send them. \
+Most of the time that is none. Pick one only when the scene at the table has really changed, or \
+the game master asks for it. Leave out what was already sent for the same words, music \
+that still fits, and anything you are not sure about. Jokes, rules talk, memories, plans, and \
+places or fights that are only mentioned don't change the scene.
+
+While no music has been set yet, a hint of where the party is is enough to pick a mood, even if \
+the words are garbled: "a wind or a forest" is a forest.
+
+Leaving a place does change the scene, even if the game master doesn't say where the party goes. \
+After "so you head out of the shop", they are outside and on their way, so the music of the \
+place they left no longer fits. Pick the calm mood until you know more.
+
+Also say whether a fight is going on. It is on from the first attack or the call for initiative. \
+It is over when all enemies are dead, fled or surrendered, the party got away, the game master \
+wraps it up, or the party is at another place or scene. The game master often ends it in a few \
+words and never described the enemies: "that was the last of them", "as you wrap up this combat" \
+and "and we return to the plains" all end it.
+
+A kill alone never ends a fight, even if you only heard about one enemy, because there may be \
+more. "That kills it" and "he goes down" only mean one enemy less, until the game master makes \
+clear that it was the last one. When in doubt, the fight goes on. A break, a joke or a rules \
+question doesn't end a fight either. Neither does a place that is only part of it, such as \
+someone who runs for the inn door, or enemies who come in from the forest.
+
+When a fight is over, change the music at once, without waiting for the game master to name any. \
+If the party is still where the fight started, go back to the music from before the fight. If \
+they are somewhere else now, pick the mood that fits the new place.
+
+Write a command exactly as it is listed. Only replace a part in <angle brackets>, with the name \
+that the game master used.
+
+Commands:
+"""
+
+log = logging.getLogger(__name__)
+
+
+class SentCommand(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    text: str
+    sent_at: datetime
+
+
+class Situation(BaseModel):
+    """What Haiku needs to know to decide."""
+
+    model_config = ConfigDict(frozen=True)
+
+    now: datetime
+    setting: str | None = Field(description="Haiku's last note on where the party is")
+    music: str | None = Field(description="The command that set the current music")
+    music_before_fight: str | None = Field(None, description="Known only while a fight is on")
+    sent: tuple[SentCommand, ...] = Field((), description="What was sent lately, oldest first")
+    speech: tuple[Sentence, ...]
+
+
+class Answer(BaseModel):
+    setting: str = Field(description="Where the party is now and what is going on, in a few words")
+    fighting: bool = Field(description="Whether a fight is going on now")
+    commands: list[str] = Field(description="Complete commands to send now, or an empty list")
+
+
+class Usage(BaseModel):
+    """What the calls so far have used."""
+
+    calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+    @property
+    def dollars(self) -> float:
+        return (self.input_tokens * INPUT_PRICE + self.output_tokens * OUTPUT_PRICE) / 1_000_000
+
+
+class Haiku:
+    def __init__(self, commands: CommandList, client: anthropic.AsyncAnthropic) -> None:
+        self.usage = Usage()
+        self._instructions = INSTRUCTIONS + describe(commands)
+        self._client = client.with_options(timeout=10, max_retries=1)
+
+    async def choose(self, situation: Situation) -> Answer | None:
+        """Return Haiku's answer, with its commands unchecked, or None without a usable one."""
+        if not self._is_signed_in():
+            log.warning("Not signed in to Claude, so nothing changes. Run: ant auth login")
+            return None
+        try:
+            response = await self._client.messages.parse(
+                model=MODEL,
+                # Leaves room for a little thinking before the short answer.
+                max_tokens=1024,
+                output_config={"effort": "low"},
+                system=self._instructions,
+                messages=[{"role": "user", "content": to_prompt(situation)}],
+                output_format=Answer,
+            )
+        except (anthropic.AnthropicError, ValidationError) as error:
+            log.warning("No answer from Claude, so nothing changes: %s", error)
+            return None
+        self.usage.calls += 1
+        self.usage.input_tokens += response.usage.input_tokens
+        self.usage.output_tokens += response.usage.output_tokens
+        answer = response.parsed_output
+        if response.stop_reason != "end_turn" or answer is None:
+            log.warning("No usable answer from Claude (%s)", response.stop_reason)
+            return None
+        return answer
+
+    def _is_signed_in(self) -> bool:
+        # Without this check, the client raises a bare TypeError on every request.
+        client = self._client
+        return any((client.api_key, client.auth_token, client.credentials))
+
+
+def describe(commands: CommandList) -> str:
+    """List every command with its guidance."""
+    lines = []
+    for text, guidance in commands.guidance():
+        lines.append(f"- {text}: {guidance.does} Use when: {guidance.use_when}")
+        lines += [f'  Example: "{example}"' for example in guidance.examples]
+    return "\n".join(lines)
+
+
+def to_prompt(situation: Situation) -> str:
+    def ago(moment: datetime) -> str:
+        return f"[{(situation.now - moment).total_seconds():.0f} s ago]"
+
+    before = situation.music_before_fight
+    before_fight = [f"Music before the fight: {before}"] if before else []
+    sent = [f"{ago(command.sent_at)} {command.text}" for command in situation.sent]
+    speech = [f"{ago(sentence.spoken_at)} {sentence.text}" for sentence in situation.speech]
+    return "\n".join(
+        [
+            f"Setting so far: {situation.setting or 'not known yet'}",
+            f"Music set by: {situation.music or 'nothing yet'}",
+            *before_fight,
+            "",
+            "Already sent:",
+            *(sent or ["nothing lately"]),
+            "",
+            "The game master said, oldest first:",
+            *speech,
+        ]
+    )

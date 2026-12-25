@@ -49,7 +49,9 @@ class Parameter(Model):
 
     name: Word
     does: Text
-    values: tuple[ParameterValue, ...] = Field(min_length=1)
+    values: tuple[ParameterValue, ...] = Field(
+        (), description="Leave out if any name goes, such as a map's. Roll20 then checks it."
+    )
 
 
 class ListedCommand(Guidance):
@@ -67,8 +69,18 @@ class ListedCommand(Guidance):
             )
         return self
 
+    def accepts(self, text: str) -> bool:
+        """Tell whether this is a complete version of the command, such as "mood combat"."""
+        if self.parameter is None or self.parameter.values:
+            return text in dict(self.complete())
+        name, _, value = text.partition(" ")
+        return name == self.name and bool(value) and value == value.strip() and value.isprintable()
+
     def complete(self) -> Iterator[tuple[str, Guidance]]:
-        """Yield each complete command, such as "mood combat", with its guidance."""
+        """Yield each complete command, such as "mood combat", with its guidance.
+
+        Commands that take any name have no fixed list, so they yield nothing.
+        """
         if self.parameter is None:
             yield self.name, self
             return
@@ -105,13 +117,21 @@ class CommandList(Model):
         return self
 
     def complete(self) -> Iterator[tuple[str, Guidance]]:
-        """Yield every complete command that may be sent, with its guidance."""
+        """Yield every complete command that is listed, with its guidance."""
         for command in self.commands:
             yield from command.complete()
 
+    def guidance(self) -> Iterator[tuple[str, Guidance]]:
+        """Like complete(), but also yield commands that take any name, such as "map <name>"."""
+        for command in self.commands:
+            if command.parameter and not command.parameter.values:
+                yield f"{command.name} <{command.parameter.name}>", command
+            else:
+                yield from command.complete()
+
     def check(self, text: str) -> None:
         """Raise UnknownCommandError unless this is a complete command from the list."""
-        if text not in dict(self.complete()):
+        if not any(command.accepts(text) for command in self.commands):
             raise UnknownCommandError(f"{text!r} is not in the command list")
 
 
