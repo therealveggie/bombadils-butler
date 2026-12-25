@@ -66,7 +66,7 @@ Origin = Annotated[str | None, Header()]
 
 def require_roll20(origin: Origin = None) -> None:
     if origin != ROLL20_ORIGIN:
-        raise HTTPException(403, "Only the Roll20 game page can listen")
+        raise HTTPException(403, "Only the Roll20 game page can use this")
 
 
 def create_app(stream: CommandStream, *routers: APIRouter) -> FastAPI:
