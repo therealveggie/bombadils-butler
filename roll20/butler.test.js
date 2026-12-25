@@ -9,6 +9,7 @@ const vm = require("node:vm");
 const SCRIPT = readFileSync(join(__dirname, "butler.js"), "utf8");
 
 const FADE_MS = 3000;
+const COMMAND_LIST = JSON.parse(readFileSync(join(__dirname, "../bot/commands.json"), "utf8"));
 
 const PLAYLISTS = [
   { n: "ambiance", id: "pl-ambiance", i: ["rain"], s: "s" },
@@ -42,10 +43,11 @@ function startGame(state = {}) {
   const handlers = {};
   const tracks = ["rain", "loose-track", "drums", "horns", "lute"].map((id) => new Track(id));
   const whispers = [];
+  const logs = [];
   vm.runInNewContext(SCRIPT, {
     state,
     setTimeout,
-    log: () => {},
+    log: (text) => logs.push(text),
     on: (event, handler) => (handlers[event] = handler),
     sendChat: (_from, text) => whispers.push(text),
     playerIsGM: (id) => id === "gm",
@@ -60,6 +62,7 @@ function startGame(state = {}) {
   return {
     whispers,
     state,
+    logs,
     track,
     volumes: (...ids) => ids.map((id) => track(id).get("volume")),
     // Sends a chat message without waiting for the fade it starts.
@@ -193,4 +196,15 @@ test("a fade that was cut off by a sandbox restart is finished", () => {
   wait(FADE_MS);
   assert.deepEqual(game.volumes("lute", "drums"), [40, 50]);
   assert.equal(Object.keys(game.state.BombadilsButler.fades).length, 0);
+test("the script handles the same commands as the bot's command list", () => {
+  const listed = COMMAND_LIST.commands.map(({ name }) => name);
+  assert.equal(game.logs[0], `Butler: ready for ${listed.join(", ")}`);
+});
+
+test("the script knows every mood in the bot's command list, including stop", () => {
+  const { values } = COMMAND_LIST.commands.find(({ name }) => name === "mood").parameter;
+  const moods = values.map(({ value }) => value);
+  assert.ok(moods.includes("stop"));
+  for (const mood of moods) game.say(`!mood ${mood}`);
+  assert.deepEqual(game.whispers, []);
 });

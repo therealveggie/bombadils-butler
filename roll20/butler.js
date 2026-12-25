@@ -8,7 +8,7 @@
 (() => {
   "use strict";
 
-  const COMMAND = /^!mood (\S+)$/;
+  const COMMAND = /^!(\S+) (\S+)$/;
   const FADE_MS = 3000;
   const FADE_STEPS = 10;
 
@@ -99,15 +99,18 @@
     log(`Butler: ${playlist.n} goes on with "${next.get("title")}"`);
   }
 
+  // Every command here must also be in bot/commands.json.
+  const COMMANDS = new Map([["mood", setMood]]);
+
   on("ready", () => {
     state.BombadilsButler = { playlistId: null, trackId: null, fades: {}, ...state.BombadilsButler };
     stepFades();
     on("chat:message", ({ type, playerid, content }) => {
       if (type !== "api" || !playerIsGM(playerid)) return;
-      const mood = COMMAND.exec(content.trim())?.[1];
-      if (mood) setMood(mood);
+      const [, name, value] = COMMAND.exec(content.trim()) ?? [];
+      COMMANDS.get(name)?.(value);
     });
     on("change:jukeboxtrack:softstop", onTrackEnd);
-    log("Butler: ready");
+    log(`Butler: ready for ${[...COMMANDS.keys()].join(", ")}`);
   });
 })();
