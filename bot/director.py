@@ -17,12 +17,17 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from bot.bridge import Command
 from bot.commands import CommandList, UnknownCommandError
 from bot.haiku import Situation
-from bot.phrases import PhraseBook
+from bot.phrases import PhraseBook, plain_words
 from bot.speech import Sentence
 
 INITIATIVE = "initiative"
 # Both start the combat music.
 FIGHT_COMMANDS = frozenset({INITIATIVE, "mood combat"})
+
+# Speech-to-text sometimes makes this up during silence.
+MADE_UP_SPEECH = "thank you"
+# A phrase can go on in the next sentence if that starts this soon after the start of the last one.
+SPLIT_PHRASE_WINDOW = timedelta(seconds=8)
 
 log = logging.getLogger(__name__)
 
@@ -78,16 +83,17 @@ class Director:
 
     def hear(self, sentence: Sentence) -> None:
         """Take in one sentence. Sends a command right away if it holds a clear phrase."""
-        if self._paused:
+        if self._paused or plain_words(sentence.text) == MADE_UP_SPEECH:
             return
         log.info("Heard: %s", sentence.text)
+        before = self._just_before(sentence)
         self._remember(sentence)
-        command = self._phrases.instant_command(sentence.text)
+        command = self._phrases.instant_command(sentence.text, before)
         if command is not None:
             # Saying "roll initiative" twice in a row must not roll a second turn order.
             if command != self._last_command or not self._is_cooling_down(sentence.spoken_at):
                 self._send(command, sentence.spoken_at)
-        elif self._phrases.triggered_commands(sentence.text) - {self._last_command}:
+        elif self._phrases.triggered_commands(sentence.text, before) - {self._last_command}:
             self._triggered_at = self._triggered_at or sentence.spoken_at
         self._wake.set()
 
@@ -163,6 +169,14 @@ class Director:
             seconds = (due - now).total_seconds() if due else None
             with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(self._wake.wait(), seconds)
+
+    def _just_before(self, sentence: Sentence) -> str:
+        """Return the previous sentence, if this one may carry it on."""
+        if not self._speech:
+            return ""
+        previous = self._speech[-1]
+        gap = sentence.spoken_at - previous.spoken_at
+        return previous.text if gap <= SPLIT_PHRASE_WINDOW else ""
 
     def _remember(self, sentence: Sentence) -> None:
         self._speech = [*self._recent_speech(sentence.spoken_at), sentence]

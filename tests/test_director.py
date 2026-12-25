@@ -219,3 +219,25 @@ def test_run_follows_the_queue_while_haiku_is_thinking() -> None:
         running.cancel()
 
     asyncio.run(asyncio.wait_for(scenario(), timeout=5))
+
+
+def test_clear_phrase_can_be_split_by_a_hesitation() -> None:
+    table = Table()
+    table.say(0, "Okay, roll.")
+    table.say(1, "Thank you.")
+    table.say(2, "Initiative.")
+    assert table.sent == ["initiative"]
+
+
+def test_sentences_far_apart_are_not_joined() -> None:
+    table = Table()
+    table.say(0, "Okay, roll.")
+    table.say(20, "Initiative.")
+    assert table.sent == []
+
+
+def test_made_up_speech_does_not_cost_a_check() -> None:
+    table = Table()
+    table.director.force("initiative", at(0))
+    table.say(5, "Thank you.")
+    assert table.director.next_check() is None

@@ -16,7 +16,7 @@ OUTPUT_PRICE = 0.50
 
 INSTRUCTIONS = """\
 You run the background music and turn order for a Dungeons & Dragons game. You get what the game \
-master said in the last minute or so, transcribed from speech, so expect a few wrong words. \
+master said in the last minute or so, transcribed from speech, so expect a few wrong words and sentences cut in two. \
 Decide whether one of the commands below should be sent now.
 
 Answer with a command only when the scene at the table has really changed, or the game master \

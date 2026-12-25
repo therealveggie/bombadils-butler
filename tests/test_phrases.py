@@ -24,3 +24,20 @@ def test_trigger_words_name_their_commands() -> None:
 
 def test_trigger_words_are_whole_words() -> None:
     assert PHRASES.triggered_commands("Your inner voice is quiet.") == set()
+
+
+@pytest.mark.parametrize(
+    ("before", "speech", "command"),
+    [
+        ("Everybody roll.", "Initiative.", "initiative"),
+        ("Roll initiative!", "The goblins go first.", None),
+        ("Roll initiative!", "Roll initiative!", "initiative"),
+        ("Roll a die.", "Initiative.", None),
+    ],
+)
+def test_instant_phrase_can_be_split(before: str, speech: str, command: str | None) -> None:
+    assert PHRASES.instant_command(speech, before) == command
+
+
+def test_trigger_word_can_be_split() -> None:
+    assert "mood stop" in PHRASES.triggered_commands("The music.", "Please stop.")
