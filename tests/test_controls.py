@@ -11,7 +11,7 @@ from bot.haiku import Situation
 
 
 class NoHaiku:
-    async def choose(self, situation: Situation) -> str | None:
+    async def choose(self, situation: Situation) -> list[str]:
         raise AssertionError("Haiku must not be asked")
 
 

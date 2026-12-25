@@ -10,13 +10,14 @@ import httpx2
 import pytest
 
 from bot.commands import load_commands
-from bot.haiku import Haiku, Situation
+from bot.haiku import Haiku, SentCommand, Situation
 from bot.speech import Sentence
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
 SITUATION = Situation(
     now=NOW,
-    last_command="initiative",
+    music="initiative",
+    sent=(SentCommand(text="map bree", sent_at=NOW - timedelta(seconds=40)),),
     speech=(Sentence(text="The last goblin falls.", spoken_at=NOW - timedelta(seconds=12)),),
 )
 
@@ -51,30 +52,31 @@ class FakeClaude:
         )
 
 
-def ask(claude: FakeClaude) -> tuple[str | None, Haiku]:
+def ask(claude: FakeClaude) -> tuple[list[str], Haiku]:
     http = httpx2.AsyncClient(transport=httpx2.MockTransport(claude))
     client = anthropic.AsyncAnthropic(api_key="test", http_client=http)
     haiku = Haiku(load_commands(), client)
     return asyncio.run(haiku.choose(SITUATION)), haiku
 
 
-@pytest.mark.parametrize("command", ["mood ambiance", None])
-def test_reads_the_answer(command: str | None) -> None:
-    answer, haiku = ask(FakeClaude(json.dumps({"command": command})))
-    assert answer == command
+@pytest.mark.parametrize("commands", [["map bree", "mood tavern"], []])
+def test_reads_the_answer(commands: list[str]) -> None:
+    answer, haiku = ask(FakeClaude(json.dumps({"commands": commands})))
+    assert answer == commands
     assert haiku.usage.calls == 1
     assert haiku.usage.dollars == pytest.approx(0.00015)
 
 
 def test_haiku_gets_the_commands_and_the_speech() -> None:
-    claude = FakeClaude('{"command": null}')
+    claude = FakeClaude('{"commands": []}')
     ask(claude)
     [request] = claude.requests
     assert request["model"] == "claude-haiku-5-5"
     for text, guidance in load_commands().complete():
         assert f"- {text}: {guidance.does}" in request["system"]
     prompt = request["messages"][0]["content"]
-    assert "Last command: initiative" in prompt
+    assert "Music set by: initiative" in prompt
+    assert "[40 s ago] map bree" in prompt
     assert "[12 s ago] The last goblin falls." in prompt
 
 
@@ -85,12 +87,12 @@ def test_haiku_gets_the_commands_and_the_speech() -> None:
         FakeClaude("", status=401),
         FakeClaude('{"comm', stop_reason="max_tokens"),
         FakeClaude("", stop_reason="refusal"),
-        FakeClaude('{"command": 5}'),
+        FakeClaude('{"commands": 5}'),
     ],
     ids=["bad request", "not signed in", "cut off", "refused", "wrong shape"],
 )
 def test_failure_means_no_change(claude: FakeClaude) -> None:
-    assert ask(claude)[0] is None
+    assert ask(claude)[0] == []
 
 
 def test_unreachable_claude_means_no_change() -> None:
@@ -99,7 +101,7 @@ def test_unreachable_claude_means_no_change() -> None:
 
     http = httpx2.AsyncClient(transport=httpx2.MockTransport(offline))
     client = anthropic.AsyncAnthropic(api_key="test", http_client=http)
-    assert asyncio.run(Haiku(load_commands(), client).choose(SITUATION)) is None
+    assert asyncio.run(Haiku(load_commands(), client).choose(SITUATION)) == []
 
 
 def test_missing_sign_in_means_no_change(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -107,4 +109,4 @@ def test_missing_sign_in_means_no_change(monkeypatch: pytest.MonkeyPatch, tmp_pa
         monkeypatch.delenv(name)
     monkeypatch.setenv("HOME", str(tmp_path))
     haiku = Haiku(load_commands(), anthropic.AsyncAnthropic())
-    assert asyncio.run(haiku.choose(SITUATION)) is None
+    assert asyncio.run(haiku.choose(SITUATION)) == []

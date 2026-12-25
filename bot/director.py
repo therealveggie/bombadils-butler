@@ -2,6 +2,9 @@
 
 Clear phrases send their command at once. A trigger word, or time passing during a fight, only
 makes the director ask Claude Haiku.
+
+Any command in the list works. Only the music gets extra care: a cooldown, so that it doesn't
+flip back and forth, and a regular check whether a fight is over.
 """
 
 import asyncio
@@ -11,18 +14,19 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from bot.bridge import Command
 from bot.commands import CommandList, UnknownCommandError
-from bot.haiku import Situation
+from bot.haiku import SentCommand, Situation
 from bot.phrases import PhraseBook, plain_words
 from bot.speech import Sentence
 
+MOOD = "mood"
+# Starts the combat music too.
 INITIATIVE = "initiative"
-# Both start the combat music.
-FIGHT_COMMANDS = frozenset({INITIATIVE, "mood combat"})
+FIGHT_MUSIC = frozenset({INITIATIVE, "mood combat"})
 
 # Speech-to-text sometimes makes this up during silence.
 MADE_UP_SPEECH = "thank you"
@@ -38,13 +42,13 @@ class DirectorSettings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="DIRECTOR_", env_file=".env", extra="ignore")
 
-    cooldown_seconds: float = Field(30, ge=0, description="How long a change stays put")
+    cooldown_seconds: float = Field(30, ge=0, description="How long the music stays put")
     fight_check_seconds: float = Field(60, gt=0, description="How often to check on a fight")
     memory_seconds: float = Field(90, gt=0, description="How much speech Haiku gets to read")
 
 
 class Chooser(Protocol):
-    async def choose(self, situation: Situation) -> str | None: ...
+    async def choose(self, situation: Situation) -> list[str]: ...
 
 
 class Director:
@@ -69,18 +73,20 @@ class Director:
         self._memory = timedelta(seconds=settings.memory_seconds)
 
         self._speech: list[Sentence] = []
-        self._has_new_speech = False
-        self._triggered_at: datetime | None = None
-        self._checked_at: datetime | None = None
-        self._last_command: str | None = None
-        self._changed_at: datetime | None = None
+        self._sent: list[SentCommand] = []
+        self._music: str | None = None
+        self._music_changed_at: datetime | None = None
+        self._music_checked_at: datetime | None = None
+        self._has_new_speech = False  # Since the last time the music was checked.
+        self._mood_hinted_at: datetime | None = None
+        self._action_hinted_at: datetime | None = None
         self._paused = False
         self._wake = asyncio.Event()
 
     @property
-    def last_command(self) -> str | None:
-        """The last command that reached Roll20."""
-        return self._last_command
+    def music(self) -> str | None:
+        """The command that set the current music."""
+        return self._music
 
     def hear(self, sentence: Sentence) -> None:
         """Take in one sentence. Sends a command right away if it holds a clear phrase."""
@@ -90,12 +96,12 @@ class Director:
         before = self._just_before(sentence)
         self._remember(sentence)
         command = self._phrases.instant_command(sentence.text, before)
-        if command is not None:
-            # Saying "roll initiative" twice in a row must not roll a second turn order.
-            if command != self._last_command or not self._is_cooling_down(sentence.spoken_at):
-                self._send(command, sentence.spoken_at)
-        elif self._phrases.triggered_commands(sentence.text, before) - {self._last_command}:
-            self._triggered_at = self._triggered_at or sentence.spoken_at
+        if command is None:
+            self._take_hints(
+                self._phrases.triggered_commands(sentence.text, before), sentence.spoken_at
+            )
+        elif not self._is_repeat(command, sentence.spoken_at):
+            self._send(command, sentence.spoken_at)
         self._wake.set()
 
     def force(self, command: str, now: datetime) -> int:
@@ -110,43 +116,42 @@ class Director:
         self._paused = True
         self._speech.clear()
         self._has_new_speech = False
-        self._triggered_at = None
+        self._mood_hinted_at = None
+        self._action_hinted_at = None
 
     def resume(self) -> None:
         self._paused = False
 
     def next_check(self) -> datetime | None:
         """Return when to ask Haiku next, or None if there is nothing to ask about."""
-        if not self._has_new_speech:
-            return None
-        if self._changed_at is not None and self._last_command in FIGHT_COMMANDS:
-            last_look = max(self._changed_at, self._checked_at or self._changed_at)
-            due = last_look + self._fight_check_interval
-        elif self._triggered_at is not None:
-            due = self._triggered_at
-        else:
-            return None
-        return max(due, self._changed_at + self._cooldown) if self._changed_at else due
+        due = [moment for moment in (self._action_hinted_at, self._next_music_check()) if moment]
+        return min(due, default=None)
 
     async def check(self, now: datetime) -> None:
-        """Ask Haiku what fits now, and send its pick."""
-        self._checked_at = now
-        self._has_new_speech = False
-        self._triggered_at = None
-        before = self._changed_at
-        situation = Situation(
-            now=now, last_command=self._last_command, speech=tuple(self._recent_speech(now))
+        """Ask Haiku what fits now, and send its picks."""
+        self._action_hinted_at = None
+        if not self._is_music_cooling_down(now):
+            self._music_checked_at = now
+            self._has_new_speech = False
+            self._mood_hinted_at = None
+        music_changed_at = self._music_changed_at
+        self._sent = [sent for sent in self._sent if now - sent.sent_at <= self._memory]
+        commands = await self._chooser.choose(
+            Situation(
+                now=now,
+                music=self._music,
+                sent=tuple(self._sent),
+                speech=tuple(self._recent_speech(now)),
+            )
         )
-        command = await self._chooser.choose(situation)
-        if command is None or self._paused or self._changed_at != before:
-            # A clear phrase, a forced command or a pause during the check wins over its answer.
-            return
-        if command == self._last_command or self._would_repeat_the_fight(command):
-            return
-        try:
-            self._send(command, now)
-        except UnknownCommandError as error:
-            log.warning("Dropped Haiku's answer: %s", error)
+        for command in commands:
+            # A pause, a clear phrase or a forced command during the check wins over its answer.
+            if self._paused:
+                return
+            if _is_mood(command) and self._music_changed_at != music_changed_at:
+                continue
+            if self._fits(command, now):
+                self._try_to_send(command, now)
 
     async def run(self, sentences: asyncio.Queue[Sentence]) -> None:
         """Follow the game master's speech until cancelled."""
@@ -186,12 +191,53 @@ class Director:
     def _recent_speech(self, now: datetime) -> list[Sentence]:
         return [said for said in self._speech if now - said.spoken_at <= self._memory]
 
-    def _is_cooling_down(self, now: datetime) -> bool:
-        return self._changed_at is not None and now < self._changed_at + self._cooldown
+    def _take_hints(self, commands: set[str], now: datetime) -> None:
+        for command in commands - {self._music}:
+            if _is_mood(command):
+                self._mood_hinted_at = self._mood_hinted_at or now
+            else:
+                self._action_hinted_at = self._action_hinted_at or now
 
-    def _would_repeat_the_fight(self, command: str) -> bool:
-        # Initiative already started the combat music, and only a clear phrase may roll it again.
-        return self._last_command == INITIATIVE and command in FIGHT_COMMANDS
+    def _next_music_check(self) -> datetime | None:
+        changed_at = self._music_changed_at
+        if changed_at is None:
+            return self._mood_hinted_at
+        if self._music in FIGHT_MUSIC:
+            # Hints don't count here, or every "attack" in a fight would be a call to Claude.
+            if not self._has_new_speech:
+                return None
+            due = max(changed_at, self._music_checked_at or changed_at) + self._fight_check_interval
+        elif self._mood_hinted_at is not None:
+            due = self._mood_hinted_at
+        else:
+            return None
+        return max(due, changed_at + self._cooldown)
+
+    def _is_music_cooling_down(self, now: datetime) -> bool:
+        return self._music_changed_at is not None and now < self._music_changed_at + self._cooldown
+
+    def _is_repeat(self, command: str, now: datetime) -> bool:
+        """Tell whether a clear phrase was only said again, which mustn't roll a new turn order."""
+        if _sets_music(command) and command != self._music:
+            return False
+        return any(
+            sent.text == command and now - sent.sent_at < self._cooldown for sent in self._sent
+        )
+
+    def _fits(self, command: str, now: datetime) -> bool:
+        """Tell whether Haiku may send this command now."""
+        if self._music == INITIATIVE and command in FIGHT_MUSIC:
+            return False  # The fight is on already, and only a clear phrase may roll again.
+        if _is_mood(command):
+            return command != self._music and not self._is_music_cooling_down(now)
+        # Haiku still sees the words that led to an earlier command.
+        return all(sent.text != command for sent in self._sent)
+
+    def _try_to_send(self, command: str, now: datetime) -> None:
+        try:
+            self._send(command, now)
+        except (UnknownCommandError, ValidationError) as error:
+            log.warning("Dropped Haiku's answer: %s", error)
 
     def _send(self, command: str, now: datetime) -> int:
         self._commands.check(command)
@@ -200,8 +246,18 @@ class Director:
             log.warning("No Roll20 tab is connected, so '%s' was not sent", command)
             return 0
         log.info("Sent '%s'", command)
-        self._last_command = command
-        self._changed_at = now
-        self._triggered_at = None
+        self._sent.append(SentCommand(text=command, sent_at=now))
+        if _sets_music(command):
+            self._music = command
+            self._music_changed_at = now
+            self._mood_hinted_at = None
         self._wake.set()
         return tabs
+
+
+def _is_mood(command: str) -> bool:
+    return command.split(" ")[0] == MOOD
+
+
+def _sets_music(command: str) -> bool:
+    return _is_mood(command) or command == INITIATIVE

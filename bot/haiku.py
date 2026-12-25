@@ -15,24 +15,35 @@ INPUT_PRICE = 0.10
 OUTPUT_PRICE = 0.50
 
 INSTRUCTIONS = """\
-You run the background music and turn order for a Dungeons & Dragons game. You get what the game \
-master said in the last minute or so, transcribed from speech, so expect a few wrong words and \
-sentences cut in two. Decide whether one of the commands below should be sent now.
+You run the game table for a Dungeons & Dragons game: the background music, the turn order and \
+whatever else the commands below do. You get what the game master said in the last minute or so, \
+transcribed from speech, so expect a few wrong words and sentences cut in two. Decide which of \
+the commands should be sent now.
 
-Answer with a command only when the scene at the table has really changed, or the game master \
-asks for it. Answer null when the last command still fits, or when you are not sure. Jokes, \
-rules talk, memories, plans, and places or fights that are only mentioned don't change the scene.
+Answer with the commands in the order to send them. Most of the time that is none. Pick one only \
+when the scene at the table has really changed, or the game master asks for it. Leave out what \
+was already sent for the same words, music that still fits, and anything you are not sure about. \
+Jokes, rules talk, memories, plans, and places or fights that are only mentioned don't change \
+the scene.
 
 During a fight, check whether it is over: the enemies are dead, fled or surrendered, or the party \
 got away. If it is over, pick the mood that fits where the party is now. A pause, a joke or one \
 dead enemy doesn't end a fight.
 
-Write a command exactly as it is listed.
+Write a command exactly as it is listed. Only replace a part in <angle brackets>, with the name \
+that the game master used.
 
 Commands:
 """
 
 log = logging.getLogger(__name__)
+
+
+class SentCommand(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    text: str
+    sent_at: datetime
 
 
 class Situation(BaseModel):
@@ -41,12 +52,13 @@ class Situation(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     now: datetime
-    last_command: str | None
+    music: str | None = Field(description="The command that set the current music")
+    sent: tuple[SentCommand, ...] = Field((), description="What was sent lately, oldest first")
     speech: tuple[Sentence, ...]
 
 
 class Answer(BaseModel):
-    command: str | None = Field(description="A complete command from the list, or null")
+    commands: list[str] = Field(description="Complete commands to send now, or an empty list")
 
 
 class Usage(BaseModel):
@@ -67,11 +79,11 @@ class Haiku:
         self._instructions = INSTRUCTIONS + describe(commands)
         self._client = client.with_options(timeout=10, max_retries=1)
 
-    async def choose(self, situation: Situation) -> str | None:
-        """Return Haiku's command, unchecked, or None for no change or no usable answer."""
+    async def choose(self, situation: Situation) -> list[str]:
+        """Return Haiku's commands, unchecked. Without a usable answer there are none."""
         if not self._is_signed_in():
             log.warning("Not signed in to Claude, so nothing changes. Run: ant auth login")
-            return None
+            return []
         try:
             response = await self._client.messages.parse(
                 model=MODEL,
@@ -84,15 +96,15 @@ class Haiku:
             )
         except (anthropic.AnthropicError, ValidationError) as error:
             log.warning("No answer from Claude, so nothing changes: %s", error)
-            return None
+            return []
         self.usage.calls += 1
         self.usage.input_tokens += response.usage.input_tokens
         self.usage.output_tokens += response.usage.output_tokens
         answer = response.parsed_output
         if response.stop_reason != "end_turn" or answer is None:
             log.warning("No usable answer from Claude (%s)", response.stop_reason)
-            return None
-        return answer.command
+            return []
+        return answer.commands
 
     def _is_signed_in(self) -> bool:
         # Without this check, the client raises a bare TypeError on every request.
@@ -101,20 +113,28 @@ class Haiku:
 
 
 def describe(commands: CommandList) -> str:
-    """List every complete command with its guidance."""
+    """List every command with its guidance."""
     lines = []
-    for text, guidance in commands.complete():
+    for text, guidance in commands.guidance():
         lines.append(f"- {text}: {guidance.does} Use when: {guidance.use_when}")
         lines += [f'  Example: "{example}"' for example in guidance.examples]
     return "\n".join(lines)
 
 
 def to_prompt(situation: Situation) -> str:
-    speech = "\n".join(
-        f"[{(situation.now - sentence.spoken_at).total_seconds():.0f} s ago] {sentence.text}"
-        for sentence in situation.speech
-    )
-    return (
-        f"Last command: {situation.last_command or 'none yet'}\n\n"
-        f"The game master said, oldest first:\n{speech}"
+    def ago(moment: datetime) -> str:
+        return f"[{(situation.now - moment).total_seconds():.0f} s ago]"
+
+    sent = [f"{ago(command.sent_at)} {command.text}" for command in situation.sent]
+    speech = [f"{ago(sentence.spoken_at)} {sentence.text}" for sentence in situation.speech]
+    return "\n".join(
+        [
+            f"Music set by: {situation.music or 'nothing yet'}",
+            "",
+            "Already sent:",
+            *(sent or ["nothing lately"]),
+            "",
+            "The game master said, oldest first:",
+            *speech,
+        ]
     )

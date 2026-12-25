@@ -19,9 +19,9 @@ class ScriptedHaiku:
         ("road north", "mood ambiance"),
     )
 
-    async def choose(self, situation: Situation) -> str | None:
+    async def choose(self, situation: Situation) -> list[str]:
         speech = " ".join(sentence.text for sentence in situation.speech)
-        return next((command for words, command in self.ANSWERS if words in speech), None)
+        return [command for words, command in self.ANSWERS if words in speech][:1]
 
 
 def test_every_scene_can_be_played_right() -> None:

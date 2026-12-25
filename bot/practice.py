@@ -37,7 +37,7 @@ class Line(Model):
 
 class Scene(Model):
     name: str
-    expect: str = Field(description="The last command sent by the end of the scene")
+    expect: str = Field(description="The command that set the music by the end of the scene")
     lines: tuple[Line, ...] = Field(min_length=1)
 
 
@@ -90,7 +90,7 @@ async def play(
             SceneResult(
                 scene=scene.name,
                 expected=scene.expect,
-                got=director.last_command,
+                got=director.music,
                 sent=tuple(sent[already_sent:]),
             )
         )

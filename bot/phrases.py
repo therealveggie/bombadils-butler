@@ -14,12 +14,12 @@ class PhraseBook:
     def __init__(self, commands: CommandList) -> None:
         self._instant = [
             (phrase, text)
-            for text, guidance in commands.complete()
+            for text, guidance in commands.guidance()
             for phrase in guidance.instant_phrases
         ]
         self._triggers = [
             (word, text)
-            for text, guidance in commands.complete()
+            for text, guidance in commands.guidance()
             for word in guidance.trigger_words
         ]
 

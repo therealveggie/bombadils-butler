@@ -5,12 +5,33 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from bot.bridge import Command
-from bot.commands import UnknownCommandError, load_commands
-from bot.director import FIGHT_COMMANDS, Director, DirectorSettings
+from bot.commands import CommandList, ListedCommand, Parameter, UnknownCommandError, load_commands
+from bot.director import FIGHT_MUSIC, Director, DirectorSettings
 from bot.haiku import Situation
 from bot.speech import Sentence
 
 COMMANDS = load_commands()
+# Commands that the director's code doesn't know: one without a parameter, one with any name.
+MORE_COMMANDS = CommandList(
+    commands=(
+        *COMMANDS.commands,
+        ListedCommand(
+            name="party",
+            does="Puts the party on the map.",
+            use_when="The game master wants the party on the map.",
+            instant_phrases=("place the party",),
+            trigger_words=("party",),
+        ),
+        ListedCommand(
+            name="map",
+            does="Moves the players to another map.",
+            use_when="The party goes somewhere.",
+            parameter=Parameter(name="name", does="The name of the map."),
+            trigger_words=("arrive",),
+        ),
+    )
+)
+Answer = str | tuple[str, ...] | None
 SETTINGS = DirectorSettings(cooldown_seconds=30, fight_check_seconds=60, memory_seconds=90)
 
 
@@ -21,25 +42,26 @@ def at(seconds: float) -> datetime:
 class FakeHaiku:
     """Stands in for Claude: gives the prepared answers and keeps what it was asked."""
 
-    def __init__(self, *answers: str | None) -> None:
+    def __init__(self, *answers: Answer) -> None:
         self.answers = list(answers)
         self.asked: list[Situation] = []
         self.meanwhile: Callable[[], object] = lambda: None
 
-    async def choose(self, situation: Situation) -> str | None:
+    async def choose(self, situation: Situation) -> list[str]:
         self.asked.append(situation)
         self.meanwhile()
-        return self.answers.pop(0)
+        answer = self.answers.pop(0)
+        return [answer] if isinstance(answer, str) else list(answer or ())
 
 
 class Table:
     """A director with a stand-in for Haiku and for Roll20."""
 
-    def __init__(self, *answers: str | None) -> None:
+    def __init__(self, *answers: Answer, commands: CommandList = COMMANDS) -> None:
         self.haiku = FakeHaiku(*answers)
         self.sent: list[str] = []
         self.tabs = 1
-        self.director = Director(COMMANDS, self.send, self.haiku, SETTINGS)
+        self.director = Director(commands, self.send, self.haiku, SETTINGS)
 
     def send(self, command: Command) -> int:
         if self.tabs:
@@ -55,8 +77,8 @@ class Table:
         asyncio.run(self.director.check(due))
 
 
-def test_fight_commands_are_listed() -> None:
-    assert set(dict(COMMANDS.complete())) >= FIGHT_COMMANDS
+def test_fight_music_is_listed() -> None:
+    assert set(dict(COMMANDS.complete())) >= FIGHT_MUSIC
 
 
 def test_clear_phrase_is_sent_without_haiku() -> None:
@@ -194,7 +216,7 @@ def test_command_without_a_tab_is_not_remembered() -> None:
     table = Table()
     table.tabs = 0
     table.say(0, "Roll initiative!")
-    assert table.director.last_command is None
+    assert table.director.music is None
 
 
 def test_run_follows_the_queue_while_haiku_is_thinking() -> None:
@@ -202,10 +224,10 @@ def test_run_follows_the_queue_while_haiku_is_thinking() -> None:
         table = Table()
         asked, never = asyncio.Event(), asyncio.Event()
 
-        async def think(situation: Situation) -> str | None:
+        async def think(situation: Situation) -> list[str]:
             asked.set()
             await never.wait()
-            return None
+            return []
 
         table.haiku.choose = think  # type: ignore[method-assign]
         sentences: asyncio.Queue[Sentence] = asyncio.Queue()
@@ -241,3 +263,68 @@ def test_made_up_speech_does_not_cost_a_check() -> None:
     table.director.force("initiative", at(0))
     table.say(5, "Thank you.")
     assert table.director.next_check() is None
+
+
+def test_any_listed_command_works_by_voice() -> None:
+    table = Table("map Rivendell", commands=MORE_COMMANDS)
+    table.say(0, "Place the party!")
+    table.say(5, "After three days, you arrive in Rivendell.")
+    table.check()
+    assert table.sent == ["party", "map Rivendell"]
+
+
+def test_one_check_can_send_several_commands() -> None:
+    table = Table(("map Prancing Pony", "mood tavern"), commands=MORE_COMMANDS)
+    table.say(0, "You arrive at the inn.")
+    table.check()
+    assert table.sent == ["map Prancing Pony", "mood tavern"]
+
+
+def test_other_commands_do_not_wait_for_the_music() -> None:
+    table = Table(("map Bree", "mood tavern"), "mood tavern", commands=MORE_COMMANDS)
+    table.director.force("mood ambiance", at(0))
+    table.say(5, "You arrive at the inn in Bree.")
+    assert table.director.next_check() == at(5)
+    table.check()
+    assert table.sent == ["mood ambiance", "map Bree"]
+    assert table.director.next_check() == at(30)  # The inn isn't forgotten.
+    table.check()
+    assert table.sent == ["mood ambiance", "map Bree", "mood tavern"]
+
+
+def test_other_commands_do_not_end_the_fight_checks() -> None:
+    table = Table("party", "mood ambiance", commands=MORE_COMMANDS)
+    table.say(0, "Roll initiative!")
+    table.say(10, "Let me get the party on there.")
+    assert table.director.next_check() == at(10)
+    table.check()
+    table.say(20, "The last goblin falls.")
+    assert table.director.next_check() == at(60)
+    table.check()
+    assert table.sent == ["initiative", "party", "mood ambiance"]
+
+
+def test_haiku_does_not_repeat_a_command_for_the_same_words() -> None:
+    table = Table("party", "party", commands=MORE_COMMANDS)
+    table.say(0, "Put the party on the map.")
+    table.check()
+    table.say(40, "The party looks around.")
+    table.check()
+    assert table.sent == ["party"]
+    assert [sent.text for sent in table.haiku.asked[1].sent] == ["party"]
+
+
+def test_asking_for_initiative_works_during_combat_music() -> None:
+    table = Table("initiative")
+    table.director.force("mood combat", at(0))
+    table.say(5, "I need initiative from everyone.")
+    assert table.director.next_check() == at(5)
+    table.check()
+    assert table.sent == ["mood combat", "initiative"]
+
+
+def test_unusable_name_is_dropped() -> None:
+    table = Table("map " + "x" * 300, commands=MORE_COMMANDS)
+    table.say(0, "You arrive.")
+    table.check()
+    assert table.sent == []
