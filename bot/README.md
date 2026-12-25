@@ -29,10 +29,16 @@ tabs = stream.send(Command(text="mood combat"))
 
 Join a voice channel, then type `/join` in the server. Only the bot's owner can use the commands. `/leave` stops it, and so does leaving the channel or moving to another one. The bot is in the voice channel only while it listens.
 
-1. `bot/listener.py` drops everyone's audio except the owner's as it arrives.
-2. `bot/clips.py` cuts it into clips at pauses of 0.6 seconds. Speech without a pause is cut after 10 seconds at most, at the quietest moment.
-3. `bot/transcriber.py` turns each clip into text on the GPU.
-4. Each `Sentence` from `bot/speech.py` goes on the queue that `bot/__main__.py` creates, with the time it was said.
+`bot/listener.py` is the only part that knows about Discord. It drops everyone's audio except the owner's as it arrives, and passes the rest on to speech-to-text.
+
+## Speech-to-text
+
+`transcribe_packets` in `bot/speech_to_text.py` takes raw audio from any source and gives sentences, so a phone app could replace Discord later.
+
+- **In:** a queue of `Packet` from `bot/clips.py`, with the audio of one person. Each packet holds about 20 ms of 16-bit signed little-endian mono PCM at 48 kHz, and the time it arrived. A source may stop sending during silence, or keep sending.
+- **Out:** a queue of `Sentence` from `bot/speech.py`, with the text and the time it was said. `bot/__main__.py` creates this queue.
+
+`bot/clips.py` cuts the audio at pauses of 0.6 seconds. Speech without a pause is cut after 10 seconds at most, at the quietest moment. `bot/transcriber.py` then turns each clip into text on the GPU.
 
 Audio is only held in memory, and is dropped once it has become text. The bot prints the sentences for now, until the director reads them.
 

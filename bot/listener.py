@@ -1,7 +1,7 @@
-"""Listens to the bot's owner in a Discord voice channel, and turns their words into sentences.
+"""The Discord audio source: hears the bot's owner in a voice channel.
 
-The owner starts and stops it in Discord with /join and /leave. Audio is only kept in memory
-until it has been turned into text.
+The owner starts and stops it in Discord with /join and /leave. The audio goes to
+speech-to-text as raw packets.
 """
 
 import asyncio
@@ -10,12 +10,14 @@ from datetime import UTC, datetime
 from typing import Protocol, cast
 
 import discord
+import numpy as np
 from discord.sinks import Sink
 from discord.voice import VoiceClient, VoiceData
 
-from bot.clips import Clip, Packet, cut_clips
+from bot.clips import Packet
 from bot.settings import Settings
 from bot.speech import Sentence
+from bot.speech_to_text import Transcribes, transcribe_packets
 
 _log = logging.getLogger(__name__)
 
@@ -24,10 +26,6 @@ RESTART_DELAY = 1.0
 
 class HasId(Protocol):
     id: int
-
-
-class Transcribes(Protocol):
-    def transcribe(self, clip: Clip) -> list[Sentence]: ...
 
 
 class SpeakerSink(Sink):
@@ -43,8 +41,14 @@ class SpeakerSink(Sink):
         # Pycord calls this from its own thread, and passes no user when it doesn't know
         # who is speaking.
         if user is not None and user.id == self._speaker_id:
-            packet = Packet(data.pcm, datetime.now(UTC))
+            packet = Packet(to_mono(data.pcm), datetime.now(UTC))
             self._loop.call_soon_threadsafe(self._packets.put_nowait, packet)
+
+
+def to_mono(stereo: bytes) -> bytes:
+    """Convert Discord's 16-bit stereo to mono. Both are at 48 kHz."""
+    channels = np.frombuffer(stereo, "<i2").reshape(-1, 2)
+    return channels.mean(axis=1).astype("<i2").tobytes()
 
 
 class Listener:
@@ -65,7 +69,9 @@ class Listener:
             packets: asyncio.Queue[Packet] = asyncio.Queue()
             self._voice = voice
             self._speaker_id = speaker_id
-            self._work = asyncio.create_task(self._transcribe(packets))
+            self._work = asyncio.create_task(
+                transcribe_packets(packets, self._sentences, self._transcriber)
+            )
             self._record(voice, SpeakerSink(speaker_id, packets))
 
     async def leave(self) -> bool:
@@ -108,16 +114,6 @@ class Listener:
         else:
             _log.warning("Discord disconnected the bot from the voice channel.")
             await self.leave()
-
-    async def _transcribe(self, packets: asyncio.Queue[Packet]) -> None:
-        async for clip in cut_clips(packets):
-            try:
-                sentences = await asyncio.to_thread(self._transcriber.transcribe, clip)
-            except Exception:
-                _log.exception("Could not turn a clip into text. Skipping it.")
-                continue
-            for sentence in sentences:
-                self._sentences.put_nowait(sentence)
 
 
 def create_bot(listener: Listener) -> discord.Bot:

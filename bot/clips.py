@@ -1,7 +1,7 @@
-"""Cuts the audio from Discord into clips, at the pauses.
+"""Cuts one person's audio into clips, at the pauses.
 
-Discord sends nothing while someone is silent, so a pause is a gap between the packets' arrival
-times. With an open microphone the packets never stop, so quiet audio also counts as a pause.
+Some sources send nothing while the person is silent, as Discord does, so a gap between the
+packets' arrival times is a pause. Others never stop sending, so quiet audio is a pause too.
 """
 
 import asyncio
@@ -13,7 +13,6 @@ import numpy as np
 from numpy.typing import NDArray
 
 SAMPLE_RATE = 48_000
-CHANNELS = 2
 
 PAUSE = timedelta(seconds=0.6)
 # Someone who doesn't pause is cut off here, so that the music doesn't lag behind.
@@ -25,7 +24,7 @@ JITTER = timedelta(seconds=0.1)
 SILENCE = 50.0
 # Sound below this share of the clip's loudest moment is background noise.
 QUIET_SHARE = 0.05
-# How many packets of 20 ms to compare when looking for a gap between two words.
+# How many packets to compare when looking for a gap between two words, about 0.2 seconds.
 WORD_GAP_PACKETS = 10
 
 Samples = NDArray[np.int16]
@@ -33,7 +32,10 @@ Samples = NDArray[np.int16]
 
 @dataclass(frozen=True)
 class Packet:
-    """About 20 ms of sound from Discord: 16-bit stereo at 48 kHz."""
+    """About 20 ms of raw audio. Every audio source has to deliver this format.
+
+    `pcm` is 16-bit signed little-endian mono at 48 kHz, without a header.
+    """
 
     pcm: bytes
     arrived_at: datetime
@@ -70,7 +72,7 @@ class ClipCutter:
                 self._append(np.zeros(int(gap.total_seconds() * SAMPLE_RATE), np.int16))
         if self._start is None:
             self._start = packet.arrived_at
-        self._append(_to_mono(packet.pcm))
+        self._append(np.frombuffer(packet.pcm, "<i2").astype(np.int16))
         return finished or self._cut()
 
     def finish(self) -> Clip | None:
@@ -129,11 +131,6 @@ async def cut_clips(packets: asyncio.Queue[Packet]) -> AsyncIterator[Clip]:
             clip = cutter.finish()
         if clip:
             yield clip
-
-
-def _to_mono(pcm: bytes) -> Samples:
-    stereo = np.frombuffer(pcm, np.int16).reshape(-1, CHANNELS)
-    return stereo.mean(axis=1).astype(np.int16)
 
 
 def _duration(parts: list[Samples]) -> timedelta:

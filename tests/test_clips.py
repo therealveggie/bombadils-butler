@@ -6,7 +6,6 @@ import numpy as np
 import pytest
 
 from bot.clips import (
-    CHANNELS,
     LONGEST_CLIP,
     PAUSE,
     SAMPLE_RATE,
@@ -26,7 +25,7 @@ def packets(seconds: float, loudness: int = SPEECH, after: float = 0) -> list[Pa
     """Make a steady tone that starts `after` seconds from the start."""
     count = round(seconds / PACKET.total_seconds())
     square_wave = np.tile([loudness] * 48 + [-loudness] * 48, 10).astype(np.int16)
-    pcm = np.repeat(square_wave, CHANNELS).tobytes()
+    pcm = square_wave.tobytes()
     return [Packet(pcm, START + timedelta(seconds=after) + i * PACKET) for i in range(count)]
 
 

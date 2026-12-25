@@ -11,7 +11,7 @@ from discord.voice import VoiceData
 
 from bot import listener as listener_module
 from bot.clips import Clip, Packet
-from bot.listener import Listener, SpeakerSink, create_bot
+from bot.listener import Listener, SpeakerSink, create_bot, to_mono
 from bot.speech import Sentence
 
 GV = Object(id=1)
@@ -78,7 +78,7 @@ def test_only_the_speaker_is_heard() -> None:
             sink.write(voice_data(bytes([user.id if user else 0] * 4)), user)
         await asyncio.sleep(0)
         assert packets.qsize() == 1
-        assert packets.get_nowait().pcm == bytes([GV.id] * 4)
+        assert packets.get_nowait().pcm == bytes([GV.id] * 2)
 
     asyncio.run(scenario())
 
@@ -143,3 +143,8 @@ def test_the_bot_has_the_two_commands() -> None:
         assert {command.name for command in bot.pending_application_commands} == {"join", "leave"}
 
     asyncio.run(scenario())
+
+
+def test_stereo_is_mixed_to_mono() -> None:
+    stereo = np.array([100, 300, -5, -5], "<i2").tobytes()
+    assert to_mono(stereo) == np.array([200, -5], "<i2").tobytes()
