@@ -1,6 +1,6 @@
 # bot
 
-The Python bot will go here. So far there is only the environment and a check that it works.
+The Python bot. So far it only sends commands to Roll20. Listening in Discord and picking music come next.
 
 ## Set up
 
@@ -12,6 +12,18 @@ This runs in WSL Ubuntu 24.04 with an NVIDIA GPU. The Windows NVIDIA driver alre
 4. Run `uv run python -m bot.check_setup`. The first run downloads the speech model to `~/.cache/huggingface` (about 1.6 GB).
 
 The check tests FFmpeg, Opus and Pycord, then transcribes a short public-domain clip on the GPU. It does not connect to Discord.
+
+## Run
+
+`uv run python -m bot` starts the bot, and Ctrl+C stops it. The Chrome extension connects to it at `localhost:8765/events`, see [extension/README.md](../extension/README.md). To send a command by hand, run `curl -d "mood combat" localhost:8765/send`.
+
+Inside the bot, the parts that send commands get the `CommandStream` that `bot/__main__.py` creates:
+
+```python
+tabs = stream.send(Command(text="mood combat"))
+```
+
+`send` returns how many Roll20 tabs got the command. With no tab connected it returns 0, and the command is dropped, not sent later. Call it from the bot's event loop, not from another thread.
 
 ## Day to day
 
