@@ -2,7 +2,15 @@
 
 Generated from `commands.json` by `uv run python -m bot.commands`. Don't edit it by hand.
 
-## `mood combat`
+## `mood`
+
+Changes the background music.
+
+- **Use when:** The scene changes to a different mood.
+
+Takes a **type**: The type of mood to set.
+
+### `mood combat`
 
 Plays the combat playlist.
 
@@ -11,20 +19,18 @@ Plays the combat playlist.
 - **Makes Haiku check:** "attack", "ambush"
 - **Examples for Haiku:** "The goblins leap out from behind the trees."
 
-## `mood tavern`
+### `mood tavern`
 
 Plays the tavern playlist.
 
 - **Use when:** The party is in an inn or tavern.
-- **Sent at once on:** none
 - **Makes Haiku check:** "tavern", "inn"
 - **Examples for Haiku:** "You push open the door of the inn."
 
-## `mood ambiance`
+### `mood ambiance`
 
 Plays the ambiance playlist.
 
 - **Use when:** The scene is calm, or the party is exploring.
-- **Sent at once on:** none
 - **Makes Haiku check:** "travel", "camp"
 - **Examples for Haiku:** "You follow the river north as the sun sets."
