@@ -61,6 +61,13 @@
       },
       "trigger_words": ["map", "arrive"],
       "examples": ["After three days on the road, you arrive in Rivendell."]
+    },
+    {
+      "name": "party",
+      "does": "Puts every player's token on the map that the players see.",
+      "use_when": "The game master wants the party on the map.",
+      "trigger_words": ["party", "tokens"],
+      "examples": ["Let me put the party on the map."]
     }
   ]
 }

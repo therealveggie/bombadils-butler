@@ -20,18 +20,33 @@ interface TokenProperties {
   layer: string;
   /** The id of the token's character, or nothing. */
   represents: string;
+  imgsrc: string;
+  /** The middle of the token, in pixels from the map's top left corner. */
+  left: number;
+  top: number;
 }
 
 type Token = Roll20Object<TokenProperties>;
 
 interface PageProperties {
   name: string;
+  /** In squares, just like the height. */
+  width: number;
+  height: number;
   archived: boolean;
 }
 
 interface CharacterProperties {
+  name: string;
+  archived: boolean;
   /** The ids of the players who control it, separated by commas, or "all". */
   controlledby: string;
+}
+
+interface Character extends Roll20Object<CharacterProperties> {
+  get<Name extends keyof CharacterProperties>(name: Name): CharacterProperties[Name];
+  /** Large fields come through a callback. This one is JSON, or empty. */
+  get(name: "_defaulttoken", callback: (json: string) => void): void;
 }
 
 interface CampaignProperties {
@@ -52,6 +67,13 @@ interface Roll20Types {
   character: CharacterProperties;
 }
 
+interface Roll20Objects {
+  jukeboxtrack: Track;
+  graphic: Token;
+  page: Roll20Object<PageProperties>;
+  character: Character;
+}
+
 interface ChatMessage {
   type: string;
   playerid: string;
@@ -61,14 +83,16 @@ interface ChatMessage {
 declare const state: Record<string, unknown>;
 
 declare function Campaign(): Roll20Object<CampaignProperties>;
+/** Gives nothing when Roll20 refuses, such as for a picture outside the GM's library. */
+declare function createObj(type: "graphic", values: TokenProperties): Token | undefined;
 declare function findObjs<Type extends keyof Roll20Types>(
   query: { type: Type } & Partial<Roll20Types[Type]>,
-): Roll20Object<Roll20Types[Type]>[];
+): Roll20Objects[Type][];
 declare function getAttrByName(characterId: string, name: string): string | undefined;
 declare function getObj<Type extends keyof Roll20Types>(
   type: Type,
   id: string,
-): Roll20Object<Roll20Types[Type]> | undefined;
+): Roll20Objects[Type] | undefined;
 declare function getSheetItem(characterId: string, name: string): Promise<string | number>;
 declare function log(message: string): void;
 declare function on(event: "ready", handler: () => void): void;

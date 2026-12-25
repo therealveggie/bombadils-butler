@@ -60,3 +60,11 @@ Moves all the players to another map.
 - **Examples for Haiku:** "After three days on the road, you arrive in Rivendell."
 
 Takes a **name**: The name of the map in Roll20. Capitals don't matter.
+
+## `party`
+
+Puts every player's token on the map that the players see.
+
+- **Use when:** The game master wants the party on the map.
+- **Makes Haiku check:** "party", "tokens"
+- **Examples for Haiku:** "Let me put the party on the map."

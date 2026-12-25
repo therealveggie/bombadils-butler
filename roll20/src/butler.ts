@@ -3,6 +3,7 @@
 import { initiative } from "./initiative.ts";
 import { map } from "./map.ts";
 import { mood, resumeMusic } from "./mood.ts";
+import { party } from "./party.ts";
 
 /** Gets the text after the command's name, such as "boss fight", and decides what to accept. */
 type Command = (text: string) => void | Promise<void>;
@@ -12,6 +13,7 @@ const COMMANDS = new Map<string, Command>([
   ["mood", mood],
   ["initiative", initiative],
   ["map", map],
+  ["party", party],
 ]);
 
 const COMMAND = /^!(\S+)\s*(.*)$/;
