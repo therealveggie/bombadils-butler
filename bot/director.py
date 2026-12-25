@@ -80,6 +80,7 @@ class Director:
         """Take in one sentence. Sends a command right away if it holds a clear phrase."""
         if self._paused:
             return
+        log.info("Heard: %s", sentence.text)
         self._remember(sentence)
         command = self._phrases.instant_command(sentence.text)
         if command is not None:
