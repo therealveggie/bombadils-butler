@@ -1,3 +1,40 @@
 # bot
 
-The Python bot will go here.
+The Python bot will go here. So far there is only the environment and a check that it works.
+
+## Set up
+
+This runs in WSL Ubuntu 24.04 with an NVIDIA GPU. The Windows NVIDIA driver already covers WSL, so don't install a Linux display driver in Ubuntu.
+
+1. Install the audio tools: `sudo apt-get update && sudo apt-get install -y ffmpeg libopus0`
+2. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), which manages the Python environment.
+3. In the repo root, run `uv sync`. It creates `.venv` (about 2.5 GB, mostly NVIDIA's CUDA libraries).
+4. Run `uv run python -m bot.check_setup`. The first run downloads the speech model to `~/.cache/huggingface` (about 1.6 GB).
+
+The check tests FFmpeg, Opus and Pycord, then transcribes a short public-domain clip on the GPU. It does not connect to Discord.
+
+## Day to day
+
+- `uv run ruff format .` formats the code, and `uv run ruff check .` lints it.
+- `uv run mypy` checks types.
+- `uv run pytest` runs the tests.
+
+Call `load_cuda_libraries()` from `bot/cuda.py` before creating a `WhisperModel`, or it won't find the CUDA libraries.
+
+## Speech model
+
+`large-v3-turbo` with `float16` is the default. Measured on the RTX 3080 (10 GB) on 2026-12-24, with an 11-second clip and about 2.6 GB already used by Windows and other apps:
+
+| Model | Compute type | Time after warm-up | GPU memory added |
+| --- | --- | --- | --- |
+| large-v3-turbo | float16 | 0.27 s | about 2.0 GB |
+| large-v3-turbo | int8_float16 | 0.28 s | about 1.1 GB |
+| small.en | float16 | 0.28 s | about 0.7 GB |
+
+If GPU memory gets tight, use `int8_float16`.
+
+## Why some versions are pinned
+
+- **Pycord** is pinned to a commit on its master branch. Discord encrypts voice calls end to end (DAVE), and no Pycord release up to 2.8.1 can receive that audio. The support was merged on 2026-12-07 in [PR 3159](https://github.com/Pycord-Development/pycord/pull/3159). Move to a normal release once one after 2.8.1 includes it. Receiving voice from a real call has not been tested here yet.
+- **davey**, the DAVE library, must stay below 0.2.0. Pycord requires this, because [version 0.2.0 broke its voice connection](https://github.com/Pycord-Development/pycord/issues/3442).
+- **PyAV** (`av`) must stay below 17 for now. faster-whisper 1.2.1 fails to open audio files with 19.1.0, and 16.1.0 works.

@@ -1,0 +1,56 @@
+[project]
+name = "bombadils-butler"
+version = "0.1.0"
+description = "D&D helper that listens to the game master in Discord and picks music in Roll20"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "py-cord[voice]",
+    "pydantic>=2.12,<3",
+    # Serves the Server-Sent Events stream that the browser extension listens to.
+    "fastapi>=0.168,<1",
+    "uvicorn>=0.58,<1",
+    "faster-whisper==1.2.1",
+    # faster-whisper 1.2.1 cannot open audio files with newer PyAV versions.
+    "av>=16,<17",
+    # CUDA 12 libraries that faster-whisper needs on the GPU (Linux only).
+    "nvidia-cublas-cu12>=12.9,<13",
+    "nvidia-cudnn-cu12>=9,<10",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.18",
+    "pytest>=9,<10",
+    "ruff>=0.14",
+]
+
+[tool.uv]
+package = false
+# Skip releases younger than a few days.
+exclude-newer = "4 days"
+
+[tool.uv.sources]
+# No Pycord release can receive voice under Discord's DAVE encryption yet (2.8.1 is the latest).
+# The fix (Pycord PR 3159) is only on master, so pin a master commit. Go back to a normal
+# version pin once a release after 2.8.1 includes it.
+py-cord = { git = "https://github.com/Pycord-Development/pycord", rev = "777bc23ccc8d000cf56248726e25bfa0dc61c49f" }
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+packages = ["bot", "tests"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[[tool.mypy.overrides]]
+# faster-whisper does not publish type information.
+module = "faster_whisper.*"
+ignore_missing_imports = true
