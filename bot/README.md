@@ -1,6 +1,6 @@
 # bot
 
-The Python bot. It listens to the DM in Discord, turns their words into text and sends commands to Roll20. Picking the music comes next.
+The Python bot. It listens to the DMs in Discord, turns their words into text and sends commands to Roll20. Picking the music comes next.
 
 ## Set up
 
@@ -27,11 +27,13 @@ tabs = stream.send(Command(text="mood combat"))
 
 ## Listening in Discord
 
-Join a voice channel, then type `/join` in the server. Only the DM can use the commands. `/leave` stops it, and so does leaving the channel or moving to another one. The bot is in the voice channel only while it listens.
+Once a DM is in a voice channel, type `/join` in the server. `/leave` stops the bot, and it also leaves when the last DM leaves its channel. The bot is in the voice channel only while it listens.
 
-The DM is the bot's owner by default. For a different DM, set `DM_USER_ID` in `.env` to their Discord user ID and restart the bot. To find the ID, turn on Developer Mode in Discord's Advanced settings, then right-click the person and choose Copy User ID.
+`/dm @Ann @Bob` sets who the DMs are, and replaces the earlier list. It also works during a call. Until someone uses it, the only DM is the bot's owner. The list is kept in `state.json`, which Git ignores.
 
-`bot/listener.py` is the only part that knows about Discord. It drops everyone's audio except the DM's as it arrives, and passes the rest on to speech-to-text.
+Only the DMs and the bot's owner can use the commands. Each DM's speech is turned into text separately, but the sentences don't say who spoke.
+
+`bot/listener.py` is the only part that knows about Discord. It drops everyone's audio except the DMs' as it arrives, and passes the rest on to speech-to-text.
 
 ## Speech-to-text
 
