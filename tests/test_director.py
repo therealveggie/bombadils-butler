@@ -594,3 +594,17 @@ def test_a_boss_keeps_the_boss_music_until_the_fight_ends() -> None:
     table.check()
     assert table.sent[-1] == "end-combat"
     assert table.director.music == "mood mine"
+
+
+def test_words_from_before_a_fight_cannot_end_it() -> None:
+    table = Table(("end-combat", "mood tavern"), None)
+    table.haiku.fighting = False
+    table.director.force("mood tavern", at(0))
+    table.say(40, "And that's the end of combat.")
+    table.say(45, "Roll initiative!")
+    table.check()
+    assert table.haiku.asked[0].fight_started_at == at(45)
+    assert table.sent == ["mood tavern", "initiative"]
+    table.say(90, "They are all dead.")
+    table.check()
+    assert table.sent == ["mood tavern", "initiative", "end-combat"]

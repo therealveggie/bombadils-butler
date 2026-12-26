@@ -44,7 +44,7 @@ place they left no longer fits. Pick "mood ambiance" until you know more.
 
 Also say whether a fight is going on. It is on from the first attack or the call for initiative. \
 A threat, such as a hand on a sword, is not an attack yet. \
-It is over when all enemies are dead, fled, surrendered or gave up, the party got \
+It is over when all enemies are dead, fled, gave up or beg for their lives, the party got \
 away, the game master wraps it up, or the party is at another place or scene. The game master \
 often ends it in a few words and never described the enemies: "that was the last of them", \
 "as you wrap up this combat" and "and we return to the plains" all end it.
@@ -62,8 +62,8 @@ combat", because the game master may still be placing them on the map. Talk abou
 itself, such as "what's your initiative bonus?" or a feat that adds to it, starts nothing.
 
 A fight against a major villain or a very powerful monster gets "mood boss" instead of "mood \
-combat". If the turn order should open too, send "mood boss" first and then "initiative". An \
-ordinary fight can also turn into a boss fight.
+combat". If the turn order should open too, send "mood boss" first and then "initiative". A \
+single ogre or bandit captain is no boss. An ordinary fight can also turn into a boss fight.
 
 "mood combat" and "initiative" don't fit while the turn order is open: that fight is on \
 already. If the game master then clearly starts another fight, the last one is over, so send \
@@ -117,6 +117,7 @@ class Situation(BaseModel):
     music: str | None = Field(description="The command that set the current music")
     music_before_fight: str | None = Field(None, description="Known only while a fight is on")
     turn_order_open: bool = False
+    fight_started_at: datetime | None = Field(None, description="Known only while a fight is on")
     fight_ended_at: datetime | None = Field(
         None, description="When the game master closed the turn order"
     )
@@ -197,6 +198,10 @@ def to_prompt(situation: Situation) -> str:
 
     before = situation.music_before_fight
     before_fight = [f"Music before the fight: {before}"] if before else []
+    started = situation.fight_started_at
+    fight_started = (
+        [f"{ago(started)} This fight started. Nothing said before that ends it."] if started else []
+    )
     ended = situation.fight_ended_at
     fight_ended = [f"{ago(ended)} The turn order was closed: that fight is over."] if ended else []
     sent = [f"{ago(command.sent_at)} {command.text}" for command in situation.sent]
@@ -208,6 +213,7 @@ def to_prompt(situation: Situation) -> str:
             f"Music set by: {situation.music or 'nothing yet'}",
             *before_fight,
             f"Turn order: {'open' if situation.turn_order_open else 'closed'}",
+            *fight_started,
             *fight_ended,
             "",
             "Already sent:",

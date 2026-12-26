@@ -89,6 +89,7 @@ class Director:
         self._in_fight = False
         # Stays closed in a fight that only got its music.
         self._turn_order_open = False
+        self._fight_started_at: datetime | None = None
         self._fight_ended_at: datetime | None = None
         self._maps: tuple[str, ...] = ()
         # When the oldest speech was said that no music check has covered yet.
@@ -179,6 +180,7 @@ class Director:
                 music=self._music,
                 music_before_fight=self._music_before_fight,
                 turn_order_open=self._turn_order_open,
+                fight_started_at=self._fight_started_at,
                 fight_ended_at=self._fight_ended_at,
                 sent=tuple(self._sent),
                 speech=tuple(self._recent_speech(now)),
@@ -295,13 +297,22 @@ class Director:
         """Make sure that a fight ends in Roll20 first, before any new mood."""
         if answer.fighting or not self._in_fight:
             return answer.commands
+        if not self._has_speech_since_fight_started():
+            # Haiku went by the words that ended an earlier fight.
+            log.info("Nothing was said since the fight started, so it goes on")
+            return [text for text in answer.commands if text != END_COMBAT and not sets_music(text)]
         others = [text for text in answer.commands if text not in {END_COMBAT, *FIGHT_MUSIC}]
         return [END_COMBAT, *others]
+
+    def _has_speech_since_fight_started(self) -> bool:
+        started = self._fight_started_at
+        return started is None or any(said.spoken_at > started for said in self._speech)
 
     def _leave_fight(self, now: datetime) -> None:
         """Take in that Roll20 closed the turn order and brought the earlier music back."""
         self._in_fight = False
         self._turn_order_open = False
+        self._fight_started_at = None
         self._fight_ended_at = now
         if self._music in FIGHT_MUSIC:
             self._music = self._music_before_fight
@@ -328,6 +339,8 @@ class Director:
             elif self._music not in FIGHT_MUSIC:
                 self._music_before_fight = self._music
             if command in FIGHT_MUSIC:
+                if command == INITIATIVE or not self._in_fight:
+                    self._fight_started_at = now
                 self._in_fight = True
                 self._fight_ended_at = None
             if not (command == INITIATIVE and self._music == BOSS_MUSIC):
