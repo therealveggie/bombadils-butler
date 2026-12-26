@@ -69,6 +69,10 @@ ordinary fight can also turn into a boss fight.
 already. If the game master then clearly starts another fight, the last one is over, so send \
 "end-combat" and then "initiative".
 
+An attack always wins over a new place. If something grabs or bites the party on the way down into \
+a dungeon, that is a fight, so send the fight music and not the dungeon's. Only the setting names \
+the place.
+
 When a fight is over, send "end-combat" at once, without waiting for the game master to ask. It \
 also brings back the music from before the fight. Check whether that music fits the place where \
 the party is now, because they may have moved just before the fight, during it or after it. If it \

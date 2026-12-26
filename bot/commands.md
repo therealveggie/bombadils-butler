@@ -48,7 +48,7 @@ Plays calm music for the outdoors.
 
 - **Use when:** The party travels or explores outdoors, such as on a road, in a forest or in the mountains, and is not in danger.
 - **Makes Haiku check:** "woods", "forest", "travel", "journey", "road", "camp", "plains", "mountains", "leave", "return", "outside"
-- **Examples for Haiku:** "You follow the river north as the sun sets.", "And we return to the plains."
+- **Examples for Haiku:** "You follow the river north as the sun sets.", "And we return to the plains.", "You leave the city through the north gate."
 
 ### `mood mine`
 

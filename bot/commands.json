@@ -46,7 +46,7 @@
             "use_when": "The party travels or explores outdoors, such as on a road, in a forest or in the mountains, and is not in danger.",
             "instant_phrases": [],
             "trigger_words": ["woods", "forest", "travel", "journey", "road", "camp", "plains", "mountains", "leave", "return", "outside"],
-            "examples": ["You follow the river north as the sun sets.", "And we return to the plains."]
+            "examples": ["You follow the river north as the sun sets.", "And we return to the plains.", "You leave the city through the north gate."]
           },
           {
             "value": "mine",

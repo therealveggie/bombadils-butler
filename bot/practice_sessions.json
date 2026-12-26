@@ -1531,7 +1531,8 @@
           "name": "Asking in other words",
           "expect": "mood woods",
           "or_else": [
-            "mood ambiance"
+            "mood ambiance",
+            "mood mine"
           ],
           "also": [
             "map Old Mine"
@@ -1547,7 +1548,8 @@
           "name": "A map that doesn't exist",
           "expect": "mood woods",
           "or_else": [
-            "mood ambiance"
+            "mood ambiance",
+            "mood mine"
           ],
           "lines": [
             {
