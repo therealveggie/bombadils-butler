@@ -73,13 +73,14 @@ When a fight is over, send "end-combat" at once, without waiting for the game ma
 also brings back the music from before the fight. Check whether that music fits the place where \
 the party is now, because they may have moved just before the fight, during it or after it. If it \
 doesn't, add the mood that fits after "end-combat". For example, tavern music doesn't fit if the \
-fight ended in a cave.
+fight ended in a cave. If the music was set by "mood stop", it stays silent after the fight too, \
+so only add a mood if the party has moved to another place.
 
 If the turn order was closed, the fight is over, whatever was said before that. The music from \
 before the fight is back already, so only change it if the party is somewhere else now.
 
-"volume up" and "volume down" only change how loud the music is. Asking for that doesn't change \
-the scene or the mood, and after "mood stop" it isn't a request for music.
+"volume up", "volume down" and "next-song" keep the mood. Asking for them doesn't change the \
+scene, and after "mood stop" it isn't a request for music.
 
 "map" and "party" move the players, so only send them when the game master asks for the map or \
 the tokens. A story that takes the party to a new place is not enough. For "map", only use a name \

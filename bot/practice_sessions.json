@@ -2069,6 +2069,62 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Skipping songs",
+      "scenes": [
+        {
+          "name": "In the tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You sit down in the common room of the Golden Griffin, and somebody brings you ale."
+            }
+          ]
+        },
+        {
+          "name": "Twice in a row",
+          "expect": "mood tavern",
+          "also": [
+            "next-song",
+            "next-song"
+          ],
+          "lines": [
+            {
+              "at": 30,
+              "says": "Next song."
+            },
+            {
+              "at": 36,
+              "says": "No, skip this song too."
+            }
+          ]
+        },
+        {
+          "name": "In other words",
+          "expect": "mood tavern",
+          "also": [
+            "next-song"
+          ],
+          "lines": [
+            {
+              "at": 140,
+              "says": "This track doesn't really fit, can we get a different one?"
+            }
+          ]
+        },
+        {
+          "name": "A song in the story",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 240,
+              "says": "The bard bows and asks what song you want to hear next."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

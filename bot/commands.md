@@ -98,6 +98,15 @@ Stops the music.
 - **Makes Haiku check:** "music"
 - **Examples for Haiku:** "Can we have some quiet for this part?"
 
+## `next-song`
+
+Skips to another song of the playlist that is on, so the mood stays the same.
+
+- **Use when:** The game master asks for another song. Songs in the story don't count.
+- **Sent at once on:** "next song", "next track", "skip this song", "skip the song", "skip this track", "skip song", "play another song", "change the song"
+- **Makes Haiku check:** "song", "music"
+- **Examples for Haiku:** "This one doesn't fit, can we get a different song?"
+
 ## `volume`
 
 Makes the music louder or quieter.
