@@ -3,7 +3,7 @@
 import { endCombat, watchTurnOrder } from "./end-combat.ts";
 import { initiative } from "./initiative.ts";
 import { map } from "./map.ts";
-import { mood, resumeMusic } from "./mood.ts";
+import { mood, nextSong, resumeMusic } from "./mood.ts";
 import { party } from "./party.ts";
 import { volume } from "./volume.ts";
 
@@ -13,6 +13,7 @@ type Command = (text: string) => void | Promise<void>;
 // Every command here must also be in bot/commands.json.
 const COMMANDS = new Map<string, Command>([
   ["mood", mood],
+  ["next-song", nextSong],
   ["volume", volume],
   ["initiative", initiative],
   ["end-combat", endCombat],

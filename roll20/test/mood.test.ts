@@ -158,3 +158,37 @@ test("a fade that was cut off by a sandbox restart is finished", () => {
   assert.deepEqual(game.volumes("lute", "drums"), [40, 50]);
   assert.equal(Object.keys(music.fades).length, 0);
 });
+
+test("!next-song fades to another song of the same playlist, and never to the same one", () => {
+  changeMood("!mood combat");
+  for (const expected of ["horns", "drums", "horns"]) {
+    changeMood("!next-song");
+    assert.deepEqual(game.playing(), [expected]);
+  }
+  assert.deepEqual(game.volumes("drums", "horns"), [30, 30]);
+  assert.deepEqual(game.whispers, []);
+});
+
+test("skipping twice in a row leaves one song", () => {
+  changeMood("!mood combat");
+  game.say("!next-song");
+  changeMood("!next-song");
+  assert.deepEqual(game.playing(), ["drums"]);
+  assert.deepEqual(game.volumes("drums", "horns"), [30, 30]);
+});
+
+test("the playlist goes on after a skipped song", () => {
+  changeMood("!mood combat");
+  changeMood("!next-song");
+  game.finish("horns");
+  assert.deepEqual(game.playing(), ["drums"]);
+});
+
+test("!next-song without another song only whispers", () => {
+  changeMood("!next-song");
+  assert.deepEqual(game.playing(), []);
+  changeMood("!mood tavern");
+  changeMood("!next-song");
+  assert.deepEqual(game.playing(), ["lute"]);
+  assert.equal(game.whispers.length, 2);
+});
