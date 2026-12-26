@@ -43,6 +43,7 @@ After "so you head out of the shop", they are outside and on their way, so the m
 place they left no longer fits. Pick the calm mood until you know more.
 
 Also say whether a fight is going on. It is on from the first attack or the call for initiative. \
+A threat, such as a hand on a sword, is not an attack yet. \
 It is over when all enemies are dead, fled, surrendered or gave up, the party got \
 away, the game master wraps it up, or the party is at another place or scene. The game master \
 often ends it in a few words and never described the enemies: "that was the last of them", \
@@ -64,8 +65,10 @@ Neither fits while the turn order is open: that fight is on already. If the game
 clearly starts another fight, the last one is over, so send "end-combat" and then "initiative".
 
 When a fight is over, send "end-combat" at once, without waiting for the game master to ask. It \
-also brings back the music from before the fight. Only if the party is somewhere else now, add \
-the mood that fits the new place after it.
+also brings back the music from before the fight. Check whether that music fits the place where \
+the party is now, because they may have moved just before the fight, during it or after it. If it \
+doesn't, add the mood that fits after "end-combat". For example, tavern music doesn't fit if the \
+fight ended in a cave.
 
 If the turn order was closed, the fight is over, whatever was said before that. The music from \
 before the fight is back already, so only change it if the party is somewhere else now.

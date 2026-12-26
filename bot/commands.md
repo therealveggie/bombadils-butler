@@ -30,7 +30,7 @@ Plays the tavern playlist.
 
 Plays the ambiance playlist.
 
-- **Use when:** The scene is calm, or the party is exploring.
+- **Use when:** The scene is calm, or the party is exploring, travelling, or in a town, a market or a shop.
 - **Makes Haiku check:** "travel", "camp", "journey", "road", "forest", "leave", "enter", "arrive", "return", "outside", "plains", "wrap up", "combat is over", "combat's over", "fight is over"
 - **Examples for Haiku:** "You follow the river north as the sun sets.", "And we return to the plains."
 
