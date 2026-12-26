@@ -41,6 +41,8 @@ interface CharacterProperties {
   archived: boolean;
   /** The ids of the players who control it, separated by commas, or "all". */
   controlledby: string;
+  /** The name of its character sheet, or nothing if it never had one. */
+  charactersheetname: string;
 }
 
 interface Character extends Roll20Object<CharacterProperties> {
@@ -52,6 +54,8 @@ interface Character extends Roll20Object<CharacterProperties> {
 interface AttributeProperties {
   characterid: string;
   name: string;
+  /** The 2024 sheet keeps everything in "store", with each stat as an integrant. */
+  current: { integrants?: { integrants?: Record<string, unknown> } };
 }
 
 interface CampaignProperties {

@@ -50,15 +50,19 @@ interface CharacterValues {
   picture?: string;
   /** Stored on the character, as older sheets do. */
   attribute?: string;
-  /** Calculated by the sheet, as newer ones do from their "store" attribute. */
+  /** Calculated by the sheet, as newer ones do. */
   sheetItem?: number;
+  /** Has a newer sheet, but no stats yet. */
+  loading?: boolean;
 }
 
 class FakeCharacter extends FakeObject<CharacterProperties> {
   private readonly defaultToken: string;
 
-  constructor(id: string, { controlledby = "", picture }: CharacterValues) {
-    super(id, { name: id, archived: false, controlledby });
+  constructor(id: string, character: CharacterValues) {
+    const { controlledby = "", picture, sheetItem, loading } = character;
+    const charactersheetname = loading || sheetItem !== undefined ? "dnd2024byroll20" : "";
+    super(id, { name: id, archived: false, controlledby, charactersheetname });
     this.defaultToken = picture ? JSON.stringify({ imgsrc: picture }) : "";
   }
 
@@ -122,9 +126,9 @@ export class Game {
         this.objects(type).find((object) => object.id === id),
       getAttrByName: (id: string) => this.characters.get(id)?.attribute,
       getSheetItem: async (id: string) => {
-        const bonus = this.characters.get(id)?.sheetItem;
-        if (bonus === undefined) throw new Error(`${id} would keep a bonus of 0`);
-        return bonus;
+        const character = this.characters.get(id);
+        if (character?.loading) throw new Error(`${id} would keep a bonus of 0`);
+        return character?.sheetItem ?? 0;
       },
       Campaign: () => this.campaign,
     });
@@ -177,9 +181,12 @@ export class Game {
 
   private objects(type: keyof Roll20Types): FakeObject<Roll20Types[keyof Roll20Types]>[] {
     const characters = [...this.characters].map(([id, values]) => new FakeCharacter(id, values));
-    const attributes = [...this.characters]
-      .filter(([, { sheetItem }]) => sheetItem !== undefined)
-      .map(([id]) => new FakeObject(`store-${id}`, { characterid: id, name: "store" }));
+    // While the stats load, Roll20 already has a store without them.
+    const attributes = [...this.characters].map(([id, { loading }]) => {
+      const integrants = loading ? {} : { dexterity: {} };
+      const current = { integrants: { integrants } };
+      return new FakeObject(`store-${id}`, { characterid: id, name: "store", current });
+    });
     return {
       jukeboxtrack: this.tracks,
       graphic: this.tokens,
