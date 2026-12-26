@@ -37,7 +37,7 @@ Every command in the list works this way, so a new one needs no change to the di
 
 Closing the turn order in Roll20 by hand ends the fight for the bot too (`bot/turn_order.py`).
 
-"Turn the music down" and "turn the music up" change the volume by one step at once, as often as you say it. They don't change the mood.
+"Turn the music down" and "turn the music up" change the volume by one step at once, as often as you say it. "Next song" skips to another song in the same playlist. None of them changes the mood.
 
 `map` and `party` move the players, so Haiku only sends them when the game master asks. It can only pick a map that exists. The browser extension reports their names (`bot/maps.py`), and until then no map is sent by voice.
 

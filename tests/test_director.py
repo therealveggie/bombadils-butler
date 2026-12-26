@@ -567,11 +567,14 @@ def test_only_existing_maps_are_sent(name: str) -> None:
     assert table.haiku.asked[0].maps == ("Bree", "Rivendell", "Prancing Pony")
 
 
-def test_volume_changes_each_time_and_leaves_the_music_alone() -> None:
+def test_volume_and_song_change_each_time_and_keep_the_mood() -> None:
     table = Table()
     table.director.force("mood tavern", at(0))
     table.say(5, "Turn the music down.")
     table.say(8, "Turn down the music.")
     table.say(12, "Turn the volume up again.")
-    assert table.sent == ["mood tavern", "volume down", "volume down", "volume up"]
+    table.say(15, "Next song.")
+    table.say(17, "Next song.")
+    volume = ["volume down", "volume down", "volume up"]
+    assert table.sent == ["mood tavern", *volume, "next-song", "next-song"]
     assert table.director.music == "mood tavern"
