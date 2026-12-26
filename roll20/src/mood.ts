@@ -72,6 +72,18 @@ export function leaveCombat(): void {
   mood(before?.n ?? "stop");
 }
 
+/** Changes the normal volume of every track. A fade that is going on works towards the new one. */
+export function changeVolumes(change: (volume: number) => number): void {
+  const { fades, trackId } = savedMusic();
+  const fading = Object.keys(fades).length > 0;
+  for (const track of findObjs({ type: "jukeboxtrack" })) {
+    const fade = startFade(track, track.id === trackId ? FADE_STEPS : 0);
+    fade.volume = change(fade.volume);
+  }
+  // Otherwise the fade does it at its end, because a change now would delay the new music.
+  if (!fading) restoreVolumes();
+}
+
 function playlists(): Playlist[] {
   // The jukebox folder also lists loose tracks, as plain ids.
   const folder = JSON.parse(Campaign().get("jukeboxfolder") || "[]") as (Playlist | string)[];

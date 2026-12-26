@@ -43,6 +43,32 @@ Stops the music.
 - **Makes Haiku check:** "music"
 - **Examples for Haiku:** "Can we have some quiet for this part?"
 
+## `volume`
+
+Makes the music louder or quieter.
+
+- **Use when:** The game master asks for it. Loud or quiet things in the story don't count.
+
+Takes a **direction**: Which way to change the volume, by one step.
+
+### `volume up`
+
+Makes the music louder.
+
+- **Use when:** The game master asks for louder music, or can't hear it.
+- **Sent at once on:** "turn up the music", "turn the music up", "music up", "make the music louder", "louder music"
+- **Makes Haiku check:** "music", "volume", "louder"
+- **Examples for Haiku:** "Can we get that a bit louder?"
+
+### `volume down`
+
+Makes the music quieter, but doesn't stop it.
+
+- **Use when:** The game master asks for quieter music, or says it is too loud.
+- **Sent at once on:** "turn down the music", "turn the music down", "music down", "make the music quieter", "quieter music"
+- **Makes Haiku check:** "music", "volume", "quieter", "too loud"
+- **Examples for Haiku:** "The music's a bit much, I can't hear anyone."
+
 ## `initiative`
 
 Starts the combat music and a new turn order, and rolls for the non-player characters.
