@@ -5,6 +5,7 @@ import { setImmediate } from "node:timers/promises";
 import { Game } from "./game.ts";
 
 const PICTURE = "https://files.d20.io/images/1/abc/max.png?123";
+const MARKETPLACE_PICTURE = "https://files.d20.io/marketplace/1/abc/max.png?123";
 
 let game: Game;
 
@@ -61,10 +62,12 @@ test("a character that is already on the map gets no second token", async () => 
 test("the GM hears which characters could not be added", async () => {
   game.addCharacter("frodo", { controlledby: "player", picture: PICTURE });
   game.addCharacter("sam", { controlledby: "player" });
-  game.addCharacter("pippin", { controlledby: "player", picture: "https://example.com/max.png" });
+  game.addCharacter("pippin", { controlledby: "player", picture: MARKETPLACE_PICTURE });
+  await loadParty();
   await loadParty();
   assert.equal(game.tokens.length, 1);
-  assert.match(game.whispers[0] ?? "", /^\/w gm .*: sam, pippin\.$/);
+  for (const whisper of game.whispers) assert.match(whisper, /^\/w gm .*: sam, pippin\.$/);
+  assert.equal(game.whispers.length, 2);
 });
 
 test("the GM hears when no player has a character", async () => {
