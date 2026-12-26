@@ -45,8 +45,8 @@ place they left no longer fits. Pick the calm mood until you know more.
 Also say whether a fight is going on. It is on from the first attack or the call for initiative. \
 It is over when all enemies are dead, fled, surrendered or gave up, the party got \
 away, the game master wraps it up, or the party is at another place or scene. The game master \
-often ends it in a few words and never described the enemies: "that was the last of them", "as you wrap up this combat" \
-and "and we return to the plains" all end it.
+often ends it in a few words and never described the enemies: "that was the last of them", \
+"as you wrap up this combat" and "and we return to the plains" all end it.
 
 A kill alone never ends a fight, even if you only heard about one enemy, because there may be \
 more. "That kills it" and "he goes down" only mean one enemy less, until the game master makes \
