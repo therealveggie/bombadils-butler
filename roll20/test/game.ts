@@ -11,6 +11,7 @@ const PLAYLISTS = [
   "loose-track",
   { n: "combat", id: "pl-combat", i: ["drums", "horns"] },
   { n: "tavern", id: "pl-tavern", i: ["lute"] },
+  { n: "boss", id: "pl-boss", i: ["horns"] },
   { n: "boss fight", id: "pl-boss-fight", i: ["horns"] },
   { n: "empty", id: "pl-empty", i: [] },
 ];
@@ -38,12 +39,29 @@ export function wait(ms: number): void {
   for (let passed = 0; passed < ms; passed += 100) mock.timers.tick(100);
 }
 
-interface Character {
+interface CharacterValues {
   controlledby?: string;
+  /** The picture of the default token. */
+  picture?: string;
   /** Stored on the character, as older sheets do. */
   attribute?: string;
   /** Calculated by the sheet, as newer ones do. */
   sheetItem?: number;
+}
+
+class FakeCharacter extends FakeObject<CharacterProperties> {
+  private readonly defaultToken: string;
+
+  constructor(id: string, { controlledby = "", picture }: CharacterValues) {
+    super(id, { name: id, archived: false, controlledby });
+    this.defaultToken = picture ? JSON.stringify({ imgsrc: picture }) : "";
+  }
+
+  override get(name: never, callback?: (json: string) => void): never {
+    if (!callback) return super.get(name);
+    callback(this.defaultToken);
+    return undefined as never;
+  }
 }
 
 export class Game {
@@ -54,13 +72,20 @@ export class Game {
   readonly campaign = new FakeObject<CampaignProperties>("root", {
     jukeboxfolder: JSON.stringify(PLAYLISTS),
     playerpageid: "start",
+    playerspecificpages: false,
     turnorder: "",
     initiativepage: false,
   });
   /** What randomInteger returns, in order. After these it returns 1. */
   readonly rolls: number[] = [];
-  private readonly characters = new Map<string, Character>();
-  private readonly tokens: FakeObject<TokenProperties>[] = [];
+  private readonly characters = new Map<string, CharacterValues>();
+  readonly tokens: FakeObject<TokenProperties>[] = [];
+  private readonly pages = [
+    { name: "Start", archived: false },
+    { name: "Rivendell", archived: false },
+    { name: "The Prancing Pony", archived: false },
+    { name: "Old Forest", archived: true },
+  ].map((page) => new FakeObject(page.name.toLowerCase(), { ...page, width: 20, height: 10 }));
   private readonly tracks = ["rain", "loose-track", "drums", "horns", "lute"].map(
     (id) => new FakeObject(id, { title: id, playing: false, softstop: false, volume: 30 }),
   );
@@ -80,6 +105,14 @@ export class Game {
         this.objects(type).filter((object) =>
           Object.entries(wanted).every(([name, value]) => object.get(name as never) === value),
         ),
+      createObj: (_type: string, values: TokenProperties) => {
+        const token = new FakeObject(`token-${this.tokens.length}`, values);
+        // With another picture, Roll20 returns nothing but still finds the token later.
+        this.tokens.push(token);
+        return /^https:\/\/files\.d20\.io\/images\/.*\/thumb\./.test(values.imgsrc)
+          ? token
+          : undefined;
+      },
       getObj: (type: keyof Roll20Types, id: string) =>
         this.objects(type).find((object) => object.id === id),
       getAttrByName: (id: string) => this.characters.get(id)?.attribute,
@@ -94,10 +127,15 @@ export class Game {
     this.emit("chat:message", { type: "api", playerid: "gm", content, ...sender });
   }
 
-  /** Puts a character's token on the players' map, or elsewhere. The token has the same id. */
-  addToken(id: string, character: Character, place: Partial<TokenProperties> = {}): void {
+  addCharacter(id: string, character: CharacterValues): void {
     this.characters.set(id, character);
-    const values = { pageid: "start", layer: "objects", represents: id, ...place };
+  }
+
+  /** Puts a character's token on the players' map, or elsewhere. The token has the same id. */
+  addToken(id: string, character: CharacterValues, place: Partial<TokenProperties> = {}): void {
+    this.addCharacter(id, character);
+    const position = { imgsrc: "", left: 35, top: 35 };
+    const values = { pageid: "start", layer: "objects", represents: id, ...position, ...place };
     this.tokens.push(new FakeObject(id, values));
   }
 
@@ -129,10 +167,13 @@ export class Game {
   }
 
   private objects(type: keyof Roll20Types): FakeObject<Roll20Types[keyof Roll20Types]>[] {
-    const characters = [...this.characters].map(
-      ([id, { controlledby = "" }]) => new FakeObject(id, { controlledby }),
-    );
-    return { jukeboxtrack: this.tracks, graphic: this.tokens, character: characters }[type];
+    const characters = [...this.characters].map(([id, values]) => new FakeCharacter(id, values));
+    return {
+      jukeboxtrack: this.tracks,
+      graphic: this.tokens,
+      page: this.pages,
+      character: characters,
+    }[type];
   }
 
   private emit(event: string, value?: unknown): void {

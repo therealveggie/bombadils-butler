@@ -1,4 +1,5 @@
 // "!mood <playlist>" fades to that jukebox playlist, and "!mood stop" fades to silence.
+// "!next-song" fades to another track of the same playlist.
 //
 // Roll20's own playJukeboxPlaylist and stopJukeboxPlaylist do nothing in the current jukebox
 // (tested December 2026), so this plays a playlist one track at a time, in shuffled order.
@@ -31,6 +32,8 @@ export interface Music {
 }
 
 const COMBAT = "combat";
+/** The playlists for fights. When the fight ends, the mood from before it comes back. */
+const FIGHT_MOODS = new Set([COMBAT, "boss"]);
 const FADE_STEPS = 10;
 const STEP_MS = 300;
 // Roll20 only starts and stops sounds once the jukebox has had no changes for half a second.
@@ -59,17 +62,51 @@ export function mood(name: string): void {
     return;
   }
   if (isOn(playlist)) return;
-  if (name === COMBAT) savedMusic().beforeCombat = playlists().find(isOn)?.id ?? null;
+  if (FIGHT_MOODS.has(name) && !isFightMusicOn()) {
+    savedMusic().beforeCombat = playlists().find(isOn)?.id ?? null;
+  }
   fadeTo(track, playlist.id);
   log(`Butler: ${name} plays "${track.get("title")}"`);
 }
 
+export function nextSong(): void {
+  const playlist = playlists().find(isOn);
+  if (!playlist) {
+    whisperToGm("No playlist is on.");
+    return;
+  }
+  const { trackId } = savedMusic();
+  const track = pickTrack(playlist, trackId);
+  if (!track || track.id === trackId) {
+    whisperToGm(`There is no other song in "${playlist.n}".`);
+    return;
+  }
+  fadeTo(track, playlist.id);
+  log(`Butler: ${playlist.n} skips to "${track.get("title")}"`);
+}
+
+/** Starts the combat music, unless the fight has its own music already. */
+export function enterCombat(): void {
+  if (!isFightMusicOn()) mood(COMBAT);
+}
+
 /** Goes back to the mood from before the fight, unless another one was picked since. */
 export function leaveCombat(): void {
-  const current = playlists().find(isOn);
-  if (current?.n !== COMBAT) return;
+  if (!isFightMusicOn()) return;
   const before = playlists().find(({ id }) => id === savedMusic().beforeCombat);
   mood(before?.n ?? "stop");
+}
+
+/** Changes the normal volume of every track. A fade that is going on works towards the new one. */
+export function changeVolumes(change: (volume: number) => number): void {
+  const { fades, trackId } = savedMusic();
+  const fading = Object.keys(fades).length > 0;
+  for (const track of findObjs({ type: "jukeboxtrack" })) {
+    const fade = startFade(track, track.id === trackId ? FADE_STEPS : 0);
+    fade.volume = change(fade.volume);
+  }
+  // Otherwise the fade does it at its end, because a change now would delay the new music.
+  if (!fading) restoreVolumes();
 }
 
 function playlists(): Playlist[] {
@@ -78,7 +115,11 @@ function playlists(): Playlist[] {
   return folder.filter((entry) => typeof entry === "object");
 }
 
-function pickTrack(playlist: Playlist, previousId?: string): Track | undefined {
+function isFightMusicOn(): boolean {
+  return playlists().some((playlist) => FIGHT_MOODS.has(playlist.n) && isOn(playlist));
+}
+
+function pickTrack(playlist: Playlist, previousId?: string | null): Track | undefined {
   const tracks = playlist.i.flatMap((id) => getObj("jukeboxtrack", id) ?? []);
   const others = tracks.filter(({ id }) => id !== previousId);
   const choices = others.length ? others : tracks;

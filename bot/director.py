@@ -25,15 +25,22 @@ from bot.speech import Sentence
 
 MOOD = "mood"
 SILENCE = "mood stop"
-# Starts the combat music too.
+# Starts the combat music too, unless boss music is on.
 INITIATIVE = "initiative"
-FIGHT_MUSIC = frozenset({INITIATIVE, "mood combat"})
+COMBAT_MUSIC = "mood combat"
+BOSS_MUSIC = "mood boss"
+FIGHT_MUSIC = frozenset({INITIATIVE, COMBAT_MUSIC, BOSS_MUSIC})
+# Closes the turn order. Roll20 then brings back the music from before the fight.
+END_COMBAT = "end-combat"
+MAP = "map"
 
 # Speech-to-text sometimes makes this up during silence.
 MADE_UP_SPEECH = "thank you"
 # A phrase can go on in the next sentence if that starts this soon after the start of the last one,
 # which can take 6 seconds to say.
 SPLIT_PHRASE_WINDOW = timedelta(seconds=8)
+# Haiku may only open the turn order if a fight was announced this recently.
+ANNOUNCEMENT_WINDOW = timedelta(seconds=15)
 
 log = logging.getLogger(__name__)
 
@@ -44,7 +51,6 @@ class DirectorSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="DIRECTOR_", env_file=".env", extra="ignore")
 
     cooldown_seconds: float = Field(2, ge=0, description="How long the music stays put")
-    repeat_seconds: float = Field(30, ge=0, description="How long a repeated phrase is ignored")
     check_seconds: float = Field(2, gt=0, description="How long speech may wait for Haiku")
     memory_seconds: float = Field(90, gt=0, description="How much speech Haiku gets to read")
 
@@ -71,7 +77,6 @@ class Director:
         self._send_to_roll20 = send
         self._chooser = chooser
         self._cooldown = timedelta(seconds=settings.cooldown_seconds)
-        self._repeat_window = timedelta(seconds=settings.repeat_seconds)
         self._longest_wait = timedelta(seconds=settings.check_seconds)
         self._memory = timedelta(seconds=settings.memory_seconds)
 
@@ -81,6 +86,12 @@ class Director:
         self._music: str | None = None
         self._music_before_fight: str | None = None
         self._music_changed_at: datetime | None = None
+        self._in_fight = False
+        # Stays closed in a fight that only got its music.
+        self._turn_order_open = False
+        self._fight_started_at: datetime | None = None
+        self._fight_ended_at: datetime | None = None
+        self._maps: tuple[str, ...] = ()
         # When the oldest speech was said that no music check has covered yet.
         self._unchecked_since: datetime | None = None
         self._mood_hinted_at: datetime | None = None
@@ -105,7 +116,9 @@ class Director:
             self._take_hints(
                 self._phrases.triggered_commands(sentence.text, before), sentence.spoken_at
             )
-        elif not self._is_repeat(command, sentence.spoken_at):
+        elif command == INITIATIVE and self._turn_order_open:
+            log.info("The turn order is open already, so it isn't rolled again")
+        else:
             self._send(command, sentence.spoken_at)
         self._wake.set()
 
@@ -115,6 +128,24 @@ class Director:
         Returns how many Roll20 tabs got it. Raises UnknownCommandError if it isn't listed.
         """
         return self._send(command, now)
+
+    def end_fight(self, now: datetime) -> None:
+        """Take in that the turn order was closed. Roll20 has already put the earlier music back.
+
+        Haiku is asked at once whether that music still fits, because the party may have moved on.
+        """
+        if not self._in_fight:
+            return
+        log.info("The turn order was closed, so the fight is over")
+        self._leave_fight(now)
+        if not self._paused:
+            self._unchecked_since = self._mood_hinted_at = now
+        self._wake.set()
+
+    def set_maps(self, names: tuple[str, ...]) -> None:
+        """Take in the names of all the maps in Roll20. Haiku can only pick one of these."""
+        log.info("Roll20 has %d maps", len(names))
+        self._maps = names
 
     def pause(self) -> None:
         """Ignore all speech until resume()."""
@@ -139,6 +170,8 @@ class Director:
             self._unchecked_since = None
             self._mood_hinted_at = None
         music_changed_at = self._music_changed_at
+        if self._fight_ended_at and now - self._fight_ended_at > self._memory:
+            self._fight_ended_at = None
         self._sent = [sent for sent in self._sent if now - sent.sent_at <= self._memory]
         answer = await self._chooser.choose(
             Situation(
@@ -146,8 +179,12 @@ class Director:
                 setting=self._setting,
                 music=self._music,
                 music_before_fight=self._music_before_fight,
+                turn_order_open=self._turn_order_open,
+                fight_started_at=self._fight_started_at,
+                fight_ended_at=self._fight_ended_at,
                 sent=tuple(self._sent),
                 speech=tuple(self._recent_speech(now)),
+                maps=self._maps,
             )
         )
         if answer is None:
@@ -155,14 +192,19 @@ class Director:
         if answer.setting != self._setting:
             log.info("Setting: %s", answer.setting)
             self._setting = answer.setting
-        for command in self._with_end_of_fight(answer):
+        for pick in self._with_end_of_fight(answer):
+            # An attack that is only part of the story must not touch the turn order.
+            unannounced = pick == INITIATIVE and not self._is_fight_announced(now)
+            command = COMBAT_MUSIC if unannounced else pick
             # A pause, a clear phrase or a forced command during the check wins over its answer.
             if self._paused:
                 return
-            if _is_mood(command) and self._music_changed_at != music_changed_at:
+            touches_music = sets_music(command) or command == END_COMBAT
+            if touches_music and self._music_changed_at != music_changed_at:
                 continue
             if self._fits(command, now):
                 self._try_to_send(command, now)
+                music_changed_at = self._music_changed_at
 
     async def run(self, sentences: asyncio.Queue[Sentence]) -> None:
         """Follow the game master's speech until cancelled."""
@@ -206,7 +248,9 @@ class Director:
 
     def _take_hints(self, commands: set[str], now: datetime) -> None:
         # Every "attack" in a fight would otherwise be a call to Claude.
-        known = {self._music, "mood combat"} if self._music in FIGHT_MUSIC else {self._music}
+        known = (
+            {self._music, COMBAT_MUSIC, BOSS_MUSIC} if self._music in FIGHT_MUSIC else {self._music}
+        )
         for command in commands - known:
             if _is_mood(command):
                 self._mood_hinted_at = self._mood_hinted_at or now
@@ -222,29 +266,58 @@ class Director:
     def _is_music_cooling_down(self, now: datetime) -> bool:
         return self._music_changed_at is not None and now < self._music_changed_at + self._cooldown
 
-    def _is_repeat(self, command: str, now: datetime) -> bool:
-        """Tell whether a clear phrase was only said again, which mustn't roll a new turn order."""
-        if _sets_music(command) and command != self._music:
-            return False
-        return any(
-            sent.text == command and now - sent.sent_at < self._repeat_window for sent in self._sent
-        )
-
     def _fits(self, command: str, now: datetime) -> bool:
         """Tell whether Haiku may send this command now."""
-        if self._music == INITIATIVE and command in FIGHT_MUSIC:
-            return False  # The fight is on already, and only a clear phrase may roll again.
+        if command == INITIATIVE and self._turn_order_open:
+            return False  # It would clear the rolls of the fight that is on.
+        if command == COMBAT_MUSIC and self._music in FIGHT_MUSIC:
+            return False  # A fight has its music already, and a boss keeps his to the end.
         if _is_mood(command):
             return command != self._music and not self._is_music_cooling_down(now)
+        if command == END_COMBAT:
+            wanted = self._in_fight or self._fight_ended_at is None
+            return wanted and not self._is_music_cooling_down(now)
+        if command.startswith(f"{MAP} ") and not self._has_map(command.removeprefix(f"{MAP} ")):
+            log.warning("Roll20 has no map for '%s'", command)
+            return False
         # Haiku still sees the words that led to an earlier command.
         return all(sent.text != command for sent in self._sent)
 
+    def _is_fight_announced(self, now: datetime) -> bool:
+        return any(
+            INITIATIVE in self._phrases.triggered_commands(said.text)
+            for said in self._speech
+            if now - said.spoken_at <= ANNOUNCEMENT_WINDOW
+        )
+
+    def _has_map(self, name: str) -> bool:
+        return name.casefold() in {known.casefold() for known in self._maps}
+
     def _with_end_of_fight(self, answer: Answer) -> list[str]:
-        """Bring back the music from before a fight that is over, if Haiku picked no other."""
-        before = self._music_before_fight
-        if answer.fighting or before is None or any(map(_sets_music, answer.commands)):
+        """Make sure that a fight ends in Roll20 first, before any new mood."""
+        if answer.fighting or not self._in_fight:
             return answer.commands
-        return [*answer.commands, before]
+        if not self._has_speech_since_fight_started():
+            # Haiku went by the words that ended an earlier fight.
+            log.info("Nothing was said since the fight started, so it goes on")
+            return [text for text in answer.commands if text != END_COMBAT and not sets_music(text)]
+        others = [text for text in answer.commands if text not in {END_COMBAT, *FIGHT_MUSIC}]
+        return [END_COMBAT, *others]
+
+    def _has_speech_since_fight_started(self) -> bool:
+        started = self._fight_started_at
+        return started is None or any(said.spoken_at > started for said in self._speech)
+
+    def _leave_fight(self, now: datetime) -> None:
+        """Take in that Roll20 closed the turn order and brought the earlier music back."""
+        self._in_fight = False
+        self._turn_order_open = False
+        self._fight_started_at = None
+        self._fight_ended_at = now
+        if self._music in FIGHT_MUSIC:
+            self._music = self._music_before_fight
+            self._music_before_fight = None
+            self._music_changed_at = None
 
     def _try_to_send(self, command: str, now: datetime) -> None:
         try:
@@ -260,14 +333,24 @@ class Director:
             return 0
         log.info("Sent '%s'", command)
         self._sent.append(SentCommand(text=command, sent_at=now))
-        if _sets_music(command):
+        if sets_music(command):
             if command not in FIGHT_MUSIC:
                 self._music_before_fight = None
             elif self._music not in FIGHT_MUSIC:
                 self._music_before_fight = self._music
-            self._music = command
+            if command in FIGHT_MUSIC:
+                if command == INITIATIVE or not self._in_fight:
+                    self._fight_started_at = now
+                self._in_fight = True
+                self._fight_ended_at = None
+            if not (command == INITIATIVE and self._music == BOSS_MUSIC):
+                self._music = command
             self._music_changed_at = now
             self._mood_hinted_at = None
+        if command == INITIATIVE:
+            self._turn_order_open = True
+        if command == END_COMBAT:
+            self._leave_fight(now)
         if command == SILENCE:
             # Otherwise Haiku could bring the music back because of what was said before.
             self._speech.clear()
@@ -280,5 +363,5 @@ def _is_mood(command: str) -> bool:
     return command.split(" ")[0] == MOOD
 
 
-def _sets_music(command: str) -> bool:
+def sets_music(command: str) -> bool:
     return _is_mood(command) or command == INITIATIVE

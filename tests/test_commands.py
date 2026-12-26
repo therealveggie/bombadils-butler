@@ -29,16 +29,23 @@ def test_mood_is_one_command_with_a_type() -> None:
         "mood combat",
         "mood tavern",
         "mood ambiance",
+        "mood boss",
+        "mood woods",
+        "mood mine",
+        "mood town",
+        "mood epic",
+        "mood solemn",
+        "mood cyberpunk",
         "mood stop",
     ]
 
 
-def test_only_roll_initiative_and_stopping_the_music_are_instant() -> None:
+def test_only_roll_initiative_and_asking_for_a_change_of_the_music_are_instant() -> None:
     instant = {
         phrase: text
         for text, guidance in load_commands().complete()
         for phrase in guidance.instant_phrases
-        if text != "mood stop"
+        if text not in ("mood stop", "next-song", "volume up", "volume down")
     }
     misheard = {"ruble initiative", "rule initiative", "role initiative", "rural initiative"}
     assert instant == dict.fromkeys(
@@ -63,6 +70,16 @@ def test_a_value_can_have_several_words() -> None:
     commands.check("mood boss fight")
     with pytest.raises(UnknownCommandError):
         commands.check("mood boss")
+
+
+def test_a_parameter_can_take_any_name() -> None:
+    load_commands().check("map The Prancing Pony")
+
+
+@pytest.mark.parametrize("text", ["map", "map ", "map  inn", "map inn\n!mood stop"])
+def test_any_name_still_has_to_be_one_line_of_text(text: str) -> None:
+    with pytest.raises(UnknownCommandError):
+        load_commands().check(text)
 
 
 def test_a_command_can_have_no_parameter() -> None:

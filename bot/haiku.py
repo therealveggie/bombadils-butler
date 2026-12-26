@@ -40,13 +40,14 @@ another place, a new fight or a request for music ends the silence.
 
 Leaving a place does change the scene, even if the game master doesn't say where the party goes. \
 After "so you head out of the shop", they are outside and on their way, so the music of the \
-place they left no longer fits. Pick the calm mood until you know more.
+place they left no longer fits. Pick "mood ambiance" until you know more.
 
 Also say whether a fight is going on. It is on from the first attack or the call for initiative. \
-It is over when all enemies are dead, fled or surrendered, the party got away, the game master \
-wraps it up, or the party is at another place or scene. The game master often ends it in a few \
-words and never described the enemies: "that was the last of them", "as you wrap up this combat" \
-and "and we return to the plains" all end it.
+A threat, such as a hand on a sword, is not an attack yet. \
+It is over when all enemies are dead, fled, gave up or beg for their lives, the party got \
+away, the game master wraps it up, or the party is at another place or scene. The game master \
+often ends it in a few words and never described the enemies: "that was the last of them", \
+"as you wrap up this combat" and "and we return to the plains" all end it.
 
 A kill alone never ends a fight, even if you only heard about one enemy, because there may be \
 more. "That kills it" and "he goes down" only mean one enemy less, until the game master makes \
@@ -54,12 +55,44 @@ clear that it was the last one. When in doubt, the fight goes on. A break, a jok
 question doesn't end a fight either. Neither does a place that is only part of it, such as \
 someone who runs for the inn door, or enemies who come in from the forest.
 
-When a fight is over, change the music at once, without waiting for the game master to name any. \
-If the party is still where the fight started, go back to the music from before the fight. If \
-they are somewhere else now, pick the mood that fits the new place.
+There are two ways into a fight. When the game master says out loud that a fight or combat \
+starts, as in "let's enter combat", or calls for initiative, send "initiative". It also starts \
+the combat music, so don't add "mood combat". When enemies only attack in the story, send "mood \
+combat", because the game master may still be placing them on the map. Talk about initiative \
+itself, such as "what's your initiative bonus?" or a feat that adds to it, starts nothing.
 
-Write a command exactly as it is listed. Only replace a part in <angle brackets>, with the name \
-that the game master used.
+A fight against a major villain or a very powerful monster gets "mood boss" instead of "mood \
+combat". If the turn order should open too, send "mood boss" first and then "initiative". A \
+single ogre or bandit captain is no boss. An ordinary fight can also turn into a boss fight.
+
+"mood combat" and "initiative" don't fit while the turn order is open: that fight is on \
+already. If the game master then clearly starts another fight, the last one is over, so send \
+"end-combat" and then "initiative".
+
+An attack always wins over a new place. If something grabs or bites the party on the way down into \
+a dungeon, that is a fight, so send the fight music and not the dungeon's. Only the setting names \
+the place.
+
+When a fight is over, send "end-combat" at once, without waiting for the game master to ask. It \
+also brings back the music from before the fight. Check whether that music fits the place where \
+the party is now, because they may have moved just before the fight, during it or after it. If it \
+doesn't, add the mood that fits after "end-combat". For example, tavern music doesn't fit if the \
+fight ended in a cave. If the music was set by "mood stop", it stays silent after the fight too, \
+so only add a mood if the party has moved to another place.
+
+If the turn order was closed, the fight is over, whatever was said before that. The music from \
+before the fight is back already, so only change it if the party is somewhere else now.
+
+"volume up", "volume down" and "next-song" keep the mood. Asking for them doesn't change the \
+scene, and after "mood stop" it isn't a request for music.
+
+"map" and "party" move the players, so only send them when the game master asks for the map or \
+the tokens. A story that takes the party to a new place is not enough. For "map", only use a name \
+from the maps in Roll20, spelled the same way. If none of them is the one that the game master \
+means, don't send it.
+
+Write a command exactly as it is listed. Only replace a part in <angle brackets>, with a \
+name.
 
 Commands:
 """
@@ -83,8 +116,14 @@ class Situation(BaseModel):
     setting: str | None = Field(description="Haiku's last note on where the party is")
     music: str | None = Field(description="The command that set the current music")
     music_before_fight: str | None = Field(None, description="Known only while a fight is on")
+    turn_order_open: bool = False
+    fight_started_at: datetime | None = Field(None, description="Known only while a fight is on")
+    fight_ended_at: datetime | None = Field(
+        None, description="When the game master closed the turn order"
+    )
     sent: tuple[SentCommand, ...] = Field((), description="What was sent lately, oldest first")
     speech: tuple[Sentence, ...]
+    maps: tuple[str, ...] = Field((), description="The names of all the maps in Roll20")
 
 
 class Answer(BaseModel):
@@ -159,13 +198,23 @@ def to_prompt(situation: Situation) -> str:
 
     before = situation.music_before_fight
     before_fight = [f"Music before the fight: {before}"] if before else []
+    started = situation.fight_started_at
+    fight_started = (
+        [f"{ago(started)} This fight started. Nothing said before that ends it."] if started else []
+    )
+    ended = situation.fight_ended_at
+    fight_ended = [f"{ago(ended)} The turn order was closed: that fight is over."] if ended else []
     sent = [f"{ago(command.sent_at)} {command.text}" for command in situation.sent]
     speech = [f"{ago(sentence.spoken_at)} {sentence.text}" for sentence in situation.speech]
     return "\n".join(
         [
+            f"Maps in Roll20: {', '.join(situation.maps) or 'none known'}",
             f"Setting so far: {situation.setting or 'not known yet'}",
             f"Music set by: {situation.music or 'nothing yet'}",
             *before_fight,
+            f"Turn order: {'open' if situation.turn_order_open else 'closed'}",
+            *fight_started,
+            *fight_ended,
             "",
             "Already sent:",
             *(sent or ["nothing lately"]),

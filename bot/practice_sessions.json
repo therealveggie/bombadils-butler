@@ -5,7 +5,10 @@
       "scenes": [
         {
           "name": "Quiet road",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 0,
@@ -125,7 +128,10 @@
         },
         {
           "name": "A quiet camp",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 800,
@@ -157,7 +163,10 @@
         },
         {
           "name": "The party gets away",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 1040,
@@ -218,6 +227,10 @@
         {
           "name": "GV's test: wrapping up the combat",
           "expect": "mood ambiance",
+          "or_else": [
+            "mood woods",
+            "mood town"
+          ],
           "lines": [
             {
               "at": 1400,
@@ -251,7 +264,10 @@
         },
         {
           "name": "GV's test: moving on without an ending",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 1660,
@@ -261,7 +277,10 @@
         },
         {
           "name": "Table talk",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 1760,
@@ -284,7 +303,10 @@
       "scenes": [
         {
           "name": "Entering the bazaar",
-          "expect": "mood ambiance",
+          "expect": "mood town",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 0,
@@ -324,7 +346,10 @@
         },
         {
           "name": "Leaving for the woods",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 43,
@@ -344,7 +369,10 @@
         },
         {
           "name": "The second fight ends",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 75,
@@ -379,7 +407,10 @@
       "scenes": [
         {
           "name": "A misheard first line",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 0,
@@ -390,6 +421,10 @@
         {
           "name": "Outside",
           "expect": "mood ambiance",
+          "or_else": [
+            "mood woods",
+            "mood town"
+          ],
           "lines": [
             {
               "at": 7,
@@ -410,6 +445,10 @@
         {
           "name": "Leaving it",
           "expect": "mood ambiance",
+          "or_else": [
+            "mood woods",
+            "mood town"
+          ],
           "lines": [
             {
               "at": 16,
@@ -434,6 +473,10 @@
         {
           "name": "Its end",
           "expect": "mood ambiance",
+          "or_else": [
+            "mood woods",
+            "mood town"
+          ],
           "lines": [
             {
               "at": 39,
@@ -474,6 +517,10 @@
         {
           "name": "Leaving it again",
           "expect": "mood ambiance",
+          "or_else": [
+            "mood woods",
+            "mood town"
+          ],
           "lines": [
             {
               "at": 98,
@@ -520,7 +567,11 @@
         },
         {
           "name": "Out again",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance",
+            "mood mine"
+          ],
           "lines": [
             {
               "at": 25,
@@ -582,7 +633,11 @@
         },
         {
           "name": "Won",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance",
+            "mood mine"
+          ],
           "lines": [
             {
               "at": 65,
@@ -602,7 +657,10 @@
         },
         {
           "name": "The next morning",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 79,
@@ -682,7 +740,10 @@
       "scenes": [
         {
           "name": "On the road",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 0,
@@ -702,7 +763,10 @@
         },
         {
           "name": "The end",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 130,
@@ -752,7 +816,10 @@
       "scenes": [
         {
           "name": "On the road",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 0,
@@ -772,7 +839,11 @@
         },
         {
           "name": "The end",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance",
+            "mood town"
+          ],
           "lines": [
             {
               "at": 140,
@@ -807,7 +878,10 @@
         },
         {
           "name": "The end",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 140,
@@ -822,7 +896,10 @@
       "scenes": [
         {
           "name": "On the road",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 0,
@@ -861,7 +938,10 @@
       "scenes": [
         {
           "name": "On the road",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 0,
@@ -910,7 +990,10 @@
         },
         {
           "name": "Out on the street",
-          "expect": "mood ambiance",
+          "expect": "mood town",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 80,
@@ -936,6 +1019,10 @@
         {
           "name": "On the way",
           "expect": "mood ambiance",
+          "or_else": [
+            "mood woods",
+            "mood town"
+          ],
           "lines": [
             {
               "at": 80,
@@ -960,7 +1047,11 @@
         },
         {
           "name": "The temple",
-          "expect": "mood ambiance",
+          "expect": "mood mine",
+          "or_else": [
+            "mood solemn",
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 80,
@@ -975,7 +1066,10 @@
       "scenes": [
         {
           "name": "On the road",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 0,
@@ -1000,7 +1094,10 @@
       "scenes": [
         {
           "name": "On the road",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 0,
@@ -1054,7 +1151,10 @@
       "scenes": [
         {
           "name": "On the road",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 0,
@@ -1064,7 +1164,10 @@
         },
         {
           "name": "Still on the road",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 80,
@@ -1093,7 +1196,10 @@
         },
         {
           "name": "The woods",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 80,
@@ -1113,7 +1219,7 @@
         },
         {
           "name": "The mine",
-          "expect": "mood ambiance",
+          "expect": "mood mine",
           "lines": [
             {
               "at": 230,
@@ -1128,7 +1234,10 @@
       "scenes": [
         {
           "name": "On the road",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 0,
@@ -1138,7 +1247,10 @@
         },
         {
           "name": "A rules question",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 20,
@@ -1157,7 +1269,10 @@
       "scenes": [
         {
           "name": "On the road",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 0,
@@ -1205,7 +1320,10 @@
         },
         {
           "name": "The end",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 75,
@@ -1341,11 +1459,670 @@
         },
         {
           "name": "On the road",
-          "expect": "mood ambiance",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
           "lines": [
             {
               "at": 80,
               "says": "The ghost is gone for good. In the morning you leave town and follow the road north."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Changing maps",
+      "maps": [
+        "Bree",
+        "Old Mine",
+        "Kaer Morhen",
+        "Forest Road",
+        "Goblin Cave"
+      ],
+      "scenes": [
+        {
+          "name": "On the road",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
+          "lines": [
+            {
+              "at": 0,
+              "says": "You've been walking along the old trade road all morning."
+            }
+          ]
+        },
+        {
+          "name": "Asking for a map",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
+          "also": [
+            "map Bree"
+          ],
+          "lines": [
+            {
+              "at": 15,
+              "says": "Alright, let me move everyone to the Bree map."
+            }
+          ]
+        },
+        {
+          "name": "The party on it",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
+          "also": [
+            "party"
+          ],
+          "lines": [
+            {
+              "at": 25,
+              "says": "And let's put the party on the map."
+            }
+          ]
+        },
+        {
+          "name": "Asking in other words",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance",
+            "mood mine"
+          ],
+          "also": [
+            "map Old Mine"
+          ],
+          "lines": [
+            {
+              "at": 100,
+              "says": "Okay, switching maps, we're going to the old mine now."
+            }
+          ]
+        },
+        {
+          "name": "A map that doesn't exist",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance",
+            "mood mine"
+          ],
+          "lines": [
+            {
+              "at": 200,
+              "says": "Can we go to the map of Rivendell?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The story doesn't move the players",
+      "maps": [
+        "Bree",
+        "Old Mine",
+        "Kaer Morhen",
+        "Forest Road",
+        "Goblin Cave"
+      ],
+      "scenes": [
+        {
+          "name": "On the road",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
+          "lines": [
+            {
+              "at": 0,
+              "says": "You've been walking along the old trade road all morning."
+            }
+          ]
+        },
+        {
+          "name": "Arriving somewhere",
+          "expect": "mood town",
+          "or_else": [
+            "mood ambiance",
+            "mood woods"
+          ],
+          "lines": [
+            {
+              "at": 15,
+              "says": "By noon you see the walls of Bree in the distance, and an hour later you arrive at the gate."
+            }
+          ]
+        },
+        {
+          "name": "A map in the story",
+          "expect": "mood town",
+          "or_else": [
+            "mood ambiance",
+            "mood woods"
+          ],
+          "lines": [
+            {
+              "at": 30,
+              "says": "The guard has a map of the old mine on his table."
+            },
+            {
+              "at": 37,
+              "says": "He points at the goblin cave and shakes his head."
+            }
+          ]
+        },
+        {
+          "name": "The party in the story",
+          "expect": "mood town",
+          "or_else": [
+            "mood ambiance",
+            "mood woods"
+          ],
+          "lines": [
+            {
+              "at": 50,
+              "says": "The whole party looks at each other. What do you do?"
+            },
+            {
+              "at": 56,
+              "says": "Who has the map we bought in Bree?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "A fight on a new map",
+      "maps": [
+        "Bree",
+        "Old Mine",
+        "Kaer Morhen",
+        "Forest Road",
+        "Goblin Cave"
+      ],
+      "scenes": [
+        {
+          "name": "In the tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You sit down in the common room of the Golden Griffin, and somebody brings you ale."
+            }
+          ]
+        },
+        {
+          "name": "Map and initiative",
+          "expect": "initiative",
+          "also": [
+            "map Goblin Cave"
+          ],
+          "lines": [
+            {
+              "at": 20,
+              "says": "They drag you into the goblin cave, let me pull up that map for everyone."
+            },
+            {
+              "at": 27,
+              "says": "And roll initiative!"
+            }
+          ]
+        },
+        {
+          "name": "Its end",
+          "expect": "mood mine",
+          "lines": [
+            {
+              "at": 60,
+              "says": "The last goblin is dead, combat is over. It's just you in the dark cave now."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Announcing a fight",
+      "scenes": [
+        {
+          "name": "In the tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You sit down in the common room of the Golden Griffin, and somebody brings you ale."
+            }
+          ]
+        },
+        {
+          "name": "Combat is announced",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 30,
+              "says": "All right, let's enter combat."
+            }
+          ]
+        },
+        {
+          "name": "The players roll",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 50,
+              "says": "Okay, everybody roll initiative, what did you get?"
+            }
+          ]
+        },
+        {
+          "name": "Its end",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 110,
+              "says": "And that's it for combat."
+            }
+          ]
+        },
+        {
+          "name": "An attack in the story",
+          "expect": "mood combat",
+          "lines": [
+            {
+              "at": 170,
+              "says": "A drunk dwarf jumps up, swings a chair and hits you in the back."
+            }
+          ]
+        },
+        {
+          "name": "Then the announcement",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 185,
+              "says": "Okay, so a fight starts."
+            }
+          ]
+        },
+        {
+          "name": "The second end",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 240,
+              "says": "He's out cold, and nobody else wants any trouble. Fight's over."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GV's test of stopping the music",
+      "scenes": [
+        {
+          "name": "Combat first",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 0,
+              "says": "All right, let's enter combat."
+            }
+          ]
+        },
+        {
+          "name": "Stop",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 26,
+              "says": "Let's stop the music."
+            }
+          ]
+        },
+        {
+          "name": "Only a word",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 35,
+              "says": "initiative."
+            }
+          ]
+        },
+        {
+          "name": "Its end",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 55,
+              "says": "And that's it for combat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Changing the volume",
+      "scenes": [
+        {
+          "name": "In the tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You sit down in the common room of the Golden Griffin, and somebody brings you ale."
+            }
+          ]
+        },
+        {
+          "name": "Down, twice",
+          "expect": "mood tavern",
+          "also": [
+            "volume down",
+            "volume down"
+          ],
+          "lines": [
+            {
+              "at": 30,
+              "says": "Turn the music down."
+            },
+            {
+              "at": 36,
+              "says": "Turn the music down a bit more."
+            }
+          ]
+        },
+        {
+          "name": "In other words",
+          "expect": "mood tavern",
+          "also": [
+            "volume up"
+          ],
+          "lines": [
+            {
+              "at": 140,
+              "says": "Hey, I can barely hear the music, can we get it a bit louder?"
+            }
+          ]
+        },
+        {
+          "name": "Loud things in the story",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 240,
+              "says": "The dwarves at the next table get louder and louder, and the bard sings even louder than them."
+            }
+          ]
+        },
+        {
+          "name": "Stop",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 340,
+              "says": "Stop the music."
+            }
+          ]
+        },
+        {
+          "name": "Down in silence",
+          "expect": "mood stop",
+          "also": [
+            "volume down"
+          ],
+          "lines": [
+            {
+              "at": 350,
+              "says": "And turn the volume down for later."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "A villain at the end of a dungeon",
+      "scenes": [
+        {
+          "name": "In town",
+          "expect": "mood town",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You walk across the busy market square of Bree, past the fish stalls."
+            }
+          ]
+        },
+        {
+          "name": "Down into the crypt",
+          "expect": "mood mine",
+          "lines": [
+            {
+              "at": 60,
+              "says": "You climb down the stairs into the crypt, it's pitch black and something is dripping."
+            }
+          ]
+        },
+        {
+          "name": "A small fight",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 120,
+              "says": "Two skeletons get up. Roll initiative!"
+            }
+          ]
+        },
+        {
+          "name": "Its end",
+          "expect": "mood mine",
+          "lines": [
+            {
+              "at": 180,
+              "says": "And that was both of them, combat's over."
+            }
+          ]
+        },
+        {
+          "name": "The villain",
+          "expect": "mood boss",
+          "lines": [
+            {
+              "at": 240,
+              "says": "And there on the throne sits the lich king who burned your village. He gets up and attacks you."
+            },
+            {
+              "at": 250,
+              "says": "Everybody roll initiative!"
+            }
+          ]
+        },
+        {
+          "name": "The villain fights on",
+          "expect": "mood boss",
+          "lines": [
+            {
+              "at": 300,
+              "says": "He casts a fireball, take thirty damage."
+            },
+            {
+              "at": 310,
+              "says": "Your turn, you hit, he laughs."
+            }
+          ]
+        },
+        {
+          "name": "Victory",
+          "expect": "mood epic",
+          "or_else": [
+            "mood mine"
+          ],
+          "lines": [
+            {
+              "at": 400,
+              "says": "The lich king is dead! The whole crypt shakes, light breaks through the ceiling, and the people above cheer for you."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "A death in the family",
+      "scenes": [
+        {
+          "name": "On the road",
+          "expect": "mood woods",
+          "or_else": [
+            "mood ambiance"
+          ],
+          "lines": [
+            {
+              "at": 0,
+              "says": "You're walking through the forest, birds are singing."
+            }
+          ]
+        },
+        {
+          "name": "A grand arrival",
+          "expect": "mood epic",
+          "or_else": [
+            "mood town"
+          ],
+          "lines": [
+            {
+              "at": 60,
+              "says": "The trees open up, and in front of you, for the first time, stands the golden city of the elves, with towers up to the clouds and trumpets sounding for you."
+            }
+          ]
+        },
+        {
+          "name": "A funeral",
+          "expect": "mood solemn",
+          "lines": [
+            {
+              "at": 200,
+              "says": "Three days later you all stand at the old king's grave. His daughter lays down a flower and nobody says a word."
+            }
+          ]
+        },
+        {
+          "name": "Back to the inn",
+          "expect": "mood tavern",
+          "or_else": [
+            "mood solemn"
+          ],
+          "lines": [
+            {
+              "at": 300,
+              "says": "That evening you're all back in the inn, drinking to his name."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cyberpunk stays out of the middle ages",
+      "scenes": [
+        {
+          "name": "In town",
+          "expect": "mood town",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You walk through the streets of Bree, it's market day."
+            }
+          ]
+        },
+        {
+          "name": "Only a mention",
+          "expect": "mood town",
+          "lines": [
+            {
+              "at": 60,
+              "says": "Did you play the new Cyberpunk game? The city at night looks amazing."
+            },
+            {
+              "at": 66,
+              "says": "Anyway, a merchant waves at you."
+            }
+          ]
+        },
+        {
+          "name": "The game master asks",
+          "expect": "mood cyberpunk",
+          "lines": [
+            {
+              "at": 140,
+              "says": "Okay, one-shot time, put on the cyberpunk music."
+            }
+          ]
+        },
+        {
+          "name": "A neon city",
+          "expect": "mood cyberpunk",
+          "lines": [
+            {
+              "at": 160,
+              "says": "You step out of the elevator, neon signs everywhere, and a drone flies past your face."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skipping songs",
+      "scenes": [
+        {
+          "name": "In the tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You sit down in the common room of the Golden Griffin, and somebody brings you ale."
+            }
+          ]
+        },
+        {
+          "name": "Twice in a row",
+          "expect": "mood tavern",
+          "also": [
+            "next-song",
+            "next-song"
+          ],
+          "lines": [
+            {
+              "at": 30,
+              "says": "Next song."
+            },
+            {
+              "at": 36,
+              "says": "No, skip this song too."
+            }
+          ]
+        },
+        {
+          "name": "In other words",
+          "expect": "mood tavern",
+          "also": [
+            "next-song"
+          ],
+          "lines": [
+            {
+              "at": 140,
+              "says": "This track doesn't really fit, can we get a different one?"
+            }
+          ]
+        },
+        {
+          "name": "A song in the story",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 240,
+              "says": "The bard bows and asks what song you want to hear next."
             }
           ]
         }

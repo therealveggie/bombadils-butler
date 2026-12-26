@@ -1,7 +1,8 @@
 // "!initiative" starts the combat music and a new turn order, with a roll for every non-player
 // character on the players' map. The players add their own rolls.
 
-import { mood } from "./mood.ts";
+import { isPlayerCharacter } from "./characters.ts";
+import { enterCombat } from "./mood.ts";
 
 /** A line in Roll20's turn order. "pr" is the number that Roll20 shows and sorts by. */
 interface Turn {
@@ -12,7 +13,7 @@ interface Turn {
 }
 
 export async function initiative(): Promise<void> {
-  mood("combat");
+  enterCombat();
 
   const pageId = Campaign().get("playerpageid");
   // Cleared first, because players may already roll while the sheets are being read.
@@ -31,10 +32,7 @@ export async function initiative(): Promise<void> {
 
 function isNonPlayer(token: Token): boolean {
   const character = getObj("character", token.get("represents"));
-  if (!character) return false;
-  // A list of player ids, or "all". The GM may be in it too.
-  const controllers = character.get("controlledby").split(",").filter(Boolean);
-  return controllers.every((id) => playerIsGM(id));
+  return !!character && !isPlayerCharacter(character);
 }
 
 async function rollTurn(token: Token, pageId: string): Promise<Turn> {

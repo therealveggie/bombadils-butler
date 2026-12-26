@@ -30,14 +30,20 @@ With no Roll20 tab connected, a command is dropped, not sent later.
 
 `bot/director.py` reads `Sentence`s (`bot/speech.py`) from the queue that `bot/__main__.py` creates, and decides what to send:
 
-1. An instant phrase, such as "roll initiative" or "stop the music", sends its command at once and breaks the cooldown. The same command isn't sent twice within 30 seconds, so saying it again doesn't roll a second turn order. A phrase still counts if a hesitation splits it over two sentences.
-2. Claude Haiku 5.5 judges everything else. It reads the last 90 seconds of speech, the command list and its own last note on where the party is. It answers with a new note and the commands to send, usually none. After a fight, the music from before it comes back, unless the party has moved on to another place. Trigger words, such as "inn" or "enter", make the bot ask at once. Other speech waits up to 2 seconds, so that several sentences share one call.
+1. An instant phrase, such as "roll initiative" or "stop the music", sends its command at once and breaks the cooldown. While the turn order is open, "roll initiative" doesn't roll it again. A phrase still counts if a hesitation splits it over two sentences.
+2. Claude Haiku 5.5 judges everything else. It reads the last 90 seconds of speech, the command list and its own last note on where the party is. It answers with a new note and the commands to send, usually none. When you announce a fight, as in "let's enter combat", the bot sends `initiative`, which opens the turn order. When enemies only attack in the story, it starts the combat music and leaves the turn order to you. When a fight is over, the bot sends `end-combat`, which closes the turn order and brings back the music from before the fight. If the party has moved on, the music for the new place follows. Trigger words, such as "inn" or "enter", make the bot ask at once. Other speech waits up to 2 seconds, so that several sentences share one call.
 
 Every command in the list works this way, so a new one needs no change to the director. Only the music has a cooldown: after a change, Haiku can't change it again for 2 seconds. After "stop the music", it stays silent until the party moves on, a new fight starts or the game master asks for music.
 
+Closing the turn order in Roll20 by hand ends the fight for the bot too (`bot/turn_order.py`).
+
+"Turn the music down" and "turn the music up" change the volume by one step at once, as often as you say it. "Next song" skips to another song in the same playlist. None of them changes the mood.
+
+`map` and `party` move the players, so Haiku only sends them when the game master asks. It can only pick a map that exists. The browser extension reports their names (`bot/maps.py`), and until then no map is sent by voice.
+
 Haiku can't send the same command again while it still sees the words that led to it. Answers that aren't in the command list are dropped. If Claude can't be reached, nothing changes.
 
-The phrases are in [`commands.json`](commands.json). To change the times, set `DIRECTOR_COOLDOWN_SECONDS`, `DIRECTOR_REPEAT_SECONDS`, `DIRECTOR_CHECK_SECONDS` or `DIRECTOR_MEMORY_SECONDS` in `.env`.
+The phrases are in [`commands.json`](commands.json). To change the times, set `DIRECTOR_COOLDOWN_SECONDS`, `DIRECTOR_CHECK_SECONDS` or `DIRECTOR_MEMORY_SECONDS` in `.env`.
 
 ### Claude sign-in
 
