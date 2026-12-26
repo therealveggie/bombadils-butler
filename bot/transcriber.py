@@ -1,6 +1,7 @@
 """Turns clips into text on the GPU."""
 
 from datetime import timedelta
+from threading import Lock
 
 import av
 import numpy as np
@@ -20,6 +21,7 @@ class Transcriber:
     """Holds the speech model. Creating it takes a few seconds."""
 
     def __init__(self) -> None:
+        self._lock = Lock()
         load_cuda_libraries()
         self._model = WhisperModel(MODEL, device="cuda", compute_type=COMPUTE_TYPE)
         # The first run is slower because the GPU warms up, so don't leave it to GV's first words.
@@ -28,6 +30,11 @@ class Transcriber:
 
     def transcribe(self, clip: Clip) -> list[Sentence]:
         """Return what was said, in order. Noise without speech gives nothing."""
+        # Two people can finish a phrase at the same time.
+        with self._lock:
+            return self._transcribe(clip)
+
+    def _transcribe(self, clip: Clip) -> list[Sentence]:
         segments, _ = self._model.transcribe(
             to_whisper_audio(clip.samples),
             language="en",

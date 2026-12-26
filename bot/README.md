@@ -1,6 +1,6 @@
 # bot
 
-The Python bot. It listens to its owner in Discord, turns their words into text, picks Roll20 commands that fit and sends them.
+The Python bot. It listens to the DMs in Discord, turns their words into text, picks Roll20 commands that fit and sends them.
 
 ## Set up
 
@@ -49,9 +49,13 @@ The bot uses the sign-in of the [`ant` command line tool](https://platform.claud
 
 ## Listening in Discord
 
-Join a voice channel, then type `/join` in the server. Only the bot's owner can use the commands. `/leave` stops it, and so does leaving the channel or moving to another one. The bot is in the voice channel only while it listens.
+Once a DM is in a voice channel, type `/join` in the server. `/leave` stops the bot, and it also leaves when the last DM leaves its channel. The bot is in the voice channel only while it listens.
 
-`bot/listener.py` is the only part that knows about Discord. It drops everyone's audio except the owner's as it arrives, and passes the rest on to speech-to-text.
+`/dm @Ann @Bob` sets who the DMs are, and replaces the earlier list. It also works during a call. Until someone uses it, the only DM is the bot's owner. The list is kept in `state.json`, which Git ignores.
+
+Only the DMs and the bot's owner can use the commands. Each DM's speech is turned into text separately, but the sentences don't say who spoke. With several DMs, sentences can arrive slightly out of order, so the director sorts them by the time they were said.
+
+`bot/listener.py` is the only part that knows about Discord. It drops everyone's audio except the DMs' as it arrives, and passes the rest on to speech-to-text.
 
 ## Speech-to-text
 

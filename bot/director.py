@@ -188,16 +188,18 @@ class Director:
                 await asyncio.wait_for(self._wake.wait(), seconds)
 
     def _just_before(self, sentence: Sentence) -> str:
-        """Return the previous sentence, if this one may carry it on."""
-        if not self._speech:
+        """Return the sentence said before this one, if this one may carry it on."""
+        earlier = [said for said in self._speech if said.spoken_at <= sentence.spoken_at]
+        if not earlier:
             return ""
-        previous = self._speech[-1]
-        gap = sentence.spoken_at - previous.spoken_at
-        return previous.text if gap <= SPLIT_PHRASE_WINDOW else ""
+        gap = sentence.spoken_at - earlier[-1].spoken_at
+        return earlier[-1].text if gap <= SPLIT_PHRASE_WINDOW else ""
 
     def _remember(self, sentence: Sentence) -> None:
-        self._speech = [*self._recent_speech(sentence.spoken_at), sentence]
-        self._unchecked_since = self._unchecked_since or sentence.spoken_at
+        # With several DMs, a sentence can arrive after one that was said later.
+        speech = [*self._recent_speech(sentence.spoken_at), sentence]
+        self._speech = sorted(speech, key=lambda said: said.spoken_at)
+        self._unchecked_since = min(self._unchecked_since or sentence.spoken_at, sentence.spoken_at)
 
     def _recent_speech(self, now: datetime) -> list[Sentence]:
         return [said for said in self._speech if now - said.spoken_at <= self._memory]

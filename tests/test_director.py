@@ -277,6 +277,31 @@ def test_sentences_far_apart_are_not_joined() -> None:
     assert table.sent == []
 
 
+def test_haiku_reads_late_sentences_in_the_order_they_were_said() -> None:
+    # With two DMs, a long sentence can arrive after a short one that began later.
+    table = Table(None)
+    table.say(5, "He takes a seat.")
+    table.say(2, "A stranger walks in from the rain.")
+    assert table.director.next_check() == at(17)
+    table.check()
+    assert [said.spoken_at for said in table.haiku.asked[0].speech] == [at(2), at(5)]
+
+
+def test_late_sentence_does_not_carry_on_a_later_one() -> None:
+    table = Table()
+    table.say(5, "Now roll")
+    table.say(2, "initiative is a strange word.")
+    assert table.sent == []
+
+
+def test_split_phrase_is_found_when_a_later_sentence_arrived_first() -> None:
+    table = Table()
+    table.say(0, "Now roll")
+    table.say(4, "Nice.")
+    table.say(2, "initiative, everyone.")
+    assert table.sent == ["initiative"]
+
+
 def test_made_up_speech_does_not_cost_a_check() -> None:
     table = Table()
     table.director.force("initiative", at(0))
