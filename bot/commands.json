@@ -55,16 +55,16 @@
             "value": "up",
             "does": "Makes the music louder.",
             "use_when": "The game master asks for louder music, or can't hear it.",
-            "instant_phrases": ["turn up the music", "turn the music up", "music up", "make the music louder", "louder music"],
-            "trigger_words": ["music", "volume", "louder"],
+            "instant_phrases": ["turn up the music", "turn the music up", "music up", "turn up the volume", "turn the volume up", "volume up", "make the music louder", "louder music"],
+            "trigger_words": ["music", "volume", "louder", "turn it up"],
             "examples": ["Can we get that a bit louder?"]
           },
           {
             "value": "down",
             "does": "Makes the music quieter, but doesn't stop it.",
             "use_when": "The game master asks for quieter music, or says it is too loud.",
-            "instant_phrases": ["turn down the music", "turn the music down", "music down", "make the music quieter", "quieter music"],
-            "trigger_words": ["music", "volume", "quieter", "too loud"],
+            "instant_phrases": ["turn down the music", "turn the music down", "music down", "turn down the volume", "turn the volume down", "volume down", "make the music quieter", "quieter music"],
+            "trigger_words": ["music", "volume", "quieter", "too loud", "turn it down"],
             "examples": ["The music's a bit much, I can't hear anyone."]
           }
         ]

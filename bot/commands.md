@@ -56,8 +56,8 @@ Takes a **direction**: Which way to change the volume, by one step.
 Makes the music louder.
 
 - **Use when:** The game master asks for louder music, or can't hear it.
-- **Sent at once on:** "turn up the music", "turn the music up", "music up", "make the music louder", "louder music"
-- **Makes Haiku check:** "music", "volume", "louder"
+- **Sent at once on:** "turn up the music", "turn the music up", "music up", "turn up the volume", "turn the volume up", "volume up", "make the music louder", "louder music"
+- **Makes Haiku check:** "music", "volume", "louder", "turn it up"
 - **Examples for Haiku:** "Can we get that a bit louder?"
 
 ### `volume down`
@@ -65,8 +65,8 @@ Makes the music louder.
 Makes the music quieter, but doesn't stop it.
 
 - **Use when:** The game master asks for quieter music, or says it is too loud.
-- **Sent at once on:** "turn down the music", "turn the music down", "music down", "make the music quieter", "quieter music"
-- **Makes Haiku check:** "music", "volume", "quieter", "too loud"
+- **Sent at once on:** "turn down the music", "turn the music down", "music down", "turn down the volume", "turn the volume down", "volume down", "make the music quieter", "quieter music"
+- **Makes Haiku check:** "music", "volume", "quieter", "too loud", "turn it down"
 - **Examples for Haiku:** "The music's a bit much, I can't hear anyone."
 
 ## `initiative`

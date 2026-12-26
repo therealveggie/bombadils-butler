@@ -68,6 +68,9 @@ the mood that fits the new place after it.
 If the turn order was closed, the fight is over, whatever was said before that. The music from \
 before the fight is back already, so only change it if the party is somewhere else now.
 
+"volume up" and "volume down" only change how loud the music is. Asking for that doesn't change \
+the scene or the mood, and after "mood stop" it isn't a request for music.
+
 "map" and "party" move the players, so only send them when the game master asks for the map or \
 the tokens. A story that takes the party to a new place is not enough. For "map", only use a name \
 from the maps in Roll20, spelled the same way. If none of them is the one that the game master \

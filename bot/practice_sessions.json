@@ -1650,6 +1650,85 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Changing the volume",
+      "scenes": [
+        {
+          "name": "In the tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You sit down in the common room of the Golden Griffin, and somebody brings you ale."
+            }
+          ]
+        },
+        {
+          "name": "Down, twice",
+          "expect": "mood tavern",
+          "also": [
+            "volume down",
+            "volume down"
+          ],
+          "lines": [
+            {
+              "at": 30,
+              "says": "Turn the music down."
+            },
+            {
+              "at": 36,
+              "says": "Turn the music down a bit more."
+            }
+          ]
+        },
+        {
+          "name": "In other words",
+          "expect": "mood tavern",
+          "also": [
+            "volume up"
+          ],
+          "lines": [
+            {
+              "at": 140,
+              "says": "Hey, I can barely hear the music, can we get it a bit louder?"
+            }
+          ]
+        },
+        {
+          "name": "Loud things in the story",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 240,
+              "says": "The dwarves at the next table get louder and louder, and the bard sings even louder than them."
+            }
+          ]
+        },
+        {
+          "name": "Stop",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 340,
+              "says": "Stop the music."
+            }
+          ]
+        },
+        {
+          "name": "Down in silence",
+          "expect": "mood stop",
+          "also": [
+            "volume down"
+          ],
+          "lines": [
+            {
+              "at": 350,
+              "says": "And turn the volume down for later."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

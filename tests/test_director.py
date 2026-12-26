@@ -531,3 +531,13 @@ def test_only_existing_maps_are_sent(name: str) -> None:
     table.check()
     assert table.sent == (["map bree"] if name == "bree" else [])
     assert table.haiku.asked[0].maps == ("Bree", "Rivendell", "Prancing Pony")
+
+
+def test_volume_changes_each_time_and_leaves_the_music_alone() -> None:
+    table = Table()
+    table.director.force("mood tavern", at(0))
+    table.say(5, "Turn the music down.")
+    table.say(8, "Turn down the music.")
+    table.say(12, "Turn the volume up again.")
+    assert table.sent == ["mood tavern", "volume down", "volume down", "volume up"]
+    assert table.director.music == "mood tavern"
