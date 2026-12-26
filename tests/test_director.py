@@ -11,7 +11,7 @@ from bot.haiku import Answer, Situation
 from bot.speech import Sentence
 
 COMMANDS = load_commands()
-# Commands that the director's code doesn't know: one without a parameter, one with any name.
+# With an instant phrase and a trigger word that the real list doesn't have.
 MORE_COMMANDS = CommandList(
     commands=(
         # Stand-ins for the real map and party, so these tests keep their own phrases.
@@ -33,9 +33,7 @@ MORE_COMMANDS = CommandList(
     )
 )
 Picks = str | tuple[str, ...] | None
-SETTINGS = DirectorSettings(
-    cooldown_seconds=30, repeat_seconds=30, check_seconds=15, memory_seconds=90
-)
+SETTINGS = DirectorSettings(cooldown_seconds=30, check_seconds=15, memory_seconds=90)
 
 
 def at(seconds: float) -> datetime:
@@ -69,6 +67,7 @@ class Table:
         self.sent: list[str] = []
         self.tabs = 1
         self.director = Director(commands, self.send, self.haiku, SETTINGS)
+        self.director.set_maps(("Bree", "Rivendell", "Prancing Pony"))
 
     def send(self, command: Command) -> int:
         if self.tabs:
@@ -102,13 +101,62 @@ def test_clear_phrase_breaks_the_cooldown() -> None:
     assert table.sent == ["mood tavern", "initiative"]
 
 
-def test_repeated_clear_phrase_rolls_once_per_repeat_window() -> None:
+def test_open_turn_order_is_not_rolled_again() -> None:
     table = Table()
     table.say(0, "Roll initiative!")
     table.say(10, "Rolling initiative for the goblins.")
     assert table.sent == ["initiative"]
-    table.say(40, "New fight, roll initiative!")
+    table.say(40, "Did everybody roll initiative?")
+    assert table.sent == ["initiative"]
+    table.director.end_fight(at(50))
+    table.say(60, "Roll initiative!")
     assert table.sent == ["initiative", "initiative"]
+
+
+def test_announced_fight_opens_the_turn_order_once() -> None:
+    table = Table("initiative")
+    table.say(0, "All right, let's enter combat.")
+    assert table.director.next_check() == at(0)
+    table.check()
+    table.say(40, "Okay, everybody roll initiative!")
+    assert table.sent == ["initiative"]
+
+
+def test_attack_in_the_story_never_opens_the_turn_order() -> None:
+    table = Table(None, "initiative")
+    table.say(0, "That was a hard fight last week.")
+    table.check()
+    table.say(20, "A dwarf swings a chair and hits you in the back.")
+    table.check()
+    assert table.sent == ["mood combat"]
+
+
+def test_fight_with_only_music_still_gets_its_turn_order() -> None:
+    table = Table("mood combat")
+    table.say(0, "Goblins leap out and attack.")
+    table.check()
+    table.say(5, "Roll initiative!")
+    assert table.sent == ["mood combat", "initiative"]
+
+
+def test_new_fight_after_an_unnoticed_ending_gets_a_new_turn_order() -> None:
+    table = Table(None, ("end-combat", "initiative"))
+    table.say(0, "Roll initiative!")
+    table.check()
+    table.say(200, "A new fight starts, roll initiative!")
+    assert table.sent == ["initiative"]
+    table.check()
+    assert table.haiku.asked[1].turn_order_open
+    assert table.sent == ["initiative", "end-combat", "initiative"]
+
+
+def test_haiku_cannot_reopen_a_turn_order_closed_during_the_check() -> None:
+    table = Table("initiative")
+    table.director.force("mood combat", at(0))
+    table.say(5, "I need initiative from everyone.")
+    table.haiku.meanwhile = lambda: table.director.end_fight(at(6))
+    table.check()
+    assert table.sent == ["mood combat"]
 
 
 def test_trigger_word_asks_haiku_at_once() -> None:
@@ -373,6 +421,46 @@ def test_haiku_knows_the_music_from_before_the_fight() -> None:
     assert before == ["mood tavern", "mood tavern", None]
 
 
+def test_closing_the_turn_order_ends_the_fight() -> None:
+    table = Table("mood ambiance")
+    table.director.force("mood tavern", at(0))
+    table.say(40, "Roll initiative!")
+    table.director.end_fight(at(50))
+    assert table.director.music == "mood tavern"
+    assert table.director.next_check() == at(50)
+    table.check()
+    assert table.haiku.asked[0].fight_ended_at == at(50)
+    assert table.sent == ["mood tavern", "initiative", "mood ambiance"]
+
+
+def test_closing_the_turn_order_outside_a_fight_changes_nothing() -> None:
+    table = Table()
+    table.director.force("mood tavern", at(0))
+    table.director.end_fight(at(50))
+    assert table.director.music == "mood tavern"
+    assert table.director.next_check() is None
+
+
+def test_answer_from_before_the_turn_order_closed_is_dropped() -> None:
+    table = Table("mood ambiance", None)
+    table.director.force("mood tavern", at(0))
+    table.director.force("mood combat", at(1))
+    table.say(40, "One more goblin.")
+    table.haiku.meanwhile = lambda: table.director.end_fight(at(51))
+    table.check()
+    assert table.sent == ["mood tavern", "mood combat"]
+    assert table.director.next_check() == at(51)
+
+
+def test_a_new_fight_forgets_that_the_last_one_ended() -> None:
+    table = Table(None)
+    table.say(0, "Roll initiative!")
+    table.director.end_fight(at(40))
+    table.say(50, "Roll initiative!")
+    table.check()
+    assert table.haiku.asked[0].fight_ended_at is None
+
+
 def test_earlier_music_comes_back_when_haiku_only_says_that_the_fight_is_over() -> None:
     table = Table(None)
     table.haiku.fighting = False
@@ -380,7 +468,8 @@ def test_earlier_music_comes_back_when_haiku_only_says_that_the_fight_is_over() 
     table.director.force("mood combat", at(40))
     table.say(80, "And that kills it.")
     table.check()
-    assert table.sent == ["mood tavern", "mood combat", "mood tavern"]
+    assert table.sent == ["mood tavern", "mood combat", "end-combat"]
+    assert table.director.music == "mood tavern"
 
 
 def test_haikus_pick_for_a_new_place_wins_over_the_earlier_music() -> None:
@@ -390,7 +479,7 @@ def test_haikus_pick_for_a_new_place_wins_over_the_earlier_music() -> None:
     table.director.force("mood combat", at(40))
     table.say(80, "You leave the dead bandits behind and ride off.")
     table.check()
-    assert table.sent == ["mood tavern", "mood combat", "mood ambiance"]
+    assert table.sent == ["mood tavern", "mood combat", "end-combat", "mood ambiance"]
 
 
 def test_misheard_initiative_counts() -> None:
@@ -410,3 +499,54 @@ def test_music_stops_at_once_and_old_speech_does_not_bring_it_back(words: str) -
     table.say(40, "He pours you an ale.")
     table.check()
     assert [said.text for said in table.haiku.asked[0].speech] == ["He pours you an ale."]
+
+
+def test_a_second_fight_can_end_soon_after_the_first() -> None:
+    table = Table("end-combat", "end-combat")
+    table.haiku.fighting = False
+    table.director.force("mood tavern", at(0))
+    for start in (0, 40):
+        table.say(start, "Roll initiative!")
+        table.say(start + 31, "That was the last of them.")
+        table.check()
+    assert table.sent == ["mood tavern", "initiative", "end-combat", "initiative", "end-combat"]
+    assert table.director.music == "mood tavern"
+
+
+def test_a_silent_fight_ends_in_silence() -> None:
+    table = Table(None)
+    table.haiku.fighting = False
+    table.say(0, "Roll initiative!")
+    table.say(5, "Stop the music.")
+    table.say(50, "They are all dead.")
+    table.check()
+    assert table.sent == ["initiative", "mood stop", "end-combat"]
+    assert table.director.music == "mood stop"
+
+
+def test_a_fight_that_starts_during_the_check_is_not_ended() -> None:
+    table = Table("end-combat")
+    table.haiku.fighting = False
+    table.say(0, "The inn is quiet.")
+    table.haiku.meanwhile = lambda: table.say(14, "Roll initiative!")
+    table.check()
+    assert table.sent == ["initiative"]
+
+
+@pytest.mark.parametrize("name", ["bree", "Mordor"])
+def test_only_existing_maps_are_sent(name: str) -> None:
+    table = Table(f"map {name}")
+    table.say(0, f"Let's go to the {name} map.")
+    table.check()
+    assert table.sent == (["map bree"] if name == "bree" else [])
+    assert table.haiku.asked[0].maps == ("Bree", "Rivendell", "Prancing Pony")
+
+
+def test_volume_changes_each_time_and_leaves_the_music_alone() -> None:
+    table = Table()
+    table.director.force("mood tavern", at(0))
+    table.say(5, "Turn the music down.")
+    table.say(8, "Turn down the music.")
+    table.say(12, "Turn the volume up again.")
+    assert table.sent == ["mood tavern", "volume down", "volume down", "volume up"]
+    assert table.director.music == "mood tavern"

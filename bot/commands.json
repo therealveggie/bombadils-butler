@@ -11,7 +11,7 @@
           {
             "value": "combat",
             "does": "Plays the combat playlist.",
-            "use_when": "A fight starts.",
+            "use_when": "Enemies attack in the story, and the game master hasn't announced a fight or asked for initiative yet.",
             "instant_phrases": [],
             "trigger_words": ["attack", "attacks", "attacking", "ambush", "ambushed", "fight", "battle", "draw your weapons"],
             "examples": ["The goblins leap out from behind the trees."]
@@ -19,7 +19,7 @@
           {
             "value": "tavern",
             "does": "Plays the tavern playlist.",
-            "use_when": "The party is in an inn, a tavern or a similar cosy place, such as a lodge.",
+            "use_when": "The party is inside an inn, a tavern or a similar cosy place, such as a lodge. A town, its gate or its streets are not enough.",
             "instant_phrases": [],
             "trigger_words": ["tavern", "inn", "innkeeper", "bartender", "barkeep", "lodge", "enter", "arrive", "return"],
             "examples": ["You push open the door of the inn."]
@@ -27,7 +27,7 @@
           {
             "value": "ambiance",
             "does": "Plays the ambiance playlist.",
-            "use_when": "The scene is calm, or the party is exploring.",
+            "use_when": "The scene is calm, or the party is exploring, travelling, or in a town, a market or a shop.",
             "instant_phrases": [],
             "trigger_words": ["travel", "camp", "journey", "road", "forest", "leave", "enter", "arrive", "return", "outside", "plains", "wrap up", "combat is over", "combat's over", "fight is over"],
             "examples": ["You follow the river north as the sun sets.", "And we return to the plains."]
@@ -55,16 +55,16 @@
             "value": "up",
             "does": "Makes the music louder.",
             "use_when": "The game master asks for louder music, or can't hear it.",
-            "instant_phrases": ["turn up the music", "turn the music up", "music up", "make the music louder", "louder music"],
-            "trigger_words": ["music", "volume", "louder"],
+            "instant_phrases": ["turn up the music", "turn the music up", "music up", "turn up the volume", "turn the volume up", "volume up", "make the music louder", "louder music"],
+            "trigger_words": ["music", "volume", "louder", "turn it up"],
             "examples": ["Can we get that a bit louder?"]
           },
           {
             "value": "down",
             "does": "Makes the music quieter, but doesn't stop it.",
             "use_when": "The game master asks for quieter music, or says it is too loud.",
-            "instant_phrases": ["turn down the music", "turn the music down", "music down", "make the music quieter", "quieter music"],
-            "trigger_words": ["music", "volume", "quieter", "too loud"],
+            "instant_phrases": ["turn down the music", "turn the music down", "music down", "turn down the volume", "turn the volume down", "volume down", "make the music quieter", "quieter music"],
+            "trigger_words": ["music", "volume", "quieter", "too loud", "turn it down"],
             "examples": ["The music's a bit much, I can't hear anyone."]
           }
         ]
@@ -73,17 +73,17 @@
     {
       "name": "initiative",
       "does": "Starts the combat music and a new turn order, and rolls for the non-player characters.",
-      "use_when": "The game master asks for initiative.",
+      "use_when": "The game master calls for initiative, or says that a fight or combat starts. A question about an initiative bonus or rule doesn't count.",
       "instant_phrases": ["roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"],
-      "trigger_words": ["initiative"],
-      "examples": ["Alright, that's a fight, let's get initiative from everyone."]
+      "trigger_words": ["initiative", "turn order", "combat", "fight", "battle"],
+      "examples": ["Alright, that's a fight, let's get initiative from everyone.", "All right, let's enter combat."]
     },
     {
       "name": "end-combat",
       "does": "Closes the turn order and goes back to the music from before the fight.",
-      "use_when": "A fight is over, and the scene doesn't call for a different mood.",
-      "trigger_words": ["combat", "fight"],
-      "examples": ["The last goblin falls, and the forest is quiet again."]
+      "use_when": "A fight is over.",
+      "trigger_words": ["end combat", "end of combat", "combat is over", "fight is over", "last of them", "last one"],
+      "examples": ["And that was the last of them.", "Now we end combat."]
     },
     {
       "name": "map",

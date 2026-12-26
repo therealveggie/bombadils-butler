@@ -1350,6 +1350,385 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Changing maps",
+      "maps": [
+        "Bree",
+        "Old Mine",
+        "Kaer Morhen",
+        "Forest Road",
+        "Goblin Cave"
+      ],
+      "scenes": [
+        {
+          "name": "On the road",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You've been walking along the old trade road all morning."
+            }
+          ]
+        },
+        {
+          "name": "Asking for a map",
+          "expect": "mood ambiance",
+          "also": [
+            "map Bree"
+          ],
+          "lines": [
+            {
+              "at": 15,
+              "says": "Alright, let me move everyone to the Bree map."
+            }
+          ]
+        },
+        {
+          "name": "The party on it",
+          "expect": "mood ambiance",
+          "also": [
+            "party"
+          ],
+          "lines": [
+            {
+              "at": 25,
+              "says": "And let's put the party on the map."
+            }
+          ]
+        },
+        {
+          "name": "Asking in other words",
+          "expect": "mood ambiance",
+          "also": [
+            "map Old Mine"
+          ],
+          "lines": [
+            {
+              "at": 100,
+              "says": "Okay, switching maps, we're going to the old mine now."
+            }
+          ]
+        },
+        {
+          "name": "A map that doesn't exist",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 200,
+              "says": "Can we go to the map of Rivendell?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The story doesn't move the players",
+      "maps": [
+        "Bree",
+        "Old Mine",
+        "Kaer Morhen",
+        "Forest Road",
+        "Goblin Cave"
+      ],
+      "scenes": [
+        {
+          "name": "On the road",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You've been walking along the old trade road all morning."
+            }
+          ]
+        },
+        {
+          "name": "Arriving somewhere",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 15,
+              "says": "By noon you see the walls of Bree in the distance, and an hour later you arrive at the gate."
+            }
+          ]
+        },
+        {
+          "name": "A map in the story",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 30,
+              "says": "The guard has a map of the old mine on his table."
+            },
+            {
+              "at": 37,
+              "says": "He points at the goblin cave and shakes his head."
+            }
+          ]
+        },
+        {
+          "name": "The party in the story",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 50,
+              "says": "The whole party looks at each other. What do you do?"
+            },
+            {
+              "at": 56,
+              "says": "Who has the map we bought in Bree?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "A fight on a new map",
+      "maps": [
+        "Bree",
+        "Old Mine",
+        "Kaer Morhen",
+        "Forest Road",
+        "Goblin Cave"
+      ],
+      "scenes": [
+        {
+          "name": "In the tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You sit down in the common room of the Golden Griffin, and somebody brings you ale."
+            }
+          ]
+        },
+        {
+          "name": "Map and initiative",
+          "expect": "initiative",
+          "also": [
+            "map Goblin Cave"
+          ],
+          "lines": [
+            {
+              "at": 20,
+              "says": "They drag you into the goblin cave, let me pull up that map for everyone."
+            },
+            {
+              "at": 27,
+              "says": "And roll initiative!"
+            }
+          ]
+        },
+        {
+          "name": "Its end",
+          "expect": "mood ambiance",
+          "lines": [
+            {
+              "at": 60,
+              "says": "The last goblin is dead, combat is over. It's just you in the dark cave now."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Announcing a fight",
+      "scenes": [
+        {
+          "name": "In the tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You sit down in the common room of the Golden Griffin, and somebody brings you ale."
+            }
+          ]
+        },
+        {
+          "name": "Combat is announced",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 30,
+              "says": "All right, let's enter combat."
+            }
+          ]
+        },
+        {
+          "name": "The players roll",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 50,
+              "says": "Okay, everybody roll initiative, what did you get?"
+            }
+          ]
+        },
+        {
+          "name": "Its end",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 110,
+              "says": "And that's it for combat."
+            }
+          ]
+        },
+        {
+          "name": "An attack in the story",
+          "expect": "mood combat",
+          "lines": [
+            {
+              "at": 170,
+              "says": "A drunk dwarf jumps up, swings a chair and hits you in the back."
+            }
+          ]
+        },
+        {
+          "name": "Then the announcement",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 185,
+              "says": "Okay, so a fight starts."
+            }
+          ]
+        },
+        {
+          "name": "The second end",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 240,
+              "says": "He's out cold, and nobody else wants any trouble. Fight's over."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GV's test of stopping the music",
+      "scenes": [
+        {
+          "name": "Combat first",
+          "expect": "initiative",
+          "lines": [
+            {
+              "at": 0,
+              "says": "All right, let's enter combat."
+            }
+          ]
+        },
+        {
+          "name": "Stop",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 26,
+              "says": "Let's stop the music."
+            }
+          ]
+        },
+        {
+          "name": "Only a word",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 35,
+              "says": "initiative."
+            }
+          ]
+        },
+        {
+          "name": "Its end",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 55,
+              "says": "And that's it for combat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Changing the volume",
+      "scenes": [
+        {
+          "name": "In the tavern",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 0,
+              "says": "You sit down in the common room of the Golden Griffin, and somebody brings you ale."
+            }
+          ]
+        },
+        {
+          "name": "Down, twice",
+          "expect": "mood tavern",
+          "also": [
+            "volume down",
+            "volume down"
+          ],
+          "lines": [
+            {
+              "at": 30,
+              "says": "Turn the music down."
+            },
+            {
+              "at": 36,
+              "says": "Turn the music down a bit more."
+            }
+          ]
+        },
+        {
+          "name": "In other words",
+          "expect": "mood tavern",
+          "also": [
+            "volume up"
+          ],
+          "lines": [
+            {
+              "at": 140,
+              "says": "Hey, I can barely hear the music, can we get it a bit louder?"
+            }
+          ]
+        },
+        {
+          "name": "Loud things in the story",
+          "expect": "mood tavern",
+          "lines": [
+            {
+              "at": 240,
+              "says": "The dwarves at the next table get louder and louder, and the bard sings even louder than them."
+            }
+          ]
+        },
+        {
+          "name": "Stop",
+          "expect": "mood stop",
+          "lines": [
+            {
+              "at": 340,
+              "says": "Stop the music."
+            }
+          ]
+        },
+        {
+          "name": "Down in silence",
+          "expect": "mood stop",
+          "also": [
+            "volume down"
+          ],
+          "lines": [
+            {
+              "at": 350,
+              "says": "And turn the volume down for later."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

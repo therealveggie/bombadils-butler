@@ -1,8 +1,13 @@
 // Runs in the Roll20 game tab. Listens to the Butler on this PC, puts "!" in front
 // of each command it gets and sends it in chat. It has no command list of its own.
+// Tells the Butler what roll20-page.js notes: whether the turn order is open, and the map names.
 
 const GAME = "Bombadil's Butler";
 const EVENTS_URL = "http://localhost:8765/events";
+const REPORTS = [
+  { url: "http://localhost:8765/turn-order", note: "data-butler-turn-order" },
+  { url: "http://localhost:8765/maps", note: "data-butler-maps" },
+];
 const ONE_SHORT_LINE = /^[^\p{C}\p{Zl}\p{Zp}]{1,200}$/u;
 const RETRY_MS = 5000;
 
@@ -40,9 +45,29 @@ function sendToChat(text) {
   log(accepted ? "Sent:" : "Roll20 may not have accepted:", text);
 }
 
+function report({ url, note }) {
+  const text = document.documentElement.getAttribute(note);
+  if (!text) return; // The game is still loading.
+  fetch(url, { method: "POST", body: text }).then(
+    ({ ok }) => log(ok ? "Reported:" : "Report not accepted:", text),
+    () => log("Can't report:", text),
+  );
+}
+
+function watchNotes() {
+  for (const kind of REPORTS) {
+    new MutationObserver(() => report(kind)).observe(document.documentElement, {
+      attributeFilter: [kind.note],
+    });
+  }
+}
+
 function listen() {
   const events = new EventSource(EVENTS_URL);
-  events.onopen = () => log("Connected to", EVENTS_URL);
+  events.onopen = () => {
+    log("Connected to", EVENTS_URL);
+    REPORTS.forEach(report); // The Butler may have just started.
+  };
   events.onmessage = ({ data }) => {
     if (ONE_SHORT_LINE.test(data)) sendToChat(`!${data}`);
     else log("Ignored:", data);
@@ -62,6 +87,7 @@ function start() {
     setTimeout(start, 1000);
   } else if (document.title.replace("’", "'").startsWith(GAME)) {
     listen();
+    watchNotes();
   } else {
     log("Not the Butler's game, doing nothing:", document.title);
   }
