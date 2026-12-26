@@ -22,7 +22,7 @@ Plays the combat playlist.
 
 Plays the tavern playlist.
 
-- **Use when:** The party is in an inn, a tavern or a similar cosy place, such as a lodge.
+- **Use when:** The party is inside an inn, a tavern or a similar cosy place, such as a lodge. A town, its gate or its streets are not enough.
 - **Makes Haiku check:** "tavern", "inn", "innkeeper", "bartender", "barkeep", "lodge", "enter", "arrive", "return"
 - **Examples for Haiku:** "You push open the door of the inn."
 
@@ -73,9 +73,9 @@ Makes the music quieter, but doesn't stop it.
 
 Starts the combat music and a new turn order, and rolls for the non-player characters.
 
-- **Use when:** The game master asks for initiative, or says that a fight or combat starts.
+- **Use when:** The game master calls for initiative, or says that a fight or combat starts. A question about an initiative bonus or rule doesn't count.
 - **Sent at once on:** "roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"
-- **Makes Haiku check:** "initiative", "enter combat", "start combat", "combat starts", "fight starts"
+- **Makes Haiku check:** "initiative", "turn order", "combat", "fight", "battle"
 - **Examples for Haiku:** "Alright, that's a fight, let's get initiative from everyone.", "All right, let's enter combat."
 
 ## `end-combat`

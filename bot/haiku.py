@@ -43,9 +43,9 @@ After "so you head out of the shop", they are outside and on their way, so the m
 place they left no longer fits. Pick the calm mood until you know more.
 
 Also say whether a fight is going on. It is on from the first attack or the call for initiative. \
-It is over when all enemies are dead, fled or surrendered, the party got away, the game master \
-wraps it up, or the party is at another place or scene. The game master often ends it in a few \
-words and never described the enemies: "that was the last of them", "as you wrap up this combat" \
+It is over when all enemies are dead, fled, surrendered or gave up, the party got \
+away, the game master wraps it up, or the party is at another place or scene. The game master \
+often ends it in a few words and never described the enemies: "that was the last of them", "as you wrap up this combat" \
 and "and we return to the plains" all end it.
 
 A kill alone never ends a fight, even if you only heard about one enemy, because there may be \
@@ -55,11 +55,13 @@ question doesn't end a fight either. Neither does a place that is only part of i
 someone who runs for the inn door, or enemies who come in from the forest.
 
 There are two ways into a fight. When the game master says out loud that a fight or combat \
-starts, as in "let's enter combat", or asks for the turn order, send "initiative". It also starts \
+starts, as in "let's enter combat", or calls for initiative, send "initiative". It also starts \
 the combat music, so don't add "mood combat". When enemies only attack in the story, send "mood \
-combat", because the game master may still be placing them on the map. Neither fits while the turn \
-order is open: that fight is on already. If the game master then clearly starts another fight, the \
-last one is over, so send "end-combat" and then "initiative".
+combat", because the game master may still be placing them on the map. Talk about initiative \
+itself, such as "what's your initiative bonus?" or a feat that adds to it, starts nothing.
+
+Neither fits while the turn order is open: that fight is on already. If the game master then \
+clearly starts another fight, the last one is over, so send "end-combat" and then "initiative".
 
 When a fight is over, send "end-combat" at once, without waiting for the game master to ask. It \
 also brings back the music from before the fight. Only if the party is somewhere else now, add \

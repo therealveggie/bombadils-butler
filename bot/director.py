@@ -27,7 +27,8 @@ MOOD = "mood"
 SILENCE = "mood stop"
 # Starts the combat music too.
 INITIATIVE = "initiative"
-FIGHT_MUSIC = frozenset({INITIATIVE, "mood combat"})
+COMBAT_MUSIC = "mood combat"
+FIGHT_MUSIC = frozenset({INITIATIVE, COMBAT_MUSIC})
 # Closes the turn order. Roll20 then brings back the music from before the fight.
 END_COMBAT = "end-combat"
 MAP = "map"
@@ -37,6 +38,8 @@ MADE_UP_SPEECH = "thank you"
 # A phrase can go on in the next sentence if that starts this soon after the start of the last one,
 # which can take 6 seconds to say.
 SPLIT_PHRASE_WINDOW = timedelta(seconds=8)
+# Haiku may only open the turn order if a fight was announced this recently.
+ANNOUNCEMENT_WINDOW = timedelta(seconds=15)
 
 log = logging.getLogger(__name__)
 
@@ -186,7 +189,10 @@ class Director:
         if answer.setting != self._setting:
             log.info("Setting: %s", answer.setting)
             self._setting = answer.setting
-        for command in self._with_end_of_fight(answer):
+        for pick in self._with_end_of_fight(answer):
+            # An attack that is only part of the story must not touch the turn order.
+            unannounced = pick == INITIATIVE and not self._is_fight_announced(now)
+            command = COMBAT_MUSIC if unannounced else pick
             # A pause, a clear phrase or a forced command during the check wins over its answer.
             if self._paused:
                 return
@@ -237,7 +243,7 @@ class Director:
 
     def _take_hints(self, commands: set[str], now: datetime) -> None:
         # Every "attack" in a fight would otherwise be a call to Claude.
-        known = {self._music, "mood combat"} if self._music in FIGHT_MUSIC else {self._music}
+        known = {self._music, COMBAT_MUSIC} if self._music in FIGHT_MUSIC else {self._music}
         for command in commands - known:
             if _is_mood(command):
                 self._mood_hinted_at = self._mood_hinted_at or now
@@ -257,7 +263,7 @@ class Director:
         """Tell whether Haiku may send this command now."""
         if command == INITIATIVE and self._turn_order_open:
             return False  # It would clear the rolls of the fight that is on.
-        if command == "mood combat" and self._music == INITIATIVE:
+        if command == COMBAT_MUSIC and self._music == INITIATIVE:
             return False  # That music is on already.
         if _is_mood(command):
             return command != self._music and not self._is_music_cooling_down(now)
@@ -269,6 +275,13 @@ class Director:
             return False
         # Haiku still sees the words that led to an earlier command.
         return all(sent.text != command for sent in self._sent)
+
+    def _is_fight_announced(self, now: datetime) -> bool:
+        return any(
+            INITIATIVE in self._phrases.triggered_commands(said.text)
+            for said in self._speech
+            if now - said.spoken_at <= ANNOUNCEMENT_WINDOW
+        )
 
     def _has_map(self, name: str) -> bool:
         return name.casefold() in {known.casefold() for known in self._maps}

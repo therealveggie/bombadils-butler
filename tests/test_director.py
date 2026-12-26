@@ -122,6 +122,15 @@ def test_announced_fight_opens_the_turn_order_once() -> None:
     assert table.sent == ["initiative"]
 
 
+def test_attack_in_the_story_never_opens_the_turn_order() -> None:
+    table = Table(None, "initiative")
+    table.say(0, "That was a hard fight last week.")
+    table.check()
+    table.say(20, "A dwarf swings a chair and hits you in the back.")
+    table.check()
+    assert table.sent == ["mood combat"]
+
+
 def test_fight_with_only_music_still_gets_its_turn_order() -> None:
     table = Table("mood combat")
     table.say(0, "Goblins leap out and attack.")
