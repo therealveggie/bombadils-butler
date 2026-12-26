@@ -7,6 +7,10 @@ import { whisperToGm } from "./chat.ts";
 // The size of a square on every map, in pixels.
 const SQUARE = 70;
 
+// Scripts can only use pictures that someone uploaded, not those from the marketplace. Trying it
+// anyway leaves a token that only the script can see.
+const UPLOADED_PICTURE = /files\.d20\.io\/images\//;
+
 export async function party(): Promise<void> {
   const characters = findObjs({ type: "character", archived: false }).filter(isPlayerCharacter);
   if (!characters.length) {
@@ -26,6 +30,7 @@ export async function party(): Promise<void> {
     const token = defaultTokens[index];
     const placed =
       token &&
+      UPLOADED_PICTURE.test(token.imgsrc) &&
       createObj("graphic", {
         ...token,
         // Roll20 only lets scripts use the smallest size of a picture.

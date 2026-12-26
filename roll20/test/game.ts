@@ -105,10 +105,12 @@ export class Game {
           Object.entries(wanted).every(([name, value]) => object.get(name as never) === value),
         ),
       createObj: (_type: string, values: TokenProperties) => {
-        if (!/^https:\/\/files\.d20\.io\/.*\/thumb\./.test(values.imgsrc)) return undefined;
         const token = new FakeObject(`token-${this.tokens.length}`, values);
+        // With another picture, Roll20 returns nothing but still finds the token later.
         this.tokens.push(token);
-        return token;
+        return /^https:\/\/files\.d20\.io\/images\/.*\/thumb\./.test(values.imgsrc)
+          ? token
+          : undefined;
       },
       getObj: (type: keyof Roll20Types, id: string) =>
         this.objects(type).find((object) => object.id === id),
