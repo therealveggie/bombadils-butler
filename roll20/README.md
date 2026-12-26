@@ -14,12 +14,12 @@ The Roll20 Mod script. It runs in the game's Mod script sandbox and only listens
 | `!party` | Puts the token of every player's character on the players' map |
 
 - **Adding a mood:** make a jukebox playlist with a lowercase name of one or more words, other than `stop`, and add it to [`bot/commands.json`](../bot/commands.json) so the bot can pick it. The script needs no change.
-- **Replies:** it only whispers to the GM when a command has nothing to work with, such as an unknown playlist or map. Everything else goes to the Mod script console.
+- **Replies:** it only whispers to the GM when a command has nothing to work with, such as an unknown playlist or map, or when a monster has no stats yet. Everything else goes to the Mod script console.
 - **Roll20's playlist functions:** `playJukeboxPlaylist` and `stopJukeboxPlaylist` have no effect in the current jukebox, so the script plays the tracks one at a time.
 - **Volumes:** a fade starts after 1 second, takes 3 more, and changes the tracks' volume sliders, then puts them back.
 - **Louder and quieter:** a step makes every track half as loud again, or takes that away, by moving the sliders of all tracks. So tracks keep their differences, except at the loudest or quietest level, and later music has the new level too. During a fade it is heard as the fade goes on.
 - **Playlists started by hand:** a command stops their music, but the jukebox keeps listing the playlist under "Now Playing", because scripts can't change that list.
-- **Initiative:** players add their own rolls. A non-player character is one that no player controls. Its token gets a d20 roll plus the `initiative_bonus` from its character sheet, or plus 0 without one. Tokens on the GM layer or without a character are left out.
+- **Initiative:** players add their own rolls. A non-player character is one that no player controls. Its token gets a d20 roll plus the `initiative_bonus` from its character sheet, or plus 0 without one. A monster dragged in from the compendium gets its stats after about 10 seconds, and never if its sheet is closed before that. The script whispers which monsters have none yet. Tokens on the GM layer or without a character are left out.
 - **Fight music:** the playlists `combat` and `boss`. Another one can be added to `FIGHT_MOODS` in `src/mood.ts`. `!initiative` leaves the `boss` playlist on.
 - **End of a fight:** closing the turn order by hand does the same as `!end-combat`. Music picked during the fight keeps playing.
 - **Party:** a player's character is one that a player is listed under "Can be edited & controlled by" for. It needs a default token, with a picture from your Roll20 library. The tokens land in a row in the middle, and characters that are already on the map stay where they are.

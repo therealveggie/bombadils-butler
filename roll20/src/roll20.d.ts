@@ -49,6 +49,11 @@ interface Character extends Roll20Object<CharacterProperties> {
   get(name: "_defaulttoken", callback: (json: string) => void): void;
 }
 
+interface AttributeProperties {
+  characterid: string;
+  name: string;
+}
+
 interface CampaignProperties {
   jukeboxfolder: string;
   /** The page that the players see. */
@@ -65,6 +70,7 @@ interface Roll20Types {
   graphic: TokenProperties;
   page: PageProperties;
   character: CharacterProperties;
+  attribute: AttributeProperties;
 }
 
 interface Roll20Objects {
@@ -72,6 +78,7 @@ interface Roll20Objects {
   graphic: Token;
   page: Roll20Object<PageProperties>;
   character: Character;
+  attribute: Roll20Object<AttributeProperties>;
 }
 
 interface ChatMessage {

@@ -34,7 +34,7 @@ test("!initiative starts the combat music", async () => {
 test("!initiative opens a turn order with the highest roll first", async () => {
   game.addToken("goblin", { attribute: "3" });
   game.addToken("wolf", { sheetItem: 2 });
-  game.addToken("troll", {});
+  game.addToken("troll", { sheetItem: 0 });
   // The first number picks the music.
   game.rolls.push(1, 5, 15, 12);
   await rollInitiative();
@@ -80,4 +80,18 @@ test("only visible character tokens on the players' map get a turn", async () =>
   game.addToken("tree", {}, { represents: "" });
   await rollInitiative();
   assert.deepEqual(turns(), [["goblin", 1]]);
+});
+
+test("a monster without stats rolls plus 0, and the GM hears how to load them", async () => {
+  game.addToken("goblin", {});
+  game.addToken("another goblin", {}, { represents: "goblin" });
+  game.addToken("wolf", { sheetItem: 2 });
+  await rollInitiative();
+  assert.deepEqual(turns(), [
+    ["wolf", 3],
+    ["goblin", 1],
+    ["another goblin", 1],
+  ]);
+  assert.equal(game.whispers.length, 1);
+  assert.match(game.whispers[0] ?? "", /without a bonus: goblin\. Keep the character sheet open/);
 });

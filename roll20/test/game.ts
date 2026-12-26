@@ -14,6 +14,11 @@ const PLAYLISTS = [
   { n: "boss", id: "pl-boss", i: ["horns"] },
   { n: "boss fight", id: "pl-boss-fight", i: ["horns"] },
   { n: "empty", id: "pl-empty", i: [] },
+  ...["woods", "mine", "town", "epic", "solemn", "cyberpunk"].map((name) => ({
+    n: name,
+    id: `pl-${name}`,
+    i: ["rain"],
+  })),
 ];
 
 export class FakeObject<Properties extends object> implements Roll20Object<Properties> {
@@ -45,7 +50,7 @@ interface CharacterValues {
   picture?: string;
   /** Stored on the character, as older sheets do. */
   attribute?: string;
-  /** Calculated by the sheet, as newer ones do. */
+  /** Calculated by the sheet, as newer ones do from their "store" attribute. */
   sheetItem?: number;
 }
 
@@ -116,7 +121,11 @@ export class Game {
       getObj: (type: keyof Roll20Types, id: string) =>
         this.objects(type).find((object) => object.id === id),
       getAttrByName: (id: string) => this.characters.get(id)?.attribute,
-      getSheetItem: async (id: string) => this.characters.get(id)?.sheetItem ?? 0,
+      getSheetItem: async (id: string) => {
+        const bonus = this.characters.get(id)?.sheetItem;
+        if (bonus === undefined) throw new Error(`${id} would keep a bonus of 0`);
+        return bonus;
+      },
       Campaign: () => this.campaign,
     });
     this.emit("ready");
@@ -168,11 +177,15 @@ export class Game {
 
   private objects(type: keyof Roll20Types): FakeObject<Roll20Types[keyof Roll20Types]>[] {
     const characters = [...this.characters].map(([id, values]) => new FakeCharacter(id, values));
+    const attributes = [...this.characters]
+      .filter(([, { sheetItem }]) => sheetItem !== undefined)
+      .map(([id]) => new FakeObject(`store-${id}`, { characterid: id, name: "store" }));
     return {
       jukeboxtrack: this.tracks,
       graphic: this.tokens,
       page: this.pages,
       character: characters,
+      attribute: attributes,
     }[type];
   }
 
