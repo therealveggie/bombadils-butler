@@ -30,9 +30,64 @@ Plays the tavern playlist.
 
 Plays the ambiance playlist.
 
-- **Use when:** The scene is calm, or the party is exploring, travelling, or in a town, a market or a shop.
-- **Makes Haiku check:** "travel", "camp", "journey", "road", "forest", "leave", "enter", "arrive", "return", "outside", "plains", "wrap up", "combat is over", "combat's over", "fight is over"
+- **Use when:** The scene is calm and none of the other moods fits, or it isn't clear yet where the party is.
+- **Makes Haiku check:** "leave", "outside", "wrap up", "combat is over", "combat's over", "fight is over"
+- **Examples for Haiku:** "So you all get up and leave."
+
+### `mood boss`
+
+Plays the boss fight playlist.
+
+- **Use when:** A fight starts against a major villain or a very powerful monster, such as a dragon.
+- **Makes Haiku check:** "boss", "dragon"
+- **Examples for Haiku:** "The lich rises from his throne and raises his staff at you."
+
+### `mood woods`
+
+Plays calm music for the outdoors.
+
+- **Use when:** The party travels or explores outdoors, such as on a road, in a forest or in the mountains, and is not in danger.
+- **Makes Haiku check:** "woods", "forest", "travel", "journey", "road", "camp", "plains", "mountains", "leave", "return", "outside"
 - **Examples for Haiku:** "You follow the river north as the sun sets.", "And we return to the plains."
+
+### `mood mine`
+
+Plays dark, tense music.
+
+- **Use when:** The party is in a mine, a cave, a dungeon or another dark or tense place, or is sneaking.
+- **Makes Haiku check:** "mine", "cave", "dungeon", "crypt", "tunnel", "sneak", "enter"
+- **Examples for Haiku:** "You climb down into the dark."
+
+### `mood town`
+
+Plays music for towns.
+
+- **Use when:** The party walks through a town, a city or a market, and isn't inside an inn.
+- **Makes Haiku check:** "town", "city", "village", "market", "bazaar", "street", "streets", "enter", "arrive"
+- **Examples for Haiku:** "You walk past the stalls on the market square."
+
+### `mood epic`
+
+Plays grand music.
+
+- **Use when:** A big moment in the story outside a fight, such as a grand arrival, a reveal or a great victory. Winning an ordinary fight is not enough.
+- **Examples for Haiku:** "The clouds part, and below you lies the lost city of the giants."
+
+### `mood solemn`
+
+Plays sad, quiet music.
+
+- **Use when:** A sad or quiet moment, such as the death of a friend, a funeral or a farewell.
+- **Makes Haiku check:** "funeral", "grave", "farewell"
+- **Examples for Haiku:** "You lay him to rest under the old oak."
+
+### `mood cyberpunk`
+
+Plays cyberpunk music. It never fits the middle ages.
+
+- **Use when:** The game master clearly asks for cyberpunk music, or the scene is clearly science fiction.
+- **Makes Haiku check:** "cyberpunk"
+- **Examples for Haiku:** "Neon signs flicker over the wet street, and a drone follows you."
 
 ### `mood stop`
 

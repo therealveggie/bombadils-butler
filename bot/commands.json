@@ -27,10 +27,66 @@
           {
             "value": "ambiance",
             "does": "Plays the ambiance playlist.",
-            "use_when": "The scene is calm, or the party is exploring, travelling, or in a town, a market or a shop.",
+            "use_when": "The scene is calm and none of the other moods fits, or it isn't clear yet where the party is.",
             "instant_phrases": [],
-            "trigger_words": ["travel", "camp", "journey", "road", "forest", "leave", "enter", "arrive", "return", "outside", "plains", "wrap up", "combat is over", "combat's over", "fight is over"],
+            "trigger_words": ["leave", "outside", "wrap up", "combat is over", "combat's over", "fight is over"],
+            "examples": ["So you all get up and leave."]
+          },
+          {
+            "value": "boss",
+            "does": "Plays the boss fight playlist.",
+            "use_when": "A fight starts against a major villain or a very powerful monster, such as a dragon.",
+            "instant_phrases": [],
+            "trigger_words": ["boss", "dragon"],
+            "examples": ["The lich rises from his throne and raises his staff at you."]
+          },
+          {
+            "value": "woods",
+            "does": "Plays calm music for the outdoors.",
+            "use_when": "The party travels or explores outdoors, such as on a road, in a forest or in the mountains, and is not in danger.",
+            "instant_phrases": [],
+            "trigger_words": ["woods", "forest", "travel", "journey", "road", "camp", "plains", "mountains", "leave", "return", "outside"],
             "examples": ["You follow the river north as the sun sets.", "And we return to the plains."]
+          },
+          {
+            "value": "mine",
+            "does": "Plays dark, tense music.",
+            "use_when": "The party is in a mine, a cave, a dungeon or another dark or tense place, or is sneaking.",
+            "instant_phrases": [],
+            "trigger_words": ["mine", "cave", "dungeon", "crypt", "tunnel", "sneak", "enter"],
+            "examples": ["You climb down into the dark."]
+          },
+          {
+            "value": "town",
+            "does": "Plays music for towns.",
+            "use_when": "The party walks through a town, a city or a market, and isn't inside an inn.",
+            "instant_phrases": [],
+            "trigger_words": ["town", "city", "village", "market", "bazaar", "street", "streets", "enter", "arrive"],
+            "examples": ["You walk past the stalls on the market square."]
+          },
+          {
+            "value": "epic",
+            "does": "Plays grand music.",
+            "use_when": "A big moment in the story outside a fight, such as a grand arrival, a reveal or a great victory. Winning an ordinary fight is not enough.",
+            "instant_phrases": [],
+            "trigger_words": [],
+            "examples": ["The clouds part, and below you lies the lost city of the giants."]
+          },
+          {
+            "value": "solemn",
+            "does": "Plays sad, quiet music.",
+            "use_when": "A sad or quiet moment, such as the death of a friend, a funeral or a farewell.",
+            "instant_phrases": [],
+            "trigger_words": ["funeral", "grave", "farewell"],
+            "examples": ["You lay him to rest under the old oak."]
+          },
+          {
+            "value": "cyberpunk",
+            "does": "Plays cyberpunk music. It never fits the middle ages.",
+            "use_when": "The game master clearly asks for cyberpunk music, or the scene is clearly science fiction.",
+            "instant_phrases": [],
+            "trigger_words": ["cyberpunk"],
+            "examples": ["Neon signs flicker over the wet street, and a drone follows you."]
           },
           {
             "value": "stop",

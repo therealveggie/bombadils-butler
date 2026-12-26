@@ -25,10 +25,11 @@ from bot.speech import Sentence
 
 MOOD = "mood"
 SILENCE = "mood stop"
-# Starts the combat music too.
+# Starts the combat music too, unless boss music is on.
 INITIATIVE = "initiative"
 COMBAT_MUSIC = "mood combat"
-FIGHT_MUSIC = frozenset({INITIATIVE, COMBAT_MUSIC})
+BOSS_MUSIC = "mood boss"
+FIGHT_MUSIC = frozenset({INITIATIVE, COMBAT_MUSIC, BOSS_MUSIC})
 # Closes the turn order. Roll20 then brings back the music from before the fight.
 END_COMBAT = "end-combat"
 MAP = "map"
@@ -245,7 +246,9 @@ class Director:
 
     def _take_hints(self, commands: set[str], now: datetime) -> None:
         # Every "attack" in a fight would otherwise be a call to Claude.
-        known = {self._music, COMBAT_MUSIC} if self._music in FIGHT_MUSIC else {self._music}
+        known = (
+            {self._music, COMBAT_MUSIC, BOSS_MUSIC} if self._music in FIGHT_MUSIC else {self._music}
+        )
         for command in commands - known:
             if _is_mood(command):
                 self._mood_hinted_at = self._mood_hinted_at or now
@@ -265,8 +268,8 @@ class Director:
         """Tell whether Haiku may send this command now."""
         if command == INITIATIVE and self._turn_order_open:
             return False  # It would clear the rolls of the fight that is on.
-        if command == COMBAT_MUSIC and self._music == INITIATIVE:
-            return False  # That music is on already.
+        if command == COMBAT_MUSIC and self._music in FIGHT_MUSIC:
+            return False  # A fight has its music already, and a boss keeps his to the end.
         if _is_mood(command):
             return command != self._music and not self._is_music_cooling_down(now)
         if command == END_COMBAT:
@@ -327,7 +330,8 @@ class Director:
             if command in FIGHT_MUSIC:
                 self._in_fight = True
                 self._fight_ended_at = None
-            self._music = command
+            if not (command == INITIATIVE and self._music == BOSS_MUSIC):
+                self._music = command
             self._music_changed_at = now
             self._mood_hinted_at = None
         if command == INITIATIVE:

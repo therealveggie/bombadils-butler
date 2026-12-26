@@ -49,7 +49,8 @@ def test_the_practice_sessions_only_expect_listed_commands() -> None:
     commands = load_commands()
     for session in load_sessions():
         for scene in session.scenes:
-            commands.check(scene.expect)
+            for command in (scene.expect, *scene.or_else, *scene.also):
+                commands.check(command)
 
 
 @pytest.mark.parametrize(

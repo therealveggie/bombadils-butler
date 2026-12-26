@@ -45,6 +45,7 @@ class Line(Model):
 class Scene(Model):
     name: str
     expect: str = Field(description="The command that set the music by the end of the scene")
+    or_else: tuple[str, ...] = Field((), description="Other music that would fit as well")
     also: tuple[str, ...] = Field((), description="Other commands to send, apart from end-combat")
     lines: tuple[Line, ...] = Field(min_length=1)
 
@@ -69,19 +70,22 @@ class SceneResult(Model):
     scene: str
     expected: str
     got: str | None
+    or_else: tuple[str, ...] = ()
     also: tuple[str, ...] = ()
     sent: tuple[str, ...]
 
     @property
     def matches(self) -> bool:
-        return self.got == self.expected and self.also == tuple(
+        return self.got in (self.expected, *self.or_else) and self.also == tuple(
             text for text in self.sent if not sets_music(text) and text != END_COMBAT
         )
 
     @property
     def jumps(self) -> bool:
         """Tell whether other music played for a moment before the right one."""
-        right = {self.expected} | (FIGHT_MUSIC if self.expected in FIGHT_MUSIC else set())
+        right = {self.expected, *self.or_else} | (
+            FIGHT_MUSIC if self.expected in FIGHT_MUSIC else set()
+        )
         return self.matches and any(sets_music(text) and text not in right for text in self.sent)
 
 
@@ -121,6 +125,7 @@ async def play(
                 scene=scene.name,
                 expected=scene.expect,
                 got=director.music,
+                or_else=scene.or_else,
                 also=scene.also,
                 sent=tuple(sent[already_sent:]),
             )

@@ -29,6 +29,13 @@ def test_mood_is_one_command_with_a_type() -> None:
         "mood combat",
         "mood tavern",
         "mood ambiance",
+        "mood boss",
+        "mood woods",
+        "mood mine",
+        "mood town",
+        "mood epic",
+        "mood solemn",
+        "mood cyberpunk",
         "mood stop",
     ]
 

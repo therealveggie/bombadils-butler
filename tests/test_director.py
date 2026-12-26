@@ -575,3 +575,19 @@ def test_volume_changes_each_time_and_leaves_the_music_alone() -> None:
     table.say(12, "Turn the volume up again.")
     assert table.sent == ["mood tavern", "volume down", "volume down", "volume up"]
     assert table.director.music == "mood tavern"
+
+
+def test_a_boss_keeps_the_boss_music_until_the_fight_ends() -> None:
+    table = Table(("mood boss", "initiative"), "mood combat", None)
+    table.director.force("mood mine", at(0))
+    table.say(40, "The lich attacks, roll for combat!")
+    table.check()
+    assert table.director.music == "mood boss"
+    table.say(80, "He attacks again.")
+    table.check()
+    assert table.sent == ["mood mine", "mood boss", "initiative"]
+    table.haiku.fighting = False
+    table.say(120, "The lich is dead.")
+    table.check()
+    assert table.sent[-1] == "end-combat"
+    assert table.director.music == "mood mine"

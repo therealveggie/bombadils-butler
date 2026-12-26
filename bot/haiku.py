@@ -40,7 +40,7 @@ another place, a new fight or a request for music ends the silence.
 
 Leaving a place does change the scene, even if the game master doesn't say where the party goes. \
 After "so you head out of the shop", they are outside and on their way, so the music of the \
-place they left no longer fits. Pick the calm mood until you know more.
+place they left no longer fits. Pick "mood ambiance" until you know more.
 
 Also say whether a fight is going on. It is on from the first attack or the call for initiative. \
 A threat, such as a hand on a sword, is not an attack yet. \
@@ -61,8 +61,13 @@ the combat music, so don't add "mood combat". When enemies only attack in the st
 combat", because the game master may still be placing them on the map. Talk about initiative \
 itself, such as "what's your initiative bonus?" or a feat that adds to it, starts nothing.
 
-Neither fits while the turn order is open: that fight is on already. If the game master then \
-clearly starts another fight, the last one is over, so send "end-combat" and then "initiative".
+A fight against a major villain or a very powerful monster gets "mood boss" instead of "mood \
+combat". If the turn order should open too, send "mood boss" first and then "initiative". An \
+ordinary fight can also turn into a boss fight.
+
+"mood combat" and "initiative" don't fit while the turn order is open: that fight is on \
+already. If the game master then clearly starts another fight, the last one is over, so send \
+"end-combat" and then "initiative".
 
 When a fight is over, send "end-combat" at once, without waiting for the game master to ask. It \
 also brings back the music from before the fight. Check whether that music fits the place where \
