@@ -6,6 +6,7 @@ The Roll20 Mod script. It runs in the game's Mod script sandbox and only listens
 | --- | --- |
 | `!mood <playlist>` | Fades from the current music to that jukebox playlist, shuffled, until the next command |
 | `!mood stop` | Fades out all jukebox music |
+| `!next-song` | Fades to another song of the current playlist |
 | `!volume up`, `!volume down` | Makes all jukebox music one step louder or quieter |
 | `!initiative` | Fades to the combat playlist, clears the turn order, and rolls for the non-player characters on the players' map |
 | `!end-combat` | Closes the turn order and fades from the combat playlist to the music from before the fight |
@@ -19,6 +20,7 @@ The Roll20 Mod script. It runs in the game's Mod script sandbox and only listens
 - **Louder and quieter:** a step makes every track half as loud again, or takes that away, by moving the sliders of all tracks. So tracks keep their differences, except at the loudest or quietest level, and later music has the new level too. During a fade it is heard as the fade goes on.
 - **Playlists started by hand:** a command stops their music, but the jukebox keeps listing the playlist under "Now Playing", because scripts can't change that list.
 - **Initiative:** players add their own rolls. A non-player character is one that no player controls. Its token gets a d20 roll plus the `initiative_bonus` from its character sheet, or plus 0 without one. Tokens on the GM layer or without a character are left out.
+- **Fight music:** the playlists `combat` and `boss`. Another one can be added to `FIGHT_MOODS` in `src/mood.ts`. `!initiative` leaves the `boss` playlist on.
 - **End of a fight:** closing the turn order by hand does the same as `!end-combat`. Music picked during the fight keeps playing.
 - **Party:** a player's character is one that a player is listed under "Can be edited & controlled by" for. It needs a default token, with a picture from your Roll20 library. The tokens land in a row in the middle, and characters that are already on the map stay where they are.
 
@@ -27,7 +29,7 @@ The Roll20 Mod script. It runs in the game's Mod script sandbox and only listens
 The script is written in TypeScript and bundled into one JavaScript file, because Roll20 only runs JavaScript.
 
 - `src/butler.ts`: the main file, which hands each chat command to its own file
-- `src/mood.ts`: the `!mood` command
+- `src/mood.ts`: the `!mood` and `!next-song` commands
 - `src/volume.ts`: the `!volume` command
 - `src/initiative.ts`: the `!initiative` command
 - `src/end-combat.ts`: the `!end-combat` command, and noticing that the turn order was closed

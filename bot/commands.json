@@ -44,6 +44,14 @@
       }
     },
     {
+      "name": "next-song",
+      "does": "Skips to another song of the playlist that is on, so the mood stays the same.",
+      "use_when": "The game master asks for another song. Songs in the story don't count.",
+      "instant_phrases": ["next song", "next track", "skip this song", "skip the song", "skip this track", "skip song", "play another song", "change the song"],
+      "trigger_words": ["song", "music"],
+      "examples": ["This one doesn't fit, can we get a different song?"]
+    },
+    {
       "name": "volume",
       "does": "Makes the music louder or quieter.",
       "use_when": "The game master asks for it. Loud or quiet things in the story don't count.",

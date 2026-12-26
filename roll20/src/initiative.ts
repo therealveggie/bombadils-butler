@@ -2,7 +2,7 @@
 // character on the players' map. The players add their own rolls.
 
 import { isPlayerCharacter } from "./characters.ts";
-import { mood } from "./mood.ts";
+import { enterCombat } from "./mood.ts";
 
 /** A line in Roll20's turn order. "pr" is the number that Roll20 shows and sorts by. */
 interface Turn {
@@ -13,7 +13,7 @@ interface Turn {
 }
 
 export async function initiative(): Promise<void> {
-  mood("combat");
+  enterCombat();
 
   const pageId = Campaign().get("playerpageid");
   // Cleared first, because players may already roll while the sheets are being read.

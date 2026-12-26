@@ -11,6 +11,7 @@ const PLAYLISTS = [
   "loose-track",
   { n: "combat", id: "pl-combat", i: ["drums", "horns"] },
   { n: "tavern", id: "pl-tavern", i: ["lute"] },
+  { n: "boss", id: "pl-boss", i: ["horns"] },
   { n: "boss fight", id: "pl-boss-fight", i: ["horns"] },
   { n: "empty", id: "pl-empty", i: [] },
 ];

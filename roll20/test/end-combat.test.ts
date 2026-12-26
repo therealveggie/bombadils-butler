@@ -87,3 +87,21 @@ test("the mood from before the fight survives a sandbox restart", () => {
   showTurnOrder(false);
   assert.deepEqual(game.playing(), ["lute"]);
 });
+
+test("boss music is fight music too, also after combat music", () => {
+  say("!mood tavern");
+  say("!mood combat");
+  say("!mood boss");
+  assert.deepEqual(game.playing(), ["horns"]);
+  showTurnOrder(false);
+  assert.deepEqual(game.playing(), ["lute"]);
+});
+
+test("!initiative keeps the boss music, and the fight ends with the mood from before", () => {
+  say("!mood ambiance");
+  say("!mood boss");
+  say("!initiative");
+  assert.deepEqual(game.playing(), ["horns"]);
+  say("!end-combat");
+  assert.deepEqual(game.playing(), ["rain"]);
+});
