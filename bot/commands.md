@@ -14,7 +14,7 @@ Takes a **type**: The type of mood to set.
 
 Plays the combat playlist.
 
-- **Use when:** A fight starts.
+- **Use when:** Enemies attack in the story, and the game master hasn't announced a fight or asked for initiative yet.
 - **Makes Haiku check:** "attack", "attacks", "attacking", "ambush", "ambushed", "fight", "battle", "draw your weapons"
 - **Examples for Haiku:** "The goblins leap out from behind the trees."
 
@@ -47,10 +47,10 @@ Stops the music.
 
 Starts the combat music and a new turn order, and rolls for the non-player characters.
 
-- **Use when:** The game master asks for initiative.
+- **Use when:** The game master asks for initiative, or says that a fight or combat starts.
 - **Sent at once on:** "roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"
-- **Makes Haiku check:** "initiative"
-- **Examples for Haiku:** "Alright, that's a fight, let's get initiative from everyone."
+- **Makes Haiku check:** "initiative", "enter combat", "start combat", "combat starts", "fight starts"
+- **Examples for Haiku:** "Alright, that's a fight, let's get initiative from everyone.", "All right, let's enter combat."
 
 ## `end-combat`
 

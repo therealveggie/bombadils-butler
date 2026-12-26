@@ -47,7 +47,6 @@ class DirectorSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="DIRECTOR_", env_file=".env", extra="ignore")
 
     cooldown_seconds: float = Field(2, ge=0, description="How long the music stays put")
-    repeat_seconds: float = Field(30, ge=0, description="How long a repeated phrase is ignored")
     check_seconds: float = Field(2, gt=0, description="How long speech may wait for Haiku")
     memory_seconds: float = Field(90, gt=0, description="How much speech Haiku gets to read")
 
@@ -74,7 +73,6 @@ class Director:
         self._send_to_roll20 = send
         self._chooser = chooser
         self._cooldown = timedelta(seconds=settings.cooldown_seconds)
-        self._repeat_window = timedelta(seconds=settings.repeat_seconds)
         self._longest_wait = timedelta(seconds=settings.check_seconds)
         self._memory = timedelta(seconds=settings.memory_seconds)
 
@@ -85,6 +83,8 @@ class Director:
         self._music_before_fight: str | None = None
         self._music_changed_at: datetime | None = None
         self._in_fight = False
+        # Stays closed in a fight that only got its music.
+        self._turn_order_open = False
         self._fight_ended_at: datetime | None = None
         self._maps: tuple[str, ...] = ()
         # When the oldest speech was said that no music check has covered yet.
@@ -111,7 +111,9 @@ class Director:
             self._take_hints(
                 self._phrases.triggered_commands(sentence.text, before), sentence.spoken_at
             )
-        elif not self._is_repeat(command, sentence.spoken_at):
+        elif command == INITIATIVE and self._turn_order_open:
+            log.info("The turn order is open already, so it isn't rolled again")
+        else:
             self._send(command, sentence.spoken_at)
         self._wake.set()
 
@@ -172,6 +174,7 @@ class Director:
                 setting=self._setting,
                 music=self._music,
                 music_before_fight=self._music_before_fight,
+                turn_order_open=self._turn_order_open,
                 fight_ended_at=self._fight_ended_at,
                 sent=tuple(self._sent),
                 speech=tuple(self._recent_speech(now)),
@@ -187,7 +190,7 @@ class Director:
             # A pause, a clear phrase or a forced command during the check wins over its answer.
             if self._paused:
                 return
-            touches_music = _is_mood(command) or command == END_COMBAT
+            touches_music = sets_music(command) or command == END_COMBAT
             if touches_music and self._music_changed_at != music_changed_at:
                 continue
             if self._fits(command, now):
@@ -250,18 +253,12 @@ class Director:
     def _is_music_cooling_down(self, now: datetime) -> bool:
         return self._music_changed_at is not None and now < self._music_changed_at + self._cooldown
 
-    def _is_repeat(self, command: str, now: datetime) -> bool:
-        """Tell whether a clear phrase was only said again, which mustn't roll a new turn order."""
-        if sets_music(command) and command != self._music:
-            return False
-        return any(
-            sent.text == command and now - sent.sent_at < self._repeat_window for sent in self._sent
-        )
-
     def _fits(self, command: str, now: datetime) -> bool:
         """Tell whether Haiku may send this command now."""
-        if self._music == INITIATIVE and command in FIGHT_MUSIC:
-            return False  # The fight is on already, and only a clear phrase may roll again.
+        if command == INITIATIVE and self._turn_order_open:
+            return False  # It would clear the rolls of the fight that is on.
+        if command == "mood combat" and self._music == INITIATIVE:
+            return False  # That music is on already.
         if _is_mood(command):
             return command != self._music and not self._is_music_cooling_down(now)
         if command == END_COMBAT:
@@ -286,6 +283,7 @@ class Director:
     def _leave_fight(self, now: datetime) -> None:
         """Take in that Roll20 closed the turn order and brought the earlier music back."""
         self._in_fight = False
+        self._turn_order_open = False
         self._fight_ended_at = now
         if self._music in FIGHT_MUSIC:
             self._music = self._music_before_fight
@@ -317,6 +315,8 @@ class Director:
             self._music = command
             self._music_changed_at = now
             self._mood_hinted_at = None
+        if command == INITIATIVE:
+            self._turn_order_open = True
         if command == END_COMBAT:
             self._leave_fight(now)
         if command == SILENCE:

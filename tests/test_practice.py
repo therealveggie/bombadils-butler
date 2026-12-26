@@ -33,7 +33,8 @@ class ScriptedHaiku:
         for words, command in self.ANSWERS:
             if words in speech and words not in self.answered:
                 self.answered.add(words)
-                return Answer(setting="", fighting=True, commands=[command])
+                fighting = command == "mood combat"
+                return Answer(setting="", fighting=fighting, commands=[command])
         return None
 
 

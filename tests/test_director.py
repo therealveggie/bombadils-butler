@@ -33,9 +33,7 @@ MORE_COMMANDS = CommandList(
     )
 )
 Picks = str | tuple[str, ...] | None
-SETTINGS = DirectorSettings(
-    cooldown_seconds=30, repeat_seconds=30, check_seconds=15, memory_seconds=90
-)
+SETTINGS = DirectorSettings(cooldown_seconds=30, check_seconds=15, memory_seconds=90)
 
 
 def at(seconds: float) -> datetime:
@@ -103,13 +101,53 @@ def test_clear_phrase_breaks_the_cooldown() -> None:
     assert table.sent == ["mood tavern", "initiative"]
 
 
-def test_repeated_clear_phrase_rolls_once_per_repeat_window() -> None:
+def test_open_turn_order_is_not_rolled_again() -> None:
     table = Table()
     table.say(0, "Roll initiative!")
     table.say(10, "Rolling initiative for the goblins.")
     assert table.sent == ["initiative"]
-    table.say(40, "New fight, roll initiative!")
+    table.say(40, "Did everybody roll initiative?")
+    assert table.sent == ["initiative"]
+    table.director.end_fight(at(50))
+    table.say(60, "Roll initiative!")
     assert table.sent == ["initiative", "initiative"]
+
+
+def test_announced_fight_opens_the_turn_order_once() -> None:
+    table = Table("initiative")
+    table.say(0, "All right, let's enter combat.")
+    assert table.director.next_check() == at(0)
+    table.check()
+    table.say(40, "Okay, everybody roll initiative!")
+    assert table.sent == ["initiative"]
+
+
+def test_fight_with_only_music_still_gets_its_turn_order() -> None:
+    table = Table("mood combat")
+    table.say(0, "Goblins leap out and attack.")
+    table.check()
+    table.say(5, "Roll initiative!")
+    assert table.sent == ["mood combat", "initiative"]
+
+
+def test_new_fight_after_an_unnoticed_ending_gets_a_new_turn_order() -> None:
+    table = Table(None, ("end-combat", "initiative"))
+    table.say(0, "Roll initiative!")
+    table.check()
+    table.say(200, "A new fight starts, roll initiative!")
+    assert table.sent == ["initiative"]
+    table.check()
+    assert table.haiku.asked[1].turn_order_open
+    assert table.sent == ["initiative", "end-combat", "initiative"]
+
+
+def test_haiku_cannot_reopen_a_turn_order_closed_during_the_check() -> None:
+    table = Table("initiative")
+    table.director.force("mood combat", at(0))
+    table.say(5, "I need initiative from everyone.")
+    table.haiku.meanwhile = lambda: table.director.end_fight(at(6))
+    table.check()
+    assert table.sent == ["mood combat"]
 
 
 def test_trigger_word_asks_haiku_at_once() -> None:

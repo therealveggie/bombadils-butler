@@ -11,7 +11,7 @@
           {
             "value": "combat",
             "does": "Plays the combat playlist.",
-            "use_when": "A fight starts.",
+            "use_when": "Enemies attack in the story, and the game master hasn't announced a fight or asked for initiative yet.",
             "instant_phrases": [],
             "trigger_words": ["attack", "attacks", "attacking", "ambush", "ambushed", "fight", "battle", "draw your weapons"],
             "examples": ["The goblins leap out from behind the trees."]
@@ -46,10 +46,10 @@
     {
       "name": "initiative",
       "does": "Starts the combat music and a new turn order, and rolls for the non-player characters.",
-      "use_when": "The game master asks for initiative.",
+      "use_when": "The game master asks for initiative, or says that a fight or combat starts.",
       "instant_phrases": ["roll initiative", "rolling initiative", "ruble initiative", "rule initiative", "role initiative", "rural initiative"],
-      "trigger_words": ["initiative"],
-      "examples": ["Alright, that's a fight, let's get initiative from everyone."]
+      "trigger_words": ["initiative", "enter combat", "start combat", "combat starts", "fight starts"],
+      "examples": ["Alright, that's a fight, let's get initiative from everyone.", "All right, let's enter combat."]
     },
     {
       "name": "end-combat",

@@ -54,6 +54,13 @@ clear that it was the last one. When in doubt, the fight goes on. A break, a jok
 question doesn't end a fight either. Neither does a place that is only part of it, such as \
 someone who runs for the inn door, or enemies who come in from the forest.
 
+There are two ways into a fight. When the game master says out loud that a fight or combat \
+starts, as in "let's enter combat", or asks for the turn order, send "initiative". It also starts \
+the combat music, so don't add "mood combat". When enemies only attack in the story, send "mood \
+combat", because the game master may still be placing them on the map. Neither fits while the turn \
+order is open: that fight is on already. If the game master then clearly starts another fight, the \
+last one is over, so send "end-combat" and then "initiative".
+
 When a fight is over, send "end-combat" at once, without waiting for the game master to ask. It \
 also brings back the music from before the fight. Only if the party is somewhere else now, add \
 the mood that fits the new place after it.
@@ -91,6 +98,7 @@ class Situation(BaseModel):
     setting: str | None = Field(description="Haiku's last note on where the party is")
     music: str | None = Field(description="The command that set the current music")
     music_before_fight: str | None = Field(None, description="Known only while a fight is on")
+    turn_order_open: bool = False
     fight_ended_at: datetime | None = Field(
         None, description="When the game master closed the turn order"
     )
@@ -181,6 +189,7 @@ def to_prompt(situation: Situation) -> str:
             f"Setting so far: {situation.setting or 'not known yet'}",
             f"Music set by: {situation.music or 'nothing yet'}",
             *before_fight,
+            f"Turn order: {'open' if situation.turn_order_open else 'closed'}",
             *fight_ended,
             "",
             "Already sent:",
