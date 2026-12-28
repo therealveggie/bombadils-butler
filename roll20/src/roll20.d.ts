@@ -41,12 +41,21 @@ interface CharacterProperties {
   archived: boolean;
   /** The ids of the players who control it, separated by commas, or "all". */
   controlledby: string;
+  /** The name of its character sheet, or nothing if it never had one. */
+  charactersheetname: string;
 }
 
 interface Character extends Roll20Object<CharacterProperties> {
   get<Name extends keyof CharacterProperties>(name: Name): CharacterProperties[Name];
   /** Large fields come through a callback. This one is JSON, or empty. */
   get(name: "_defaulttoken", callback: (json: string) => void): void;
+}
+
+interface AttributeProperties {
+  characterid: string;
+  name: string;
+  /** The 2024 sheet keeps everything in "store", with each stat as an integrant. */
+  current: { integrants?: { integrants?: Record<string, unknown> } };
 }
 
 interface CampaignProperties {
@@ -65,6 +74,7 @@ interface Roll20Types {
   graphic: TokenProperties;
   page: PageProperties;
   character: CharacterProperties;
+  attribute: AttributeProperties;
 }
 
 interface Roll20Objects {
@@ -72,6 +82,7 @@ interface Roll20Objects {
   graphic: Token;
   page: Roll20Object<PageProperties>;
   character: Character;
+  attribute: Roll20Object<AttributeProperties>;
 }
 
 interface ChatMessage {

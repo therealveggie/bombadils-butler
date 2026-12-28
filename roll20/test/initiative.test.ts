@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, mock, test } from "node:test";
 import { setImmediate } from "node:timers/promises";
 
-import { Game } from "./game.ts";
+import { Game, wait } from "./game.ts";
 
 let game: Game;
 
@@ -14,6 +14,11 @@ beforeEach(() => {
 
 async function rollInitiative(): Promise<void> {
   game.say("!initiative");
+  await setImmediate();
+}
+
+async function waitForStats(ms: number): Promise<void> {
+  wait(ms);
   await setImmediate();
 }
 
@@ -80,4 +85,57 @@ test("only visible character tokens on the players' map get a turn", async () =>
   game.addToken("tree", {}, { represents: "" });
   await rollInitiative();
   assert.deepEqual(turns(), [["goblin", 1]]);
+});
+
+test("a monster joins the turn order when its stats have loaded", async () => {
+  game.addToken("goblin", { loading: true });
+  game.addToken("another goblin", {}, { represents: "goblin" });
+  game.addToken("wolf", { sheetItem: 2 });
+  await rollInitiative();
+  assert.deepEqual(turns(), [["wolf", 3]]);
+  assert.equal(game.whispers.length, 1);
+  assert.match(game.whispers[0] ?? "", /Waiting for stats .*: goblin\.$/);
+
+  await waitForStats(5000);
+  setTurns(["frodo", 14], ["wolf", 3]);
+  game.addCharacter("goblin", { sheetItem: 5 });
+  await waitForStats(1000);
+  assert.deepEqual(turns(), [
+    ["frodo", 14],
+    ["goblin", 6],
+    ["another goblin", 6],
+    ["wolf", 3],
+  ]);
+
+  await waitForStats(60_000);
+  assert.equal(turns().length, 4);
+  assert.equal(game.whispers.length, 1);
+});
+
+test("a monster whose stats never load is left out, and the GM hears what to do", async () => {
+  game.addToken("goblin", { loading: true });
+  await rollInitiative();
+  await waitForStats(60_000);
+  assert.deepEqual(turns(), []);
+  assert.equal(game.whispers.length, 2);
+  assert.match(game.whispers[1] ?? "", /not in the turn order: goblin\. .*drag the monster in again/);
+});
+
+test("closing the turn order ends the wait for stats", async () => {
+  game.addToken("goblin", { loading: true });
+  await rollInitiative();
+  game.showTurnOrder(false);
+  game.addCharacter("goblin", { sheetItem: 3 });
+  await waitForStats(60_000);
+  assert.deepEqual(turns(), []);
+  assert.equal(game.whispers.length, 1);
+});
+
+test("a new !initiative replaces the wait for stats", async () => {
+  game.addToken("goblin", { loading: true });
+  await rollInitiative();
+  await rollInitiative();
+  game.addCharacter("goblin", { sheetItem: 3 });
+  await waitForStats(60_000);
+  assert.deepEqual(turns(), [["goblin", 4]]);
 });
