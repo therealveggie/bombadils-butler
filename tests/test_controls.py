@@ -3,11 +3,11 @@ from datetime import UTC, datetime
 import pytest
 from fastapi.testclient import TestClient
 
-from bot.bridge import ROLL20_ORIGIN, Command, CommandStream, create_app
 from bot.commands import load_commands
 from bot.controls import create_controls
 from bot.director import Director, DirectorSettings
 from bot.haiku import Answer, Situation
+from bot.roll20.bridge import ROLL20_ORIGIN, Command, CommandStream, create_app
 
 
 class NoHaiku:

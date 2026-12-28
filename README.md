@@ -20,6 +20,8 @@ The bot runs a small server on this PC. A Chrome extension in the game master's 
 ## Layout
 
 - `bot/`: the Python bot (Discord, transcription, mood picking)
+  - `bot/sources/`: where the bot hears people, for now only Discord
+  - `bot/roll20/`: the server that the Chrome extension connects to
 - `extension/`: the Chrome extension that passes commands to Roll20
 - `roll20/`: the Roll20 Mod script
 

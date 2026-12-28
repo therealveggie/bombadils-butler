@@ -14,7 +14,6 @@ from pathlib import Path
 import anthropic
 from pydantic import BaseModel, ConfigDict, Field
 
-from bot.bridge import Command
 from bot.commands import CommandList, load_commands
 from bot.director import (
     END_COMBAT,
@@ -25,6 +24,7 @@ from bot.director import (
     sets_music,
 )
 from bot.haiku import Haiku
+from bot.roll20.bridge import Command
 from bot.speech import Sentence
 
 SESSIONS_FILE = Path(__file__).with_name("practice_sessions.json")

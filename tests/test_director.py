@@ -4,10 +4,10 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from bot.bridge import Command
 from bot.commands import CommandList, ListedCommand, Parameter, UnknownCommandError, load_commands
 from bot.director import FIGHT_MUSIC, Director, DirectorSettings
 from bot.haiku import Answer, Situation
+from bot.roll20.bridge import Command
 from bot.speech import Sentence
 
 COMMANDS = load_commands()

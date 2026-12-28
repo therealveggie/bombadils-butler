@@ -17,10 +17,10 @@ from typing import Protocol
 from pydantic import Field, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from bot.bridge import Command
 from bot.commands import CommandList, UnknownCommandError
 from bot.haiku import Answer, SentCommand, Situation
 from bot.phrases import PhraseBook, plain_words
+from bot.roll20.bridge import Command
 from bot.speech import Sentence
 
 MOOD = "mood"
