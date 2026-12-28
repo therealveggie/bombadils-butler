@@ -9,15 +9,16 @@ from datetime import UTC, datetime
 import anthropic
 from pydantic import ValidationError
 
-from bot.bridge import CommandStream, serve
 from bot.commands import COMMANDS_FILE, CommandList, load_commands
 from bot.controls import create_controls
 from bot.director import Director, DirectorSettings
 from bot.haiku import Haiku
-from bot.listener import listen
-from bot.maps import create_maps_route
+from bot.listening import find_sources, listen
+from bot.roll20.bridge import CommandStream, serve
+from bot.roll20.maps import create_maps_route
+from bot.roll20.turn_order import create_turn_order_route
+from bot.settings import Settings
 from bot.speech import Sentence
-from bot.turn_order import create_turn_order_route
 
 
 async def run(commands: CommandList) -> None:
@@ -27,7 +28,7 @@ async def run(commands: CommandList) -> None:
     director = Director(commands, stream.send, haiku, DirectorSettings())
     async with asyncio.TaskGroup() as tasks:
         others = [
-            tasks.create_task(listen(sentences)),
+            tasks.create_task(listen(find_sources(Settings()), sentences)),
             tasks.create_task(director.run(sentences)),
         ]
         turn_order = create_turn_order_route(lambda: director.end_fight(datetime.now(UTC)))

@@ -103,10 +103,13 @@ async def record(
 @contextlib.asynccontextmanager
 async def signed_in_client() -> AsyncIterator[discord.Client]:
     """Sign in to Discord, and sign out at the end."""
+    token = Settings().discord_bot_token.get_secret_value()
+    if not token:
+        raise SystemExit("Put DISCORD_BOT_TOKEN in .env first.")
     # Neither of these needs a privileged intent.
     client = discord.Client(intents=discord.Intents(guilds=True, voice_states=True))
     async with client:
-        await client.login(Settings().discord_bot_token.get_secret_value())
+        await client.login(token)
         connection = asyncio.create_task(client.connect(reconnect=False))
         try:
             await asyncio.wait_for(client.wait_until_ready(), timeout=30)

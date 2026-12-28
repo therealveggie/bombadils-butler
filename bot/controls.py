@@ -7,9 +7,9 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import ValidationError
 
-from bot.bridge import Command
 from bot.commands import UnknownCommandError
 from bot.director import Director
+from bot.roll20.bridge import Command
 from bot.speech import Sentence
 
 

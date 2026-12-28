@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import TypeAdapter, ValidationError
 
-from bot.bridge import require_roll20
+from bot.roll20.bridge import require_roll20
 
 # A new map in Roll20 has no name yet.
 MAP_NAMES: TypeAdapter[tuple[str | None, ...]] = TypeAdapter(tuple[str | None, ...])

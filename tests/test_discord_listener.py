@@ -11,11 +11,12 @@ import pytest
 from discord.object import Object
 from discord.voice import VoiceData
 
-from bot import listener as listener_module
 from bot.clips import Clip
-from bot.listener import Listener, SpeakersSink, create_bot, to_mono
+from bot.sources import discord_listener as listener_module
+from bot.sources.discord_listener import Listener, SpeakersSink, create_bot, to_mono
+from bot.sources.discord_state import State
 from bot.speech import Sentence
-from bot.state import State
+from bot.speech_to_text import SpeechToText
 
 GV = Object(id=1)  # The bot's owner.
 PLAYER = Object(id=2)
@@ -65,7 +66,7 @@ class FakeChannel:
 
 async def joined() -> tuple[Listener, FakeChannel, asyncio.Queue[Sentence]]:
     sentences: asyncio.Queue[Sentence] = asyncio.Queue()
-    listener = Listener(FakeTranscriber(), sentences)
+    listener = Listener(SpeechToText(FakeTranscriber(), sentences))
     channel = FakeChannel()
     await listener.join(cast(discord.VoiceChannel, channel), {GV.id})
     return listener, channel, sentences

@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from bot.bridge import require_roll20
+from bot.roll20.bridge import require_roll20
 
 
 async def read_is_open(request: Request) -> bool:

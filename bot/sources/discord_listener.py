@@ -18,10 +18,8 @@ from discord.sinks import Sink
 from discord.voice import VoiceClient, VoiceData
 
 from bot.clips import Packet
-from bot.settings import Settings
-from bot.speech import Sentence
-from bot.speech_to_text import Transcribes, transcribe_packets
-from bot.state import STATE_FILE, State
+from bot.sources.discord_state import STATE_FILE, State
+from bot.speech_to_text import SpeechToText
 
 _log = logging.getLogger(__name__)
 
@@ -59,9 +57,8 @@ def to_mono(stereo: bytes) -> bytes:
 class Listener:
     """Listens to the chosen people in one voice channel at a time."""
 
-    def __init__(self, transcriber: Transcribes, sentences: asyncio.Queue[Sentence]) -> None:
-        self._transcriber = transcriber
-        self._sentences = sentences
+    def __init__(self, speech_to_text: SpeechToText) -> None:
+        self._speech_to_text = speech_to_text
         self._voice: VoiceClient | None = None
         self._sink: SpeakersSink | None = None
         self._work: dict[int, asyncio.Task[None]] = {}  # One task for each speaker.
@@ -102,7 +99,7 @@ class Listener:
         queues = {i: sink.queues.get(i) or asyncio.Queue[Packet]() for i in speaker_ids}
         for speaker_id in speaker_ids - self._work.keys():
             self._work[speaker_id] = asyncio.create_task(
-                transcribe_packets(queues[speaker_id], self._sentences, self._transcriber)
+                self._speech_to_text.follow(queues[speaker_id])
             )
         sink.queues = queues
 
@@ -248,13 +245,9 @@ def create_bot(listener: Listener, state_file: Path) -> discord.Bot:
     return bot
 
 
-async def listen(sentences: asyncio.Queue[Sentence]) -> None:
-    """Run the Discord bot until it is cancelled, and put what the DMs say on the queue."""
-    # Importing this takes a while, and the tests don't need it.
-    from bot.transcriber import Transcriber
-
-    token = Settings().discord_bot_token.get_secret_value()
-    listener = Listener(await asyncio.to_thread(Transcriber), sentences)
+async def listen(speech_to_text: SpeechToText, token: str) -> None:
+    """Run the Discord bot until it is cancelled, and pass on what the DMs say."""
+    listener = Listener(speech_to_text)
     async with create_bot(listener, STATE_FILE) as bot:
         try:
             await bot.start(token)

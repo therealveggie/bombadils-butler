@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from bot.bridge import ROLL20_ORIGIN, Command, CommandStream, create_app, serve
+from bot.roll20.bridge import ROLL20_ORIGIN, Command, CommandStream, create_app, serve
 
 client = TestClient(create_app(CommandStream()), base_url="http://localhost:8765")
 

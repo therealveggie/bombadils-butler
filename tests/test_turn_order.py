@@ -1,8 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from bot.bridge import ROLL20_ORIGIN, CommandStream, create_app
-from bot.turn_order import create_turn_order_route
+from bot.roll20.bridge import ROLL20_ORIGIN, CommandStream, create_app
+from bot.roll20.turn_order import create_turn_order_route
 
 
 class Bot:

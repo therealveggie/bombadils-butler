@@ -15,7 +15,7 @@ The check tests FFmpeg, Opus and Pycord, then transcribes a short public-domain 
 
 ## Run
 
-`uv run python -m bot` starts the bot, and Ctrl+C stops it. It needs `DISCORD_BOT_TOKEN` in `.env`. The Chrome extension connects to it at `localhost:8765/events`, see [extension/README.md](../extension/README.md). While it runs, steer it from another terminal:
+`uv run python -m bot` starts the bot, and Ctrl+C stops it. To listen in Discord, it needs `DISCORD_BOT_TOKEN` in `.env`. Without it, the bot still runs, but it hears nothing. The Chrome extension connects to it at `localhost:8765/events`, see [extension/README.md](../extension/README.md). While it runs, steer it from another terminal:
 
 | Command | What it does |
 | --- | --- |
@@ -35,11 +35,11 @@ With no Roll20 tab connected, a command is dropped, not sent later.
 
 Every command in the list works this way, so a new one needs no change to the director. Only the music has a cooldown: after a change, Haiku can't change it again for 2 seconds. After "stop the music", it stays silent until the party moves on, a new fight starts or the game master asks for music.
 
-Closing the turn order in Roll20 by hand ends the fight for the bot too (`bot/turn_order.py`).
+Closing the turn order in Roll20 by hand ends the fight for the bot too (`bot/roll20/turn_order.py`).
 
 "Turn the music down" and "turn the music up" change the volume by one step at once, as often as you say it. "Next song" skips to another song in the same playlist. None of them changes the mood.
 
-`map` and `party` move the players, so Haiku only sends them when the game master asks. It can only pick a map that exists. The browser extension reports their names (`bot/maps.py`), and until then no map is sent by voice.
+`map` and `party` move the players, so Haiku only sends them when the game master asks. It can only pick a map that exists. The browser extension reports their names (`bot/roll20/maps.py`), and until then no map is sent by voice.
 
 Haiku can't send the same command again while it still sees the words that led to it. Answers that aren't in the command list are dropped. If Claude can't be reached, nothing changes.
 
@@ -61,13 +61,13 @@ Once a DM is in a voice channel, type `/join` in the server. `/leave` stops the 
 
 Only the DMs and the bot's owner can use the commands. Each DM's speech is turned into text separately, but the sentences don't say who spoke. With several DMs, sentences can arrive slightly out of order, so the director sorts them by the time they were said.
 
-`bot/listener.py` is the only part that knows about Discord. It drops everyone's audio except the DMs' as it arrives, and passes the rest on to speech-to-text.
+`bot/sources/discord_listener.py` is the only part that knows about Discord. It drops everyone's audio except the DMs' as it arrives, and passes the rest on to speech-to-text.
 
 ## Speech-to-text
 
-`transcribe_packets` in `bot/speech_to_text.py` takes raw audio from any source and gives sentences, so a phone app could replace Discord later.
+`SpeechToText` in `bot/speech_to_text.py` takes raw audio from any source and gives sentences. `bot/listening.py` starts the sources, and they share one speech model. To add a source, such as a phone app, write a `listen` function in `bot/sources/` that calls `follow` with a queue for each person, and add it to `find_sources`.
 
-- **In:** a queue of `Packet` from `bot/clips.py`, with the audio of one person. Each packet holds about 20 ms of 16-bit signed little-endian mono PCM at 48 kHz, and the time it arrived. A source may stop sending during silence, or keep sending.
+- **In:** for `follow`, a queue of `Packet` from `bot/clips.py`, with the audio of one person. Each packet holds about 20 ms of 16-bit signed little-endian mono PCM at 48 kHz, and the time it arrived. A source may stop sending during silence, or keep sending.
 - **Out:** a queue of `Sentence` from `bot/speech.py`, with the text and the time it was said. `bot/__main__.py` creates this queue.
 
 `bot/clips.py` cuts the audio at pauses of 0.6 seconds. Speech without a pause is cut after 6 seconds at most, at the quietest moment. `bot/transcriber.py` then turns each clip into text on the GPU.

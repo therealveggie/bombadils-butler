@@ -3,8 +3,8 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from bot.bridge import ROLL20_ORIGIN, CommandStream, create_app
-from bot.maps import create_maps_route
+from bot.roll20.bridge import ROLL20_ORIGIN, CommandStream, create_app
+from bot.roll20.maps import create_maps_route
 
 
 class Bot:

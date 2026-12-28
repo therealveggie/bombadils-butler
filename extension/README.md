@@ -1,8 +1,8 @@
 # extension
 
-A small Chrome extension that runs in the Roll20 game tab. It listens to the bot on this PC (`bot/bridge.py`), puts `!` in front of each command it gets, and sends it in the game chat. It has no command list of its own.
+A small Chrome extension that runs in the Roll20 game tab. It listens to the bot on this PC (`bot/roll20/bridge.py`), puts `!` in front of each command it gets, and sends it in the game chat. It has no command list of its own.
 
-It also tells the bot two things about the game, each time it connects and whenever they change: whether the turn order is open (`bot/turn_order.py`), and the names of the maps that aren't archived, as a JSON list sent to `/maps`. `roll20-page.js` runs inside the Roll20 page to see them, and `content.js` passes them on.
+It also tells the bot two things about the game, each time it connects and whenever they change: whether the turn order is open (`bot/roll20/turn_order.py`), and the names of the maps that aren't archived, as a JSON list sent to `/maps`. `roll20-page.js` runs inside the Roll20 page to see them, and `content.js` passes them on.
 
 It only runs on Roll20's game page, asks for no extension permissions, and sends nothing to or from games not called "Bombadil's Butler". Text you are typing in the chat box is put back after each command.
 
